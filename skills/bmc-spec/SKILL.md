@@ -50,11 +50,11 @@ names (or the default branch), searched with `grep` and read with `code`.
 - **Version coverage**: DMTF documents carry their full version history;
   NVM Express documents carry the current versions the nvmexpress.org API
   lists plus older ones added by hand; every other publisher carries the
-  current version
-  plus older ones only where the catalog lists them by hand; UEFI Forum
-  and TCG documents come from the Internet Archive (the newest release and
-  the one before it for UEFI, ACPI and PI; the current one for TCG). Say
-  so when a user asks for an older version the catalog does not list.
+  current version plus older ones only where the catalog lists them by
+  hand; UEFI Forum and TCG documents come from the Internet Archive (the
+  newest release and the one before it for UEFI, ACPI and PI; the current
+  one for TCG). Say so when a user asks for an older version the catalog
+  does not list.
 - **Extract**: `extract.txt` next to the original, every page introduced by
   `=== page N ===` (physical page, 1-based), layout preserved so tables read
   column by column. DMTF printed line numbers are removed from the text and
