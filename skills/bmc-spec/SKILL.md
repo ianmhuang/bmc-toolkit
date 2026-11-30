@@ -44,11 +44,13 @@ names (or the default branch), searched with `grep` and read with `code`.
   one; a version may have its own when the newest revisions are gated
   (PMBus 1.4 and 1.5). Only open versions are fetched; the rest are
   Drop-ins. A `manual` document may list no versions at all: the gated,
-  member and NDA specifications (JEDEC, MIPI, PCI-SIG, PICMG, CXL, the
-  BMC SoC datasheets, Intel's and AMD's NDA interfaces) are listed that
-  way so you can tell the user why the tool has no copy.
-- **Version coverage**: DMTF and NVM Express documents carry their full
-  version history; every other publisher carries the current version
+  member and NDA specifications (JEDEC, MIPI, PCI-SIG, PICMG, CXL, IEEE,
+  T10, the BMC SoC datasheets, Intel's and AMD's NDA interfaces) are
+  listed that way so you can tell the user why the tool has no copy.
+- **Version coverage**: DMTF documents carry their full version history;
+  NVM Express documents carry the current versions the nvmexpress.org API
+  lists plus older ones added by hand; every other publisher carries the
+  current version
   plus older ones only where the catalog lists them by hand; UEFI Forum
   and TCG documents come from the Internet Archive (the newest release and
   the one before it for UEFI, ACPI and PI; the current one for TCG). Say
