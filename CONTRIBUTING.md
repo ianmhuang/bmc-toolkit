@@ -33,8 +33,8 @@ Before each commit:
 ```
 
 On Windows the interpreter is `.venv\Scripts\python`. Tests that read PDFs
-skip when `pypdfium2` or `pdfplumber` is missing, so a `python` outside `.venv` can pass
-while skipping them.
+skip when `pypdfium2` or `pdfplumber` is missing, so a `python` outside
+`.venv` can pass while skipping them.
 
 GitHub Actions runs the same three on Linux, Windows and macOS.
 
@@ -42,7 +42,4 @@ Branch from `develop` and open the pull request into `develop`; `main` only
 holds released versions. The pull request carries one label, `major`,
 `minor`, `patch` or `docs`; the maintainer sets it if you cannot.
 
-The rules a review checks are in [CONVENTIONS.md](CONVENTIONS.md): a
-behaviour change ships with a test that fails without it, existing tests are
-not weakened, public interfaces are documented in the same change, and the
-code runs on Windows, Linux and WSL.
+The rules a review checks are in [CONVENTIONS.md](CONVENTIONS.md).

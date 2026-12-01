@@ -27,9 +27,9 @@ body:
     id: url
     attributes:
       label: Publisher's URL
-      description: The publisher's page or download link for this version.
+      description: The publisher's public page or download link for this version. Leave it empty when the publisher has no public page for the document.
     validations:
-      required: true
+      required: false
   - type: dropdown
     id: access
     attributes:

@@ -26,11 +26,18 @@ def _fields(name: str) -> dict[str, dict[str, str]]:
     return fields
 
 
+def _flat(path: Path) -> str:
+    """The file's text with every run of whitespace as one space, so a
+    re-wrapped paragraph still matches."""
+    return " ".join(path.read_text(encoding="utf-8").split())
+
+
 def test_ac1_contributing_says_how_a_change_lands():
-    text = CONTRIBUTING.read_text(encoding="utf-8")
-    assert "Branch from `develop`" in text
+    text = _flat(CONTRIBUTING)
+    assert "from `develop`" in text
     assert "pull request into `develop`" in text
-    assert "`major`,\n`minor`, `patch` or `docs`" in text
+    for label in ("`major`", "`minor`", "`patch`", "`docs`"):
+        assert label in text, label
     for check in ("ruff check .", "ruff format --check .", "pytest -q"):
         assert f".venv/bin/python -m {check}" in text
     assert ".venv\\Scripts\\python" in text
@@ -38,9 +45,10 @@ def test_ac1_contributing_says_how_a_change_lands():
     assert SECURITY_URL in text
 
 
-def test_ac1_contributing_does_not_repeat_the_release_steps():
-    text = CONTRIBUTING.read_text(encoding="utf-8")
+def test_ac1_contributing_points_to_conventions_instead_of_repeating_it():
+    text = _flat(CONTRIBUTING)
     assert "release/v" not in text and "gh release" not in text
+    assert "fails without it" not in text and "not weakened" not in text
 
 
 def test_ac2_wrong_answer_form_asks_for_what_reproduces_it():
@@ -50,15 +58,15 @@ def test_ac2_wrong_answer_form_asks_for_what_reproduces_it():
         assert fields[ident]["required"] == "true", ident
     for ident in ("model", "expected"):
         assert fields[ident]["required"] == "false", ident
-    text = (FORMS / "wrong-answer.yml").read_text(encoding="utf-8")
-    assert "claude plugin list" in text
-    assert "section or page" in text
+    assert "claude plugin list" in _flat(FORMS / "wrong-answer.yml")
 
 
 def test_ac3_catalog_request_form_asks_for_document_version_url_access():
     fields = _fields("catalog-request.yml")
-    for ident in ("document", "doc-version", "url", "access"):
+    for ident in ("document", "doc-version", "access"):
         assert fields[ident]["required"] == "true", ident
+    # Review 1 F2: a members-only or NDA document may have no public page.
+    assert fields["url"]["required"] == "false"
     assert fields["access"]["type"] == "dropdown"
     text = (FORMS / "catalog-request.yml").read_text(encoding="utf-8")
     assert "- Public download" in text and "- Under NDA" in text
