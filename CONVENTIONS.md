@@ -40,7 +40,8 @@ Things a linter cannot check; formatting is not listed.
   `major`, `minor`, `patch` or `docs`. Major: the Library's disk format is
   no longer read by the previous version, or a command is removed. Minor: a
   new command, flag, exit code or catalog document. Patch: fixes and
-  wording. Docs: README, `docs/`, tests or CI only.
+  wording. Docs: README, `docs/`, CONTRIBUTING.md, the issue forms under
+  `.github/ISSUE_TEMPLATE/`, tests or CI only.
 - A release is not cut for every merge. It is due once `develop` holds at
   least one `minor` or `major` change and a week has passed since the last
   tag; patches merged in the meantime wait and ship with it. The exception
