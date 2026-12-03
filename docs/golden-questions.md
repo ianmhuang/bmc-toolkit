@@ -281,6 +281,13 @@ version is the one on the cover of the archived file.
 | G133 | WebSocket frame opcodes | RFC6455 December 2011 | RFC6455 December 2011, section 5.2, lines 1575-1595: 4-bit opcode, an unknown one fails the connection; 0x0 continuation, 0x1 text, 0x2 binary, 0x3-0x7 reserved non-control, 0x8 close, 0x9 ping, 0xA pong, 0xB-0xF reserved control | `section RFC6455 "Base Framing Protocol"`, `page RFC6455 --lines 1574-1598` |
 | G134 | RFB client-to-server message types | RFC6143 March 2011 | RFC6143 March 2011, section 7.5, lines 700-717: 0 SetPixelFormat, 2 SetEncodings, 3 FramebufferUpdateRequest, 4 KeyEvent, 5 PointerEvent, 6 ClientCutText; other types exist but are not publicly documented and need a server confirmation first | `section RFC6143 "Client-to-Server Messages"`, `page RFC6143 --lines 698-730` |
 
+## Catalog additions of 2026-12-03
+
+| # | Question | Document | Where the answer is | Commands |
+|---|---|---|---|---|
+| G135 | The OBMF-ICP message header: its fields, who the OBMF-ICP Host is, and the generic status codes | OBMF-ICP 1.0.0 | OBMF-ICP 1.0.0, section 4.2, page 17: the OBMF-ICP Host is always the BMC, the OBMF-ICP Device a component it manages (host SoC, bridge, NIC, GPU); section 5.1, Table 3, page 26: byte 0 the OBMF-ICP Channel number (channel zero is reserved for discovery, section 5.15); byte 1 bits [6:0] Status, the response status code when RqResp = 1 and reserved 0 in a request; byte 1 bit [7] RqResp, 0 request, 1 response; bytes 3:2 Size, the payload size in bytes; bytes N:4 Payload, whose size is set by the transport layer message; section 5.2, Table 4, page 26: 0x00-0x3F generic and 0x40-0x7F channel-specific codes; 0x00 Success, 0x01 Invalid command or parameter for this channel, 0x02 Request timeout, 0x03 Channel not ready / busy, 0x04 Channel permanent error, 0x05 Unknown OBMF-ICP Channel / Channel not supported, 0x06 Request size not supported, 0x07-0x3F Reserved | `section OBMF-ICP 4.2`, `table OBMF-ICP --page 26`, `page OBMF-ICP 17` |
+| G136 | The USB interface descriptor of an OBMF-ICP device: class, subclass, protocol and endpoints | OBMF-ICP-USB 1.0 | OBMF-ICP-USB 1.0, section 5, page 9: OBMF-ICP over USB MUST use bInterfaceClass 0xEF (Miscellaneous) with bInterfaceSubClass 0x09, assigned by USB-IF; section 5.1, pages 9-10 (a table with no number): bLength 0x09, bDescriptorType 0x04 (INTERFACE), bAlternateSetting 0x00, bNumEndpoints 0x02, 0x03 or 0x04 (Bulk IN and Bulk OUT mandatory, Interrupt IN and Interrupt OUT optional), bInterfaceClass 0xEF, bInterfaceSubClass 0x09, bInterfaceProtocol 0x01 (this specification, version 1.x), iInterface the index of the string descriptor "OCP OBMF" | `section OBMF-ICP-USB 5.1`, `table OBMF-ICP-USB --page 9`, `page OBMF-ICP-USB 9` |
+
 ## OpenBMC
 
 | # | Question | Document | Where the answer is | Commands |
@@ -411,3 +418,16 @@ editions. Those editions' contents lists stop at the third heading
 level, which the limits of the first three record. `check` reports that
 they have no publisher listing: their versions are kept by hand, like
 NIST's.
+
+On 2026-12-03 OCP's Open Boot and Management Framework was added in a
+new family: OBMF-ICP (0.7, 0.7.1, 1.0.0) and its USB binding
+OBMF-ICP-USB (0.7, 0.71, 1.0), with the dates the workstream's GitHub
+wiki gives. The 1.0 releases come from opencompute.org, the earlier ones
+from the ocp-obmf repository at a pinned commit; the USB 1.0 Release
+Candidate and DSP0295 (the MCTP binding, a DMTF Work in Progress) are
+left out. All six versions fetch via direct and extract (56 pages and
+100 bookmark entries, 56 and 100, 81 and 84; 9 pages and 16 contents
+entries, 9 and 16, 18 and 30 bookmark entries); `table` finds all 87
+numbered tables of OBMF-ICP 1.0.0, and G135 and G136 verify the 1.0
+releases. The USB binding's tables carry no number, which its limits
+record. `check` reports both as having no publisher listing.

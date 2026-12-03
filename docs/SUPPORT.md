@@ -252,6 +252,13 @@ python skills/bmc-spec/scripts/bmcspec.py catalog --table --by-family --golden d
 |---|---|---|---|---|
 | `OCP-NIC` OCP NIC 3.0 Design Specification | open | 1.6.0 | PASS | The document is line-numbered; page text carries the numbers, so a find hit may start with the line number. |
 
+## OCP Open Boot and Management Framework
+
+| Document | Access | Latest | Verified | Known limit |
+|---|---|---|---|---|
+| `OBMF-ICP` OCP Open Boot and Management Framework - Interface Consolidation Protocol (OBMF-ICP) Specification | open | 1.0.0 | PASS | - |
+| `OBMF-ICP-USB` Universal Serial Bus Device Class Specification for OCP Open Boot and Management Framework - Interface Consolidation Protocol | open | 1.0 | PASS | Tables carry no table number: table prints - as the caption; find a table by section or page (section OBMF-ICP-USB 5.1). |
+
 ## Trusted Computing Group (TPM 2.0, PC Client firmware profile, DICE)
 
 | Document | Access | Latest | Verified | Known limit |

@@ -108,6 +108,10 @@ publisher = "Open Compute Project"
 title = "OCP NIC 3.0"
 publisher = "Open Compute Project"
 
+[families.ocp-obmf]
+title = "OCP Open Boot and Management Framework"
+publisher = "Open Compute Project"
+
 [families.tcg]
 title = "Trusted Computing Group (TPM 2.0, PC Client firmware profile, DICE)"
 publisher = "Trusted Computing Group"
@@ -5147,6 +5151,69 @@ version = "March 2011"
 url = "https://www.rfc-editor.org/rfc/rfc6143.txt"
 type = "txt"
 published = "2011-03-01"
+
+# ---------------------------------------------------------------- OCP OBMF
+# OCP Open Boot and Management Framework, a Hardware Management workstream.
+# Its version table is the ocp-obmf GitHub wiki (Home.md), which no listing
+# source reads, so `check` reports both as unchecked. The 1.0 releases are on
+# opencompute.org; the earlier ones only in the opencomputeproject/ocp-obmf
+# repository, pinned to b19eaeb, its newest commit on 2026-12-03. The USB
+# binding's 1.0 Release Candidate is left out, and so is DSP0295 (OBMF-ICP
+# over MCTP), a DMTF Work in Progress (0.8 WIP on 2026-12-03). URLs and dates
+# confirmed 2026-12-03 against the wiki.
+
+[[documents]]
+id = "OBMF-ICP"
+family = "ocp-obmf"
+title = "OCP Open Boot and Management Framework - Interface Consolidation Protocol (OBMF-ICP) Specification"
+access = "open"
+fetch = "direct"
+notes = "The protocol that replaces the legacy interfaces between the BMC, always the OBMF-ICP Host, and the devices it manages (host SoC, bridge, NIC, GPU). DSP0295, the MCTP binding, is a DMTF Work in Progress the catalog does not hold yet."
+
+[[documents.versions]]
+version = "0.7"
+url = "https://raw.githubusercontent.com/opencomputeproject/ocp-obmf/b19eaeb7f2990a63f8b21d640fe7e7ccc9edf203/OBMF-ICP%20Specification/OBMF-ICP%20Specification%20revision%200.7.pdf"
+type = "pdf"
+published = "2025-10-10"
+
+[[documents.versions]]
+version = "0.7.1"
+url = "https://raw.githubusercontent.com/opencomputeproject/ocp-obmf/b19eaeb7f2990a63f8b21d640fe7e7ccc9edf203/OBMF-ICP%20Specification/OBMF-ICP%20Specification%20revision%200.7.1.pdf"
+type = "pdf"
+published = "2025-10-30"
+
+[[documents.versions]]
+version = "1.0.0"
+url = "https://www.opencompute.org/wp-content/uploads/2026/10/obmf-icp-1-0-0.pdf"
+type = "pdf"
+published = "2026-10-07"
+
+[[documents]]
+id = "OBMF-ICP-USB"
+family = "ocp-obmf"
+title = "Universal Serial Bus Device Class Specification for OCP Open Boot and Management Framework - Interface Consolidation Protocol"
+access = "open"
+fetch = "direct"
+notes = "OBMF-ICP carried over USB: the interface descriptor, endpoints and transfers. DSP0295, the MCTP binding, is a DMTF Work in Progress the catalog does not hold yet."
+limits = "Tables carry no table number: table prints - as the caption; find a table by section or page (section OBMF-ICP-USB 5.1)."
+
+[[documents.versions]]
+version = "0.7"
+url = "https://raw.githubusercontent.com/opencomputeproject/ocp-obmf/b19eaeb7f2990a63f8b21d640fe7e7ccc9edf203/OBMF-ICP%20over%20USB/OBMF-ICP%20over%20USB%20revision%200.7.pdf"
+type = "pdf"
+published = "2025-10-10"
+
+[[documents.versions]]
+version = "0.71"
+url = "https://raw.githubusercontent.com/opencomputeproject/ocp-obmf/b19eaeb7f2990a63f8b21d640fe7e7ccc9edf203/OBMF-ICP%20over%20USB/OBMF-ICP%20over%20USB%20revision%200.71.pdf"
+type = "pdf"
+published = "2025-10-30"
+
+[[documents.versions]]
+version = "1.0"
+url = "https://www.opencompute.org/documents/obmf-icp-over-usb-1-0-pdf"
+type = "pdf"
+published = "2026-04-10"
 
 # ------------------------------------------------------------------ repos
 #

@@ -224,11 +224,14 @@ def test_ac3_catalog_document_shows_version_type_and_url(capsys):
 
 def test_ac3_the_totals_are_145_documents_37_families_125_open(shipped):
     docs = shipped.documents
-    assert len(docs) == 145
-    assert len({d.family for d in docs}) == 37
-    assert sum(d.access == "open" for d in docs) == 125
+    # T94 (2026-12-03) two OBMF documents in a new family
+    assert len(docs) == 147
+    assert len({d.family for d in docs}) == 38
+    assert sum(d.access == "open" for d in docs) == 127
     # the seventeen are the whole difference: nothing else left or came
-    assert len([d for d in docs if d.family != "ietf"]) == 128
+    # (T94's two OBMF documents aside)
+    others = [d for d in docs if d.family not in ("ietf", "ocp-obmf")]
+    assert len(others) == 128
 
 
 # ------------------------------------------------------------------ AC-8
@@ -249,10 +252,11 @@ def test_ac8_one_question_per_rfc_in_catalog_order(shipped):
     for doc_id, row in zip(IDS, rows, strict=True):
         version = the_version(shipped.get(doc_id)).version
         assert row[2] == f"{doc_id} {version}", row[0]
-    # the ids are used once in the whole file and nothing follows G134
+    # the ids are used once in the whole file; T94 (2026-12-03) added
+    # G135-G136 after G134
     numbers = [int(r[0][1:]) for r in golden_rows(golden_text())]
     assert len(numbers) == len(set(numbers))
-    assert max(numbers) == 134
+    assert max(numbers) == 136
 
 
 def test_ac8_each_answer_cites_a_section_and_lines_of_the_text(shipped):
@@ -395,7 +399,11 @@ def test_ac13_the_ietf_block_follows_odata_and_precedes_the_first_repository():
     first_repo = kinds.index("repos")
     # the seventeen are the last documents before the first repository,
     # in the order AC-1 gives, and the OData documents come right before
+    # T94 (2026-12-03) put the two OBMF documents after them
     before = [name for _, name, _ in tables[:first_repo]]
+    obmf = ["OBMF-ICP", "OBMF-ICP-USB"]
+    assert before[-len(obmf) :] == obmf
+    before = before[: -len(obmf)]
     assert before[-len(IDS) :] == IDS
     odata = ["ODATA-PROTOCOL", "ODATA-URL", "ODATA-CSDL", "ODATA-JSON"]
     assert before[-len(IDS) - len(odata) : -len(IDS)] == odata
