@@ -1,0 +1,52 @@
+name: Catalog request
+description: A document or a version the Source Catalog does not list.
+title: "Catalog: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Documents that are not public are listed as manual: the catalog
+        names them but never downloads them. Do not attach the document or
+        link to a copy that is not public.
+  - type: input
+    id: document
+    attributes:
+      label: Document
+      description: Its title and number, as the publisher names it.
+      placeholder: "DSP0240 Platform Level Data Model (PLDM) Base Specification"
+    validations:
+      required: true
+  - type: input
+    id: doc-version
+    attributes:
+      label: Version
+      placeholder: "1.2.0"
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Publisher's URL
+      description: The publisher's public page or download link for this version. Leave it empty when the publisher has no public page for the document.
+    validations:
+      required: false
+  - type: dropdown
+    id: access
+    attributes:
+      label: Access
+      description: How the publisher hands the document out.
+      options:
+        - Public download
+        - Free registration
+        - Members only
+        - Under NDA
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Optional. What you would look up in it.
+    validations:
+      required: false

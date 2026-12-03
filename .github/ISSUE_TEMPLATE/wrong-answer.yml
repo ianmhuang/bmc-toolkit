@@ -1,0 +1,54 @@
+name: Wrong answer or citation
+description: The skill gave a wrong answer, cited the wrong place, or wrote a wrong command line.
+title: "Wrong answer: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Quote at most a short excerpt of a specification, and do not attach
+        or link to a copy that is not public.
+  - type: input
+    id: version
+    attributes:
+      label: bmc-toolkit version
+      description: The version `claude plugin list` shows for bmc-toolkit.
+      placeholder: "1.9.0"
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      description: The model the session ran on.
+      placeholder: "claude-sonnet-5-5"
+    validations:
+      required: false
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What you asked, as you typed it.
+    validations:
+      required: true
+  - type: textarea
+    id: answer
+    attributes:
+      label: Answer and citation
+      description: The answer as given, with the citation it carried (document, version, section and page, or repository, commit and line).
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What the document says
+      description: The document, version and section or page that has the right answer, and what it says there.
+    validations:
+      required: false
+  - type: textarea
+    id: output
+    attributes:
+      label: Helper output
+      description: Optional. Any bmcspec command output or error the session showed.
+      render: text
+    validations:
+      required: false

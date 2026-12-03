@@ -2,7 +2,7 @@
 
 Claude Code plugin for BMC firmware developers. Its first skill, `bmc-spec`,
 works from BMC specifications (IPMI, DMTF MCTP / PLDM / SPDM / NC-SI /
-SMBIOS, Redfish, OData, NVMe, OCP DC-SCM and DC-MHS, I2C, SMBus, PMBus,
+SMBIOS, Redfish, OData, NVMe, OCP DC-SCM, DC-MHS and OBMF, I2C, SMBus, PMBus,
 eSPI, LPC, SFF, CMIS, TCG, UEFI, ACPI, Arm server standards, NIST firmware
 resiliency, IETF RFCs and more) and from OpenBMC, Aspeed and Nuvoton
 source, kept in a local library of the documents and repositories you
@@ -18,8 +18,8 @@ asked about (the latest published version unless you name another). What you can
 - How OpenBMC, Aspeed or Nuvoton source implements something, cited to
   repository, commit and line: "Where does bmcweb set PowerState?"
 
-**Status: 1.9.0.** The Source Catalog lists 145 documents in
-37 families. The 125 open ones are downloaded by the tool and every one of
+**Status: 1.10.0.** The Source Catalog lists 147 documents in
+38 families. The 127 open ones are downloaded by the tool and every one of
 them has been checked against the acceptance questions in
 `docs/golden-questions.md`; the 20 gated, member and NDA documents are
 listed with their tier and registered from your own copy. Which documents,

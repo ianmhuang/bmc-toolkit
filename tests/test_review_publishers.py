@@ -437,3 +437,24 @@ def test_ac6_skill_says_the_same_in_its_catalog_paragraph():
     assert "full" in text and "version history" in text
     assert "Internet Archive" in text
     assert "linux" in text
+
+
+def _skill_bullet(text, name):
+    start = text.index(f"- **{name}**")
+    end = text.find("\n- **", start + 1)
+    return " ".join(text[start : end if end != -1 else None].split())
+
+
+def test_skill_catalog_bullets_match_catalog_md():
+    # PR #148 F3: SKILL.md says what docs/CATALOG.md says about NVM Express
+    # versions and lists IEEE and T10 among the manual specifications
+    text = SKILL.read_bytes().decode("utf-8")
+    coverage = _skill_bullet(text, "Version coverage")
+    full = coverage[: coverage.index("full version history")]
+    assert "DMTF" in full
+    assert "NVM Express" not in full
+    assert "NVM Express" in coverage
+    assert "nvmexpress.org API" in coverage
+    tier = _skill_bullet(text, "Access Tier")
+    for publisher in ("IEEE", "T10"):
+        assert publisher in tier, publisher
