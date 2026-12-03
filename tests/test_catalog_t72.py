@@ -203,6 +203,7 @@ def test_readme_counts_the_catalog():
     families = len({d.family for d in docs})
     # T78 (2026-11-17) added four open documents in a new family
     # T81.2 (2026-11-17) seventeen RFCs in a new family
-    assert (total, open_docs, families) == (145, 125, 37)
+    # T94 (2026-12-03) two OBMF documents in a new family
+    assert (total, open_docs, families) == (147, 127, 38)
     assert f"lists {total} documents in {families} families" in readme
     assert f"The {open_docs} open ones" in readme

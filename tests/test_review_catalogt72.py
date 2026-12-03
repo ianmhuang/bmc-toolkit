@@ -285,8 +285,9 @@ def test_ac6_the_group_follows_the_previous_batch_and_ids_stay_gap_free():
     section = text.split(HEADING, 1)[1].split("\n## ", 1)[0]
     assert [cells[0] for cells in _rows(section)] == list(QUESTIONS.values())
     numbers = [int(cells[0][1:]) for cells in _rows(text)]
-    # T78 (2026-11-17) added G114-G117, T81.2 (2026-11-17) G118-G134
-    assert sorted(numbers) == list(range(1, 135))
+    # T78 (2026-11-17) added G114-G117, T81.2 (2026-11-17) G118-G134,
+    # T94 (2026-12-03) G135-G136
+    assert sorted(numbers) == list(range(1, 137))
     assert len(numbers) == len(set(numbers))
     assert numbers[numbers.index(110) + 1 :][:3] == [111, 112, 113]
 
@@ -378,7 +379,8 @@ def test_ac7_readme_states_the_catalogs_own_counts(shipped):
     assert int(opened.group(1)) == len(open_docs)
     # T78 (2026-11-17) added four open documents in a new family
     # T81.2 (2026-11-17) seventeen RFCs in a new family
-    assert (len(docs), len(families), len(open_docs)) == (145, 37, 125)
+    # T94 (2026-12-03) two OBMF documents in a new family
+    assert (len(docs), len(families), len(open_docs)) == (147, 38, 127)
 
 
 # ------------------------------------------------------------------ AC-8
@@ -389,13 +391,15 @@ def test_ac8_counts_grew_by_exactly_the_three_open_entries(shipped):
     open_docs = [d for d in docs if d.access == "open"]
     # T78 (2026-11-17) added four open documents in a new family
     # T81.2 (2026-11-17) seventeen RFCs in a new family
-    assert len(docs) == 145
-    assert len(open_docs) == 125
+    # T94 (2026-12-03) two OBMF documents in a new family
+    assert len(docs) == 147
+    assert len(open_docs) == 127
     # the gated, member and NDA documents are untouched
     assert len(docs) - len(open_docs) == 20
-    assert len({d.family for d in docs}) == 37
+    assert len({d.family for d in docs}) == 38
     assert set(shipped.families) >= {BATCH[d][0] for d in BATCH}
     # the Golden rows grew by one per new document
     numbers = [int(c[0][1:]) for c in _rows(GOLDEN.read_text(encoding="utf-8"))]
-    # T78 (2026-11-17) added G114-G117, T81.2 (2026-11-17) G118-G134
-    assert max(numbers) == 134
+    # T78 (2026-11-17) added G114-G117, T81.2 (2026-11-17) G118-G134,
+    # T94 (2026-12-03) G135-G136
+    assert max(numbers) == 136
