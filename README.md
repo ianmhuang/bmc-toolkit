@@ -2,7 +2,7 @@
 
 Claude Code plugin for BMC firmware developers. Its first skill, `bmc-spec`,
 works from BMC specifications (IPMI, DMTF MCTP / PLDM / SPDM / NC-SI /
-SMBIOS, Redfish, OData, NVMe, OCP DC-SCM and DC-MHS, I2C, SMBus, PMBus,
+SMBIOS, Redfish, OData, NVMe, OCP DC-SCM, DC-MHS and OBMF, I2C, SMBus, PMBus,
 eSPI, LPC, SFF, CMIS, TCG, UEFI, ACPI, Arm server standards, NIST firmware
 resiliency, IETF RFCs and more) and from OpenBMC, Aspeed and Nuvoton
 source, kept in a local library of the documents and repositories you
