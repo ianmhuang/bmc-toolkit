@@ -1,0 +1,15 @@
+# The Host Adapter for the Antigravity CLI (agy). See hosts/README.md.
+name = "agy"
+manifest = ".antigravity-plugin/plugin.json"
+
+# Every file of this adapter. agy fixes the place of the first three.
+files = [
+    ".antigravity-plugin/plugin.json",
+    "hooks.json",
+    "rules/AGENTS.md",
+    "hosts/agy/bmcspec.py",
+    "hosts/agy/host.toml",
+    "hosts/agy/paths.py",
+    "hosts/agy/session_start.py",
+    "tests/test_host_agy.py",
+]
