@@ -409,7 +409,8 @@ edge) and empty cells where it spans more than one; a repeated header
 row is dropped), and the
 result is a `cite:` line with the section in force where the table starts
 (the last heading above it on its first page, else the section at the top
-of that page; a table without a caption is placed the same way), `PDF
+of that page, or `-` when the table starts before the first heading; a
+table without a caption is placed the same way), `PDF
 pages A-B` and `lines table K`, a `table:` line with the caption and how
 the table is drawn, and the rows as a text grid. The caption is the
 nearest line within 40 points above the table that reads like one (`Table

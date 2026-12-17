@@ -792,3 +792,125 @@ def test_the_oem_type_follows_the_directory_name(oem_tree):
     table = pldmtool.find(oem_tree, "GetFileTable")
     assert table.type_ == "oem-ibm"
     assert table.template() == "pldmtool oem-ibm GetFileTable -m <eid> -t <table>"
+
+
+# ------------------------------------- strings and comments in a constructor
+
+
+def _constructor_tree(tmp_path, calls: str) -> code_mod.Tree:
+    """A tree whose one subcommand, Quoted, has `calls` as the body of its
+    constructor, with an option of another class after it."""
+    text = (
+        "const std::map<const char*, int> quotedTypes{\n"
+        '    {"one", 1},\n'
+        "};\n\n"
+        "class Quoted : public CommandInterface\n{\n  public:\n"
+        "    explicit Quoted(const char* type, const char* name, CLI::App* app) :\n"
+        "        CommandInterface(type, name, app)\n    {\n" + calls + "    }\n"
+        "    void other(CLI::App* app)\n    {\n"
+        '        app->add_option("--other", o, "not the constructor\'s");\n'
+        "    }\n};\n\n"
+        "void registerCommand(CLI::App& app)\n{\n"
+        '    auto base = app.add_subcommand("base", "base type command");\n'
+        '    auto quoted = base->add_subcommand("Quoted", "quoted");\n'
+        '    commands.push_back(std::make_unique<Quoted>("base", "Quoted", quoted));\n'
+        "}\n"
+    )
+    root = tmp_path / "t"
+    _write(root, {"pldmtool/pldm_base_cmd.cpp": text})
+    return code_mod.Tree(
+        "pldm", ORIGIN, "c" * 40, root, code_mod.Provenance("default", "master")
+    )
+
+
+NEXT = '        app->add_option("-n, --next", n, "the next one")->required();\n'
+
+
+@pytest.mark.parametrize(
+    "call, item",
+    [
+        ('"first; second")->required();', "-x <xid>"),
+        ('"first; second");', "[-x <xid>]"),
+        ('"first"  // one; two\n            )->required();', "-x <xid>"),
+        ('"first" /* one; two */)->required();', "-x <xid>"),
+        ('"first")  // not ->required(); yet\n            ;', "[-x <xid>]"),
+        ('"calls ->required() later");', "[-x <xid>]"),
+        ("\"first\")->delimiter(';')->required();", "-x <xid>"),
+        (r'"say \"a; b\" here")->required();', "-x <xid>"),
+        (r'"ends in a backslash; \\")->required();', "-x <xid>"),
+        ('"first"  // the terminus\'; id\n            )->required();', "-x <xid>"),
+        ('"first"  // a 5" disk; or so\n            )->required();', "-x <xid>"),
+        ('"see https://example.test; a")->required();', "-x <xid>"),
+    ],
+    ids=[
+        "string",
+        "string-optional",
+        "line-comment",
+        "block-comment",
+        "required-in-comment",
+        "required-in-string",
+        "char-literal",
+        "escaped-quote",
+        "escaped-backslash",
+        "apostrophe-in-comment",
+        "quote-in-comment",
+        "slashes-in-string",
+    ],
+)
+def test_an_option_call_ends_at_its_own_semicolon(tmp_path, call, item):
+    calls = f'        app->add_option("-x, --xid", x, {call}\n' + NEXT
+    m = pldmtool.find(_constructor_tree(tmp_path, calls), "Quoted")
+    assert m.template() == f"pldmtool base Quoted -m <eid> {item} -n <next>"
+
+
+def test_a_transformer_after_a_semicolon_in_the_help_text_is_read(tmp_path):
+    calls = (
+        '        app->add_option("-x, --xid", x, "first; second")\n'
+        "            ->transform(CLI::CheckedTransformer(quotedTypes));\n"
+    )
+    tree = _constructor_tree(tmp_path, calls)
+    assert pldmtool.find(tree, "Quoted").map_lines == {"quotedTypes": (1, 3)}
+    assert '2      {"one", 1},' in pldmtool.describe(tree, "Quoted", ORIGIN)
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        '"ends } early")->required();',
+        '"opens { only")->required();',
+        '"first")->required();  // closes } here',
+        '"first")->required();  /* opens {\n        { twice */',
+        "\"first\")->delimiter('}')->required();",
+        r'"say \"}\" here")->required();',
+        '"first")->required();  // the terminus\' }',
+    ],
+    ids=[
+        "close-in-string",
+        "open-in-string",
+        "close-in-comment",
+        "open-in-comment",
+        "char-literal",
+        "escaped-quote",
+        "apostrophe-in-comment",
+    ],
+)
+def test_a_constructor_ends_at_its_own_brace(tmp_path, call):
+    calls = f'        app->add_option("-x, --xid", x, {call}\n' + NEXT
+    tree = _constructor_tree(tmp_path, calls)
+    m = pldmtool.find(tree, "Quoted")
+    assert (m.first, m.last) == (8, 11 + calls.count("\n"))
+    assert m.template() == "pldmtool base Quoted -m <eid> -x <xid> -n <next>"
+    # what is printed is the source's own text, strings and comments whole
+    source = (tree.path / m.path).read_text("utf-8").splitlines()
+    out = pldmtool.describe(tree, "Quoted", ORIGIN)
+    assert out[2 : 3 + m.last - m.first] == [
+        f"{n:>2}  {source[n - 1]}" for n in range(m.first, m.last + 1)
+    ]
+
+
+def test_an_option_call_in_a_comment_is_not_an_option(tmp_path):
+    # its own `;` is in the comment too: it must not take the next call's
+    # ->required() for its own
+    calls = '        // app->add_option("-o, --old", o, "gone");\n' + NEXT
+    m = pldmtool.find(_constructor_tree(tmp_path, calls), "Quoted")
+    assert m.template() == "pldmtool base Quoted -m <eid> -n <next>"
