@@ -306,7 +306,8 @@ constructor, to line L)`), the lines of a name map an option is checked against
 one item per `add_option` / `add_flag` in source order, the option as the
 source spells it (short form first), the placeholder the long name
 without dashes, an option without `->required()` in brackets
-(`[-s <state_set_id>]`), a flag as `[-a]`. Every value is a placeholder;
+(`[-s <state_set_id>]`), a flag as `[-a]`; a call that is commented out
+is not listed. Every value is a placeholder;
 the caller fills them as it fills the fields. Last comes
 `note: spellings of pldm <commit7> (<branch and date, or release N, or
 user checkout>); the target's pldmtool may differ: check with pldmtool
@@ -409,7 +410,8 @@ edge) and empty cells where it spans more than one; a repeated header
 row is dropped), and the
 result is a `cite:` line with the section in force where the table starts
 (the last heading above it on its first page, else the section at the top
-of that page; a table without a caption is placed the same way), `PDF
+of that page, or `-` when the table starts before the first heading; a
+table without a caption is placed the same way), `PDF
 pages A-B` and `lines table K`, a `table:` line with the caption and how
 the table is drawn, and the rows as a text grid. The caption is the
 nearest line within 40 points above the table that reads like one (`Table

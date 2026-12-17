@@ -36,6 +36,15 @@ _OPTION_CALL = re.compile(
 )
 _LITERAL = re.compile(r'"([^"]*)"')
 _TRANSFORM = re.compile(r"CheckedTransformer\(\s*(\w+)")
+# a string literal, a character literal (one character or one escape, so the
+# separators of 1'000'000 open nothing), a comment; raw strings are not read
+_QUOTED = re.compile(
+    r'"(?:[^"\\\n]|\\.)*"'
+    r"|'(?:[^'\\\n]|\\.[^'\n]*)'"
+    r"|//[^\n]*"
+    r"|/\*.*?\*/",
+    re.S,
+)
 
 
 @dataclass
@@ -98,6 +107,20 @@ def cpp_files(tree: code_mod.Tree) -> list[str]:
 
 def _line_of(text: str, pos: int) -> int:
     return text.count("\n", 0, pos) + 1
+
+
+def _blanked(text: str, *, strings: bool = True) -> str:
+    """``text`` with every string literal, character literal and comment
+    turned to spaces, newlines kept: the same offsets and lines, and only
+    the code's own braces, semicolons and calls left to find.
+    ``strings=False`` blanks the comments alone."""
+
+    def blank(m: re.Match) -> str:
+        if not strings and not m.group().startswith("/"):
+            return m.group()
+        return re.sub(r"[^\n]", " ", m.group())
+
+    return _QUOTED.sub(blank, text)
 
 
 def _registrations(text: str) -> list[dict]:
@@ -182,7 +205,9 @@ def _constructor_span(text: str, class_name: str) -> tuple[int, int, bool] | Non
     from `Class(` (with or without `explicit`) to the brace that closes
     its body (body True), or the one `using
     CommandInterface::CommandInterface;` line (body False); None when the
-    class is not in this file or its body holds neither."""
+    class is not in this file or its body holds neither. Strings and
+    comments are not looked into."""
+    text = _blanked(text)
     span = _class_body(text, class_name)
     if span is None:
         return None
@@ -213,9 +238,13 @@ def _constructor_span(text: str, class_name: str) -> tuple[int, int, bool] | Non
 
 def _options(segment: str) -> list[Option]:
     opts = []
-    for m in _OPTION_CALL.finditer(segment):
-        end = segment.find(";", m.end())
-        call = segment[m.start() : end if end >= 0 else len(segment)]
+    code = _blanked(segment)
+    # the spellings are strings; a comment may stand before or between them
+    for m in _OPTION_CALL.finditer(_blanked(segment, strings=False)):
+        if code[m.start()] == " ":  # the words of a help text, not a call
+            continue
+        end = code.find(";", m.end())
+        call = code[m.start() : end if end >= 0 else len(code)]
         joined = "".join(_LITERAL.findall(m.group("literals")))
         spellings = [s.strip() for s in joined.split(",") if s.strip()]
         if not spellings:
@@ -234,6 +263,7 @@ def _options(segment: str) -> list[Option]:
 
 def _map_span(lines: list[str], map_name: str) -> tuple[int, int] | None:
     head = re.compile(r"\bstd::map<.*\b" + re.escape(map_name) + r"\s*\{")
+    lines = _blanked("\n".join(lines)).split("\n")
     for i, line in enumerate(lines):
         if head.search(line):
             for j in range(i, min(len(lines), i + MAX_MAP_LINES)):
