@@ -914,3 +914,36 @@ def test_an_option_call_in_a_comment_is_not_an_option(tmp_path):
     calls = '        // app->add_option("-o, --old", o, "gone");\n' + NEXT
     m = pldmtool.find(_constructor_tree(tmp_path, calls), "Quoted")
     assert m.template() == "pldmtool base Quoted -m <eid> -n <next>"
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        '/* one; two */ "-x, --xid", x, "first")->required();',
+        '// the "id"; hex\n            "-x, --xid", x, "first")->required();',
+        '"-x, " /* long; */ "--xid", x, "first")->required();',
+        '"-x, "  // "short"\n            "--xid", x, "first")->required();',
+    ],
+    ids=["block-before", "line-before", "block-between", "line-between"],
+)
+def test_a_comment_around_the_spelling_is_passed_over(tmp_path, call):
+    calls = f"        app->add_option({call}\n" + NEXT
+    m = pldmtool.find(_constructor_tree(tmp_path, calls), "Quoted")
+    assert m.template() == "pldmtool base Quoted -m <eid> -x <xid> -n <next>"
+
+
+def test_a_name_map_ends_at_its_brace_with_a_comment_after_it(tmp_path):
+    tree = _constructor_tree(
+        tmp_path,
+        '        app->add_option("-x, --xid", x, "first")\n'
+        "            ->transform(CLI::CheckedTransformer(quotedTypes));\n",
+    )
+    source = tree.path / "pldmtool/pldm_base_cmd.cpp"
+    text = source.read_text("utf-8")
+    assert text.count('    {"one", 1},\n};\n') == 1
+    text = text.replace(
+        '    {"one", 1},\n};\n',
+        '    {"one", 1},\n    /*\n};\n    */\n};  // the types\n',
+    )
+    source.write_text(text, encoding="utf-8", newline="")
+    assert pldmtool.find(tree, "Quoted").map_lines == {"quotedTypes": (1, 6)}

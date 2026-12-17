@@ -109,11 +109,18 @@ def _line_of(text: str, pos: int) -> int:
     return text.count("\n", 0, pos) + 1
 
 
-def _blanked(text: str) -> str:
+def _blanked(text: str, *, strings: bool = True) -> str:
     """``text`` with every string literal, character literal and comment
     turned to spaces, newlines kept: the same offsets and lines, and only
-    the code's own braces, semicolons and calls left to find."""
-    return _QUOTED.sub(lambda m: re.sub(r"[^\n]", " ", m.group()), text)
+    the code's own braces, semicolons and calls left to find.
+    ``strings=False`` blanks the comments alone."""
+
+    def blank(m: re.Match) -> str:
+        if not strings and not m.group().startswith("/"):
+            return m.group()
+        return re.sub(r"[^\n]", " ", m.group())
+
+    return _QUOTED.sub(blank, text)
 
 
 def _registrations(text: str) -> list[dict]:
@@ -232,8 +239,9 @@ def _constructor_span(text: str, class_name: str) -> tuple[int, int, bool] | Non
 def _options(segment: str) -> list[Option]:
     opts = []
     code = _blanked(segment)
-    for m in _OPTION_CALL.finditer(segment):
-        if code[m.start()] == " ":  # a call in a comment
+    # the spellings are strings; a comment may stand before or between them
+    for m in _OPTION_CALL.finditer(_blanked(segment, strings=False)):
+        if code[m.start()] == " ":  # the words of a help text, not a call
             continue
         end = code.find(";", m.end())
         call = code[m.start() : end if end >= 0 else len(code)]
@@ -255,6 +263,7 @@ def _options(segment: str) -> list[Option]:
 
 def _map_span(lines: list[str], map_name: str) -> tuple[int, int] | None:
     head = re.compile(r"\bstd::map<.*\b" + re.escape(map_name) + r"\s*\{")
+    lines = _blanked("\n".join(lines)).split("\n")
     for i, line in enumerate(lines):
         if head.search(line):
             for j in range(i, min(len(lines), i + MAX_MAP_LINES)):

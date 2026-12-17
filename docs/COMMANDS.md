@@ -306,7 +306,8 @@ constructor, to line L)`), the lines of a name map an option is checked against
 one item per `add_option` / `add_flag` in source order, the option as the
 source spells it (short form first), the placeholder the long name
 without dashes, an option without `->required()` in brackets
-(`[-s <state_set_id>]`), a flag as `[-a]`. Every value is a placeholder;
+(`[-s <state_set_id>]`), a flag as `[-a]`; a call that is commented out
+is not listed. Every value is a placeholder;
 the caller fills them as it fills the fields. Last comes
 `note: spellings of pldm <commit7> (<branch and date, or release N, or
 user checkout>); the target's pldmtool may differ: check with pldmtool
