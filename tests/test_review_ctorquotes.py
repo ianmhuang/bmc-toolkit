@@ -190,6 +190,56 @@ def test_ac3_a_transformer_after_the_text_is_found_and_its_map_printed(
     assert others == [MAP_LINES]
 
 
+@pytest.mark.parametrize(
+    "body",
+    [
+        '        app->add_option(/* one; two */ "-x, --xid", x, "id")->required();\n',
+        (
+            '        app->add_option(// the "id"; hex\n'
+            '                        "-x, --xid", x, "the id")\n'
+            "            ->required();\n"
+        ),
+        '        app->add_option("-x, " /* a; b */ "--xid", x, "id")->required();\n',
+        (
+            '        app->add_option("-x, "  // "short"; one\n'
+            '                        "--xid", x, "the id")->required();\n'
+        ),
+    ],
+    ids=["block-before", "line-before", "block-between", "line-between"],
+)
+def test_ac3_a_comment_around_the_spelling_keeps_the_option(
+    tmp_path, monkeypatch, capsys, body
+):
+    template, _ = probe(tmp_path, monkeypatch, capsys, body + NEXT)
+    assert template == "-x <xid> -n <next>"
+
+
+def test_ac3_a_commented_out_call_does_not_take_the_next_ones_required(
+    tmp_path, monkeypatch, capsys
+):
+    body = '        // app->add_option("-o, --old", o, "gone");\n' + NEXT
+    template, _ = probe(tmp_path, monkeypatch, capsys, body)
+    assert template == "-n <next>"
+
+
+def test_ac3_a_map_with_a_comment_after_its_brace_is_printed_to_that_brace(
+    tmp_path, monkeypatch, capsys
+):
+    body = (
+        "        static const std::map<const char*, int> modeNames{\n"
+        '            {"a; }", 1},  // };\n'
+        '            {"b", 2},\n'
+        "        };  // the modes\n"
+        '        app->add_option("-m, --mode", mode, "a; or b")\n'
+        "            ->required()\n"
+        "            ->transform(CLI::CheckedTransformer(modeNames));\n"
+    )
+    template, others = probe(tmp_path, monkeypatch, capsys, body + NEXT)
+    assert template == "-m <mode> -n <next>"
+    # the body starts three lines under `explicit Probe(`
+    assert others == [(FIRST + 3, FIRST + 6)]
+
+
 # ------------------------------------------------------------------ AC-4
 
 
