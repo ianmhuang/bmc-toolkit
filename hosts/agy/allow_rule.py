@@ -11,6 +11,12 @@ redirection, no `$(...)` or backtick, no other script of the same name.
 prints one JSON string; put it in `permissions.allow` of agy's
 `settings.json`. Run it from the installed copy: the rule names the launcher
 beside this file. The pattern is RE2 (agy's syntax): no look-around.
+
+Some install paths get no rule, because a shell would read the quoted path
+as another file: a network (UNC) path (a mapped drive may resolve to one),
+and a path holding `$`, a backtick, `"`, a typographic quote or a
+control character, or on Linux and macOS a backslash. For those it prints a
+message and exits with 1; install the plugin under a plain local folder.
 """
 
 import json
@@ -36,17 +42,54 @@ SINGLE = r"'[\x20-&(-~]*'"
 # `C:\Users\x\...` would name another file. Unquoted, a Windows path is
 # accepted with `/` only; quoted, with either separator.
 UNQUOTED = r"[A-Za-z0-9._\-/:~+]+"
+# Characters a shell reads inside double quotes: `$` and the backtick in
+# every shell, `"` ends the string, PowerShell takes U+2018 to U+201E as
+# quotes, and a control character can end the command line. In sh and bash
+# a backslash inside double quotes escapes `\`, `$`, a backtick and `"`; on
+# Windows it is the separator and is matched as either one.
+IN_QUOTES = r'[$`"\u2018-\u201e\x00-\x1f\x7f-\x9f]'
+
+
+def check(launcher, windows):
+    """Raise ValueError when the quoted `launcher` would name another file
+    in some shell, so that no rule can allow it and nothing else."""
+    text = str(launcher)
+    if windows and re.match(r"[\\/]{2}", text):
+        raise ValueError(
+            f"{text} is a network (UNC) path; sh and bash read a quoted "
+            "\\\\server as \\server, another file"
+        )
+    unsafe = IN_QUOTES if windows else IN_QUOTES[:-1] + "\\\\]"
+    found = re.search(unsafe, text)
+    if found:
+        char = found.group()
+        # A control character would break the one-line message.
+        shown = re.sub(
+            r"[\x00-\x1f\x7f-\x9f]", lambda m: f"<U+{ord(m.group()):04X}>", text
+        )
+        raise ValueError(
+            f"{shown} holds U+{ord(char):04X} ({char!r}), which a shell "
+            "reads inside double quotes"
+        )
+
+
+def escape(part):
+    """`re.escape`, with a space as `\\x20`: RE2, Go and JavaScript all take
+    that, not all take `\\ `."""
+    return re.escape(part).replace("\\ ", r"\x20")
 
 
 def pattern(launcher, windows):
     """The regex for `launcher`, an absolute path. Quoted, a Windows path is
     matched with either separator, a POSIX one with `/` only. Without quotes
     only with `/`, and only when the path holds no space or other character
-    a shell would split or read."""
+    a shell would split or read. Raises ValueError for a path `check`
+    refuses."""
+    check(launcher, windows)
     parts = [p for p in re.split(r"[\\/]", str(launcher)) if p]
-    slashed = "/".join(re.escape(p) for p in parts)
+    slashed = "/".join(escape(p) for p in parts)
     if windows:
-        path = r"[\\/]".join(re.escape(p) for p in parts)
+        path = r"[\\/]".join(escape(p) for p in parts)
     else:
         path = slashed = "/" + slashed
     forms = f'"{path}"'
@@ -61,7 +104,22 @@ def main(argv=None):
         print(__doc__.strip(), file=sys.stderr)
         return 2
     launcher = Path(__file__).resolve().with_name("bmcspec.py")
-    print(json.dumps(f"command(regex:{pattern(launcher, os.name == 'nt')})"))
+    return print_rule(launcher, os.name == "nt")
+
+
+def print_rule(launcher, windows):
+    """Print the rule for `launcher` and return 0, or say on stderr why
+    there is none and return 1."""
+    try:
+        rule = pattern(launcher, windows)
+    except ValueError as error:
+        print(
+            f"No rule printed: {error}. Install the plugin under a local "
+            "folder with a plain path, then run this again.",
+            file=sys.stderr,
+        )
+        return 1
+    print(json.dumps(f"command(regex:{rule})"))
     return 0
 
 
