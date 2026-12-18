@@ -3,7 +3,9 @@
 ``hosts/agy/allow_rule.py`` prints a rule only for a launcher path that
 PowerShell, sh and bash all read as that same file inside double quotes:
 
-- AC-1: a Windows path that starts with two separators gets no rule;
+- AC-1: a Windows path that starts with two separators gets no rule, and
+  since review round 1 neither does a path whose root the rule would lose
+  (no drive letter on Windows, not absolute on POSIX);
 - AC-2: neither does a path holding a character a shell reads inside double
   quotes, while a space, ``'``, ``#``, ``&``, parentheses and non-ASCII
   letters still get one, in quotes only;
@@ -46,6 +48,22 @@ TWO_SEPARATORS = {
     r"\hosts\agy\bmcspec.py",
     "verbatim-drive": r"\\?\C:\Users\you\bmc-toolkit\hosts\agy\bmcspec.py",
     "verbatim-unc": r"\\?\UNC\server\share\bmc-toolkit\hosts\agy\bmcspec.py",
+}
+
+# Round 1 F1: a local path in its long form is refused, but it is no
+# network path.
+LONG_FORM = {
+    "verbatim": r"\\?\C:\Users\you\bmc-toolkit\hosts\agy\bmcspec.py",
+    "verbatim-slashes": "//?/C:/Users/you/bmc-toolkit/hosts/agy/bmcspec.py",
+}
+
+# Windows paths that name no drive: the rule would lose their root, as it
+# lost the leading separators of a network path.
+NO_DRIVE = {
+    "rooted": r"\Users\you\bmc-toolkit\hosts\agy\bmcspec.py",
+    "rooted-slash": "/Users/you/bmc-toolkit/hosts/agy/bmcspec.py",
+    "drive-relative": r"C:Users\you\bmc-toolkit\hosts\agy\bmcspec.py",
+    "relative": r"Users\you\bmc-toolkit\hosts\agy\bmcspec.py",
 }
 
 # AC-2: read by a shell inside double quotes, on either system.
@@ -238,6 +256,32 @@ def test_main_prints_no_rule_for_a_network_path(module, monkeypatch, capsys, nam
     )
     assert_refused(code, out, err)
     assert seen in err
+
+
+@pytest.mark.parametrize("name", sorted(LONG_FORM))
+def test_a_long_local_path_is_not_called_a_network_path(module, name):
+    """Round 1 F1: the path is on a local drive, so the reason given must
+    not send its user looking for a network share."""
+    launcher = LONG_FORM[name]
+    with pytest.raises(ValueError) as caught:
+        module.pattern(launcher, True)
+    reason = str(caught.value)
+    assert launcher in reason
+    assert "network" not in reason.lower() and "UNC" not in reason, reason
+
+
+@pytest.mark.parametrize("name", sorted(NO_DRIVE))
+def test_a_windows_path_that_names_no_drive_gets_no_rule(module, name):
+    with pytest.raises(ValueError):
+        module.pattern(NO_DRIVE[name], True)
+
+
+def test_a_posix_path_that_is_not_absolute_gets_no_rule(module):
+    launcher = "you/bmc-toolkit/hosts/agy/bmcspec.py"
+    with pytest.raises(ValueError):
+        module.pattern(launcher, False)
+    with pytest.raises(ValueError):
+        module.pattern("./" + launcher, False)
 
 
 def test_a_local_windows_path_and_a_posix_path_still_get_a_rule(
