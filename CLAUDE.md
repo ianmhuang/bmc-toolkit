@@ -1,11 +1,12 @@
 # bmc-toolkit
 
 Claude Code plugin. Layout: `.claude-plugin/` (manifest, marketplace),
-`skills/<name>/` (SKILL.md plus a launcher under `scripts/`), `bmc_toolkit/`
-(the Python package the launchers import), `hooks/` (SessionStart dependency
-install, Stop notes record), `tests/`, and `hosts/` (Host Adapters for other
-AI tools, see `hosts/README.md`; agy's also owns `.antigravity-plugin/`,
-`hooks.json` and `rules/` at the root).
+`skills/<name>/` (SKILL.md, the `guides/` it sends a Session to, and a
+launcher under `scripts/`), `bmc_toolkit/` (the Python package the launchers
+import), `hooks/` (SessionStart dependency install, Stop notes record),
+`tests/`, and `hosts/` (Host Adapters for other AI tools, see
+`hosts/README.md`; agy's also owns `.antigravity-plugin/`, `hooks.json` and
+`rules/` at the root).
 
 - Code, comments, commit messages and docs are in English.
 - Run `ruff check .`, `ruff format --check .` and `python -m pytest -q` before

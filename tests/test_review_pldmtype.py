@@ -23,7 +23,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills" / "bmc-spec" / "SKILL.md"
+COMMAND_GUIDE = ROOT / "skills" / "bmc-spec" / "guides" / "command.md"
 TESTS = ROOT / "tests"
 AUTHOR_TESTS = TESTS / "test_command_workflow.py"
 
@@ -61,11 +61,11 @@ SPDM_LAYOUT_SENTENCES = (
 )
 
 
-def _lines(path: Path = SKILL) -> list[str]:
+def _lines(path: Path = COMMAND_GUIDE) -> list[str]:
     return path.read_text("utf-8").splitlines()
 
 
-def _body(path: Path = SKILL) -> list[str]:
+def _body(path: Path = COMMAND_GUIDE) -> list[str]:
     lines = _lines(path)
     assert lines.count(START) == 1, "start marker: one whole line, exactly once"
     assert lines.count(END) == 1, "end marker: one whole line, exactly once"
@@ -305,7 +305,7 @@ def test_author_test_fails_without_the_rule(tmp_path):
 
     module = _author_module()
     about = _author_tests_about_the_rule(module)
-    module.SKILL = stub
+    module.COMMAND_GUIDE = stub
     for fn in about:
         with pytest.raises(AssertionError):
             fn()

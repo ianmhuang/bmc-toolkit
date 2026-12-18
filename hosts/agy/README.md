@@ -82,10 +82,11 @@ rule or not; the measurement ran with `"agentMode": ""`, which skips it.
 ## What differs from Claude Code
 
 - Notes are not available: agy has no Stop hook to record an answer.
-- agy preloads only the first 24,000 bytes of `SKILL.md`; `rules/AGENTS.md`
-  makes the model read the rest before its first helper call.
-- Gemini 4 Hydrogen and Gemini Helium also load the skill for some questions
-  next to the catalog's subjects, such as a Modbus function code: they find
+- agy preloads at most the first 24,000 bytes of `SKILL.md`, which is all of
+  it since the detail moved to the guides; `rules/AGENTS.md` still makes the
+  model read the file before its first helper call.
+- Gemini 4 Hydrogen and Gemini Helium also loaded the skill for a question
+  next to the catalog's subjects, what a Modbus function code does: they find
   no such document and answer anyway, spending the tokens of the lookup.
 
 ## How it was measured
@@ -100,6 +101,10 @@ the same prompts, effort and agy version on 2026-12-19, T102):
 | Gemini 4 Carbon | 24/24 | 24/24 | 0/24 |
 | Gemini 4 Neon | 24/24 | 24/24 | 0/24 |
 | Gemini Helium | 24/24 | 23/24 | 0/24 |
+
+After the detail moved to the guides (T97, 2026-12-19) Hydrogen and Helium
+ran the same prompts again: content right 24/24, no Citation slip 22/24 and
+fabricated Citation 0/24 for each.
 
 On Linux (Ubuntu 26.04 under WSL, agy 1.6.0) the same rule refused and
 allowed the same commands, and three prompts on Hydrogen were answered with

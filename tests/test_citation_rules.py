@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "bmc-spec" / "SKILL.md"
+HELPER_GUIDE = ROOT / "skills" / "bmc-spec" / "guides" / "helper.md"
 COMMANDS = ROOT / "docs" / "COMMANDS.md"
 
 
@@ -17,19 +18,22 @@ def flat(text):
 def rules():
     text = SKILL.read_text("utf-8")
     start = text.index("\n## Citation rules\n")
-    return flat(text[start : text.index("\n## ", start + 1)])
+    end = text.index("\n## ", start + 1)
+    # the rules follow the definition, the section's first bullet
+    start = text.index("\n- ", text.index("- **Citation**:", start, end))
+    return flat(text[start:end])
 
 
 def definition():
     text = SKILL.read_text("utf-8")
     start = text.index("- **Citation**:")
-    return flat(text[start : text.index("\n## ", start)])
+    return flat(text[start : text.index("\n- ", start)])
 
 
 def test_a_table_citation_is_described_with_the_lines_field_the_tool_prints():
     # `table` prints `lines table K` (tests/test_table_cli.py); the docs said
     # `table K`, and answers copied the docs
-    for path in (SKILL, COMMANDS):
+    for path in (SKILL, HELPER_GUIDE, COMMANDS):
         text = flat(path.read_text("utf-8"))
         assert "`lines table K`" in text, path.name
         assert not re.search(r"(?<!lines )table K\b", text), path.name
@@ -37,7 +41,7 @@ def test_a_table_citation_is_described_with_the_lines_field_the_tool_prints():
     assert "`lines table K`" in rules()
     row = next(
         line
-        for line in SKILL.read_text("utf-8").splitlines()
+        for line in HELPER_GUIDE.read_text("utf-8").splitlines()
         if line.startswith("| `table DOC")
     )
     assert "`lines table K`" in row

@@ -26,6 +26,7 @@ pytest.importorskip("pypdfium2")
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "bmc-spec" / "SKILL.md"
+HELPER_GUIDE = ROOT / "skills" / "bmc-spec" / "guides" / "helper.md"
 URL = "https://example.test/DSP0236_1.3.3.pdf"
 OLD_URL = "https://example.test/DSP0236_1.3.2.pdf"
 BUNDLE_URL = "https://example.test/bundle_2026.1.zip"
@@ -582,6 +583,8 @@ def test_skill_locates_first_and_relays_newer_notes():
     locate = workflow.index("Locate")
     before = workflow[:locate]
     assert not re.search(r"`(fetch|extract|check)`", before), before
+    # since T97 the full rows and the Freshness Check entry are in a guide
+    text = HELPER_GUIDE.read_text("utf-8")
     for name in ("section DOC", "find DOC", "page DOC", "table DOC"):
         row = next(ln for ln in text.splitlines() if ln.startswith(f"| `{name}"))
         assert "Ready" in row or "downloads" in row, row

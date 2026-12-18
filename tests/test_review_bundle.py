@@ -729,9 +729,10 @@ def test_readme_and_skill_describe_the_command_and_the_schemas_directory():
     assert "schemas/" in layout
     assert "bmcspec schema " in commands
     assert "json-schema" in commands.lower() or "JSON Schema" in commands
-    skill = (ROOT / "skills" / "bmc-spec" / "SKILL.md").read_text("utf-8")
+    # since T97 the command rows and the bundle's entry are in a guide
+    skill = (ROOT / "skills" / "bmc-spec" / "guides" / "helper.md").read_text("utf-8")
     rows = [ln for ln in skill.splitlines() if ln.startswith("| `schema ")]
-    assert len(rows) == 1, "SKILL.md needs one command row for schema"
+    assert len(rows) == 1, "guides/helper.md needs one command row for schema"
     assert "--property" in rows[0] and "--definition" in rows[0]
     assert "schemas/" in skill
     assert "Schema bundle" in skill

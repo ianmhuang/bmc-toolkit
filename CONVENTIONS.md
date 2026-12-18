@@ -94,6 +94,20 @@ Things a linter cannot check; formatting is not listed.
 - Error paths are handled and tested: network failure, a document missing
   from the Library, a version the Catalog does not know.
 
+## Skill text
+- `SKILL.md` is loaded whole on every use, and after an automatic compaction
+  Claude Code keeps only its first 5,000 tokens. It stays within 24,000
+  bytes, the answering workflow and the Citation rules end within its first
+  16,000 (`tests/test_guide.py`).
+- A rule goes into `SKILL.md` when any question can need it: how to answer,
+  how to cite, what to relay to the user. What only one kind of work needs
+  goes into the guide for it (`skills/bmc-spec/guides/`, printed by `guide
+  NAME`): source code in `code.md`, raw bytes and pasted tool output in
+  `command.md`, a command's options and output lines in `helper.md`. What
+  only a maintainer needs goes into `docs/COMMANDS.md`.
+- A new command gets its one line in `SKILL.md` and its full row in a guide.
+  No guide sends the reader to another guide.
+
 ## Portability
 - Runs on Windows (PowerShell or Git Bash), Linux and WSL: no absolute paths,
   no user names, no platform-only tools.

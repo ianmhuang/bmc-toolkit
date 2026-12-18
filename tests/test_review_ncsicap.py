@@ -11,7 +11,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 TESTS = ROOT / "tests"
-SKILL = ROOT / "skills" / "bmc-spec" / "SKILL.md"
+COMMAND_GUIDE = ROOT / "skills" / "bmc-spec" / "guides" / "command.md"
 
 START = "<!-- command-workflow:start -->"
 END = "<!-- command-workflow:end -->"
@@ -34,7 +34,7 @@ CAPPED = (
 
 
 def _block() -> list[str]:
-    lines = SKILL.read_text("utf-8").splitlines()
+    lines = COMMAND_GUIDE.read_text("utf-8").splitlines()
     assert lines.count(START) == 1 and lines.count(END) == 1
     first, last = lines.index(START), lines.index(END)
     assert first < last
