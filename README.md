@@ -1,6 +1,8 @@
 # bmc-toolkit
 
-Claude Code plugin for BMC firmware developers. Its first skill, `bmc-spec`,
+Plugin for BMC firmware developers that runs in Claude Code and in the
+Antigravity CLI (agy); other AI tools are added as Host Adapters
+([hosts/README.md](hosts/README.md)). Its first skill, `bmc-spec`,
 works from BMC specifications (IPMI, DMTF MCTP / PLDM / SPDM / NC-SI /
 SMBIOS, Redfish, OData, NVMe, OCP DC-SCM, DC-MHS and OBMF, I2C, SMBus, PMBus,
 eSPI, LPC, SFF, CMIS, TCG, UEFI, ACPI, Arm server standards, NIST firmware
@@ -30,7 +32,7 @@ What the plugin is made of and where the data flows; a double arrow reads and wr
 
 ```mermaid
 flowchart LR
-    S["«component»<br/><b>Claude Code session</b><br/>bmc-spec Skill · Stop hook"]:::read
+    S["«component»<br/><b>Host session</b><br/>Claude Code or agy<br/>bmc-spec Skill · Stop hook (Claude Code)"]:::read
     T["«component»<br/><b>bmcspec.py</b><br/>catalog · fetch · extract · search · tables"]:::read
     N["«add-on, default off»<br/><b>Notes</b><br/>remembers cited answers"]:::mem
     W["«external»<br/><b>Publishers · Internet Archive · git hosts</b>"]:::disk
@@ -51,6 +53,11 @@ flowchart LR
 
 ## Install
 
+| Host | Models | Install | Missing compared with Claude Code |
+|---|---|---|---|
+| Claude Code | Claude | the steps below | - |
+| Antigravity CLI (agy) | Gemini (4 Hydrogen, Carbon and Neon measured) | `agy plugin install` from a clone; needs `python` on `PATH` (`python3` alone is refused) and a permission rule for the helper: [hosts/agy/README.md](hosts/agy/README.md) | Notes (agy has no Stop hook) |
+
 ```
 /plugin marketplace add ianmhuang/bmc-toolkit
 /plugin install bmc-toolkit@bmc-toolkit
@@ -69,15 +76,10 @@ Requirements: Python 3.11 or newer on `PATH` as `python` or `python3`, and `git`
 - `pdfplumber` (MIT): cell geometry and cell text of tables (ruled, and
   drawn as cell boxes), for `table`; loaded only by that command.
 
-The Antigravity CLI (agy) installs the same repository with `agy plugin install` and answers with Gemini models; its requirements, the permission rule the helper needs and what differs: [hosts/agy/README.md](hosts/agy/README.md).
-
 ### Updating
 
-Claude Code offers an update when the version in `plugin.json` rises but does not update
-third-party marketplaces on its own: enable auto-update for `bmc-toolkit` in `/plugin`
-(Marketplaces tab), or run `claude plugin update bmc-toolkit@bmc-toolkit`. The Library
-stays, and so do the installed packages unless `requirements.txt` changed; after an update
-that changes the extractor, `status` marks documents `stale` and `extract --all` re-extracts them, downloading nothing.
+Claude Code offers an update when the version in `plugin.json` rises but does not update third-party marketplaces on its own: enable auto-update for `bmc-toolkit` in `/plugin` (Marketplaces tab), or run `claude plugin update bmc-toolkit@bmc-toolkit`.
+The Library stays, and so do the installed packages unless `requirements.txt` changed; after an update that changes the extractor, `status` marks documents `stale` and `extract --all` re-extracts them, downloading nothing.
 
 ## How a question is answered
 
@@ -118,7 +120,7 @@ latest, or the one `--version` names. The publisher is contacted only when the L
 lacks the version, and once per document per 30 days to ask whether it lists a newer one
 (reported, never downloaded). The skill copies its Citation from the `cite:` line of every
 printed page (a Markdown or plain-text document is cited by its file's line numbers).
-What each command does: [docs/COMMANDS.md](docs/COMMANDS.md).
+What each command does: [docs/COMMANDS.md](docs/COMMANDS.md). The diagram shows Claude Code; agy runs the same commands and has no Stop hook.
 
 A named Command gets an Invocation: IPMI as `ipmitool raw`; MCTP control, PLDM
 (`pldmtool raw` too, plus the subcommand its source defines) and SPDM requests without
@@ -128,10 +130,8 @@ OEM Commands no Document defines get none. Missing values are `<placeholders>`. 
 
 ## Library location
 
-Documents and code checkouts live under `~/.bmc-specs/` by default; set
-`BMC_SPEC_LIBRARY` to move it. Every project on the machine shares the path.
-Documents sit at `specs/<family>/<document>/<version>/`, Code Trees at
-`code/<repo>/<commit>/`; what each holds: [docs/LIBRARY.md](docs/LIBRARY.md).
+Documents and code checkouts live under `~/.bmc-specs/` by default; set `BMC_SPEC_LIBRARY` to move it. Every project on the machine shares the path.
+Documents sit at `specs/<family>/<document>/<version>/`, Code Trees at `code/<repo>/<commit>/`; what each holds: [docs/LIBRARY.md](docs/LIBRARY.md).
 
 ## Command line
 
@@ -163,7 +163,7 @@ Exit codes, `--wait` (several conversations can share one Library), flags, outpu
   read publisher listings (an RFC's rfc-editor.org JSON), `refresh` also
   GitHub's newest commit of a pinned Markdown file; none downloads.
   `refresh --write` alone writes outside the Library, into the catalog.
-- Runs `notes record` from a Stop hook at the end of every turn; it exits
+- Runs `notes record` from Claude Code's Stop hook at the end of every turn; it exits
   unless `config.toml` says `[library] notes = true`, then keeps the answer in
   `notes.jsonl` and serves it again, unverified and marked as such
   ([docs/COMMANDS.md](docs/COMMANDS.md#notes)).

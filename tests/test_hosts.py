@@ -76,6 +76,25 @@ def test_the_shared_parts_do_not_name_the_host(host):
     assert hits == []
 
 
+def install_table_rows():
+    """The table rows of the README's Install section, one per Host."""
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    section = text.split("\n## Install\n", 1)[1].split("\n## ", 1)[0]
+    return [line for line in section.splitlines() if line.startswith("|")]
+
+
+def test_the_readme_has_a_row_for_the_host(host):
+    # One direction only: test_the_rest_works_without_the_host runs this file
+    # in a copy without the adapter, whose README still holds the row.
+    link = f"(hosts/{host['name']}/README.md)"
+    assert any(link in row for row in install_table_rows()), link
+
+
+def test_the_readme_has_a_row_for_claude_code():
+    hosts = [row.split("|")[1].strip() for row in install_table_rows()]
+    assert "Claude Code" in hosts, hosts
+
+
 def test_the_rest_works_without_the_host(host, tmp_path):
     copy = tmp_path / "plugin"
     skip = shutil.ignore_patterns(

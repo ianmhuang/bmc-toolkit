@@ -37,12 +37,14 @@ Things a linter cannot check; formatting is not listed.
   `hosts/<name>/host.toml` names (`tests/test_hosts.py`).
 - The bump is the release: Claude Code offers installed users an update only
   when the `plugin.json` version changes, and users install `main`. So
-  `main` only ever holds released versions: a feature pull request targets
+  `main` only ever holds released versions, apart from a Docs sync (below):
+  a feature pull request targets
   `develop`, never changes the version records, and carries one label,
   `major`, `minor`, `patch` or `docs`. Major: the Library's disk format is
   no longer read by the previous version, or a command is removed. Minor: a
   new command, flag, exit code or catalog document. Patch: fixes and
-  wording. Docs: README, `docs/`, CONTRIBUTING.md, the issue forms under
+  wording. Docs: README, `hosts/README.md`, `hosts/*/README.md`, `docs/`,
+  CONTRIBUTING.md, CONVENTIONS.md, the issue forms under
   `.github/ISSUE_TEMPLATE/`, tests or CI only.
 - A release is not cut for every merge. It is due once `develop` holds at
   least one `minor` or `major` change and a week has passed since the last
@@ -76,6 +78,13 @@ Things a linter cannot check; formatting is not listed.
   squashed, so git never counts that branch as merged. Bumps started with the first tag,
   `v1.0.0` (2026-09-08); `v1.1.0` was the last bump made inside a feature
   pull request.
+- A `docs` change may reach `main` before the next release, so the GitHub
+  front page shows it: when every pull request `develop` holds beyond the
+  last tag is labelled `docs`, the maintainer opens a `develop` to `main`
+  pull request titled `Docs sync`, labelled `skip-changelog`, and merges it
+  with a merge commit; no bump, no tag. Users install `main`, but an
+  unchanged `plugin.json` version offers them no update, so what they run
+  does not change.
 
 ## Interfaces
 - CLI subcommands and flags, the Library directory layout, the Source Catalog
