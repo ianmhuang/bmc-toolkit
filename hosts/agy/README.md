@@ -55,7 +55,7 @@ The rule allows one call of the installed launcher by its absolute path and
 nothing else: a command that adds `;`, `&&`, `|`, a line break, a
 redirection, `$(...)`, a backtick, or a backslash before a quote outside
 quotes is refused, and so is a `bmcspec.py` anywhere else. A launcher path
-with a space is allowed only in quotes. `rules/AGENTS.md` tells the model to
+with a space or a backslash is allowed only in quotes. `rules/AGENTS.md` tells the model to
 write its calls that way. Run `allow_rule.py` again if your home folder
 moves. What counts as one command depends on the shell agy runs it in; the
 rule was checked with agy on Windows and in bash on Linux. cmd.exe, which

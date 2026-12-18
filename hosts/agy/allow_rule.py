@@ -31,23 +31,27 @@ PLAIN = r"[!*+\-./0-9:=?A-Z\[\]\^_a-z~]"
 BARE = rf"(?:\\*{PLAIN})"
 DOUBLE = r'"(?:[\x20!#%-\[\]-_a-~]|\\[\x20!#%-_a-~])*"'
 SINGLE = r"'[\x20-&(-~]*'"
-# A launcher path that every shell takes as one word without quotes.
-UNQUOTED = {True: r"[A-Za-z0-9._\-/\\:~+]+", False: r"[A-Za-z0-9._\-/~+]+"}
+# A launcher path that every shell takes as the same single word without
+# quotes. Not a backslash: sh and bash (Git Bash on Windows) drop it, so
+# `C:\Users\x\...` would name another file. Unquoted, a Windows path is
+# accepted with `/` only; quoted, with either separator.
+UNQUOTED = r"[A-Za-z0-9._\-/:~+]+"
 
 
 def pattern(launcher, windows):
-    """The regex for `launcher`, an absolute path. A Windows path is matched
-    with either separator, a POSIX one with `/` only. Without quotes only
-    when the path holds no space or other character a shell would split or
-    read."""
+    """The regex for `launcher`, an absolute path. Quoted, a Windows path is
+    matched with either separator, a POSIX one with `/` only. Without quotes
+    only with `/`, and only when the path holds no space or other character
+    a shell would split or read."""
     parts = [p for p in re.split(r"[\\/]", str(launcher)) if p]
+    slashed = "/".join(re.escape(p) for p in parts)
     if windows:
         path = r"[\\/]".join(re.escape(p) for p in parts)
     else:
-        path = "/" + "/".join(re.escape(p) for p in parts)
+        path = slashed = "/" + slashed
     forms = f'"{path}"'
-    if re.fullmatch(UNQUOTED[windows], str(launcher)):
-        forms = f'(?:"{path}"|{path})'
+    if re.fullmatch(UNQUOTED, "/".join(parts)):
+        forms = f'(?:"{path}"|{slashed})'
     return rf"python {forms}(?: +(?:{BARE}|{DOUBLE}|{SINGLE})+)* *"
 
 

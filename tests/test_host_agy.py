@@ -209,10 +209,20 @@ def _bad(h, evil):
 def test_allow_rule_takes_one_helper_call_and_nothing_else(launcher, windows, evil):
     rule = re.compile(_allow_rule().pattern(launcher, windows))
     h = f'python "{launcher}"'
-    for command in _good(h) + _good(f"python {launcher}"):
+    unquoted = launcher.replace("\\", "/")
+    for command in _good(h) + _good(f"python {unquoted}"):
         assert rule.fullmatch(command), command
     for command in _bad(h, evil):
         assert not rule.fullmatch(command), command
+
+
+def test_allow_rule_takes_no_unquoted_backslash_path():
+    """Round 2 F8: sh and bash drop unquoted backslashes, so Git Bash would
+    run `C:Usersyou...bmcspec.py`, another file. Quoted, either separator."""
+    rule = re.compile(_allow_rule().pattern(WIN, True))
+    assert not rule.fullmatch(f"python {WIN} catalog")
+    assert rule.fullmatch(f'python "{WIN}" catalog')
+    assert rule.fullmatch(f'python "{WIN.replace(chr(92), "/")}" catalog')
 
 
 def test_allow_rule_on_windows_takes_either_separator():
