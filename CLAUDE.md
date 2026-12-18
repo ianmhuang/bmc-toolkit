@@ -21,4 +21,5 @@ sandbox validation, then a squash merge. Contributors open a pull request;
 the checks in `.github/workflows/test.yml` and the rules in CONVENTIONS.md
 are what a review looks for.
 
+@AGENTS.md
 @CONVENTIONS.md
