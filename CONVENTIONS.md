@@ -76,6 +76,13 @@ Things a linter cannot check; formatting is not listed.
   squashed, so git never counts that branch as merged. Bumps started with the first tag,
   `v1.0.0` (2026-09-08); `v1.1.0` was the last bump made inside a feature
   pull request.
+- A `docs` change may reach `main` before the next release, so the GitHub
+  front page shows it: when every pull request `develop` holds beyond the
+  last tag is labelled `docs`, the maintainer opens a `develop` to `main`
+  pull request titled `Docs sync`, labelled `skip-changelog`, and merges it
+  with a merge commit; no bump, no tag. Users install `main`, but an
+  unchanged `plugin.json` version offers them no update, so what they run
+  does not change.
 
 ## Interfaces
 - CLI subcommands and flags, the Library directory layout, the Source Catalog
