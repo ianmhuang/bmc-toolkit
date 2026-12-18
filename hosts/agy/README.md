@@ -1,0 +1,86 @@
+# bmc-toolkit in the Antigravity CLI (agy)
+
+The plugin also runs in agy with Gemini models. The skill, the helper and
+the Library are the ones Claude Code uses; what only agy needs is listed in
+`host.toml` beside this file. See `hosts/README.md` for how Host Adapters
+work.
+
+## Install
+
+```
+git clone https://github.com/ianmhuang/bmc-toolkit
+agy plugin install bmc-toolkit
+```
+
+agy copies the plugin to `~/.gemini/config/plugins/bmc-toolkit`. To update,
+`git pull` in the clone and install again; the Library and the installed
+packages stay.
+
+Requirements: Python 3.11 or newer on `PATH` as `python`, and `git`. On
+Debian and Ubuntu that means the packages `python-is-python3` and
+`python3-pip`. Without a `python` command the model tries `python3`, the
+permission rule below refuses it, and the session ends with no answer.
+
+The `SessionStart` hook installs the packages of `requirements.txt` from
+PyPI into `~/.bmc-toolkit/agy/<platform>-py<version>` (one folder per
+operating system and Python version, since Windows and WSL may share a
+Library), again only when that file changes. Set `BMC_TOOLKIT_DATA` to put
+them elsewhere.
+
+## Let the helper run
+
+The helper needs the network and the Library (`~/.bmc-specs`), which agy's
+terminal sandbox blocks, so the model runs it outside the sandbox. agy asks
+you each time unless a rule in `permissions.allow` of
+`~/.gemini/antigravity-cli/settings.json` allows it; in print mode
+(`agy -p`) it refuses instead of asking. This prints the rule for your
+machine:
+
+```
+python ~/.gemini/config/plugins/bmc-toolkit/hosts/agy/allow_rule.py
+```
+
+(on Windows, `python "$HOME\.gemini\config\plugins\bmc-toolkit\hosts\agy\allow_rule.py"`
+in PowerShell). Add its output to the list:
+
+```json
+{
+  "permissions": {
+    "allow": ["command(regex:python (?:\"/home/you/...bmcspec\\.py\"|...)...)"]
+  }
+}
+```
+
+The rule allows one call of the installed launcher by its absolute path and
+nothing else: a command that adds `;`, `&&`, `|`, a line break, a
+redirection, `$(...)` or a backtick is refused, and so is a `bmcspec.py`
+anywhere else. `rules/AGENTS.md` tells the model to write its calls that
+way. Run `allow_rule.py` again if your home folder moves.
+
+In agy's default `agentMode` every command outside the sandbox also waits
+for a model review, about 20 s per helper call in our measurement, allow
+rule or not; the measurement ran with `"agentMode": ""`, which skips it.
+
+## What differs from Claude Code
+
+- Notes are not available: agy has no Stop hook to record an answer.
+- agy preloads only the first 24,000 bytes of `SKILL.md`; `rules/AGENTS.md`
+  makes the model read the rest before its first helper call.
+- Gemini 4 Hydrogen also loads the skill for some questions next to the
+  catalog's subjects, such as a Modbus function code: it finds no such
+  document and answers anyway, spending the tokens of the lookup.
+
+## How it was measured
+
+Twelve Golden Questions and Invocation prompts, two runs each, per model, at
+High effort, on Windows with agy 1.6.0 (T96, 2026-12-18):
+
+| | Content right | No Citation slip | Fabricated Citation |
+|---|---|---|---|
+| Gemini 4 Hydrogen | 24/24 | 23/24 | 0/24 |
+| Gemini 4 Carbon | 24/24 | 24/24 | 0/24 |
+| Gemini 4 Neon | 24/24 | 24/24 | 0/24 |
+
+On Linux (Ubuntu 26.04 under WSL, agy 1.6.0) the same rule refused and
+allowed the same commands, and three prompts on Hydrogen were answered with
+an empty Library. macOS is not tested.

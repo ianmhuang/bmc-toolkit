@@ -7,6 +7,8 @@ files = [
     ".antigravity-plugin/plugin.json",
     "hooks.json",
     "rules/AGENTS.md",
+    "hosts/agy/README.md",
+    "hosts/agy/allow_rule.py",
     "hosts/agy/bmcspec.py",
     "hosts/agy/host.toml",
     "hosts/agy/paths.py",

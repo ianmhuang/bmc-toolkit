@@ -23,5 +23,13 @@ Deleting the files an adapter owns removes that Host and nothing else.
    for `${CLAUDE_SKILL_DIR}`, which tool is meant by "the Bash tool" and
    "the Read tool", and how to read the whole file if the Host cuts it.
 
+5. `hosts/<name>/README.md` for the Host's users: install, requirements,
+   permissions, what differs from Claude Code and how it was measured.
+
 `tests/test_hosts.py` checks points 1 and the removal for every adapter it
 finds; what is particular to one Host is tested in `tests/test_host_<name>.py`.
+
+Documentation is the one shared place that names an adapter: the top
+README's Install section links its README, and the network-and-disk list in
+`docs/COMMANDS.md` says where its hook installs. Removing an adapter takes
+those lines with it; no code changes.
