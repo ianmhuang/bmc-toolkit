@@ -37,13 +37,15 @@ Things a linter cannot check; formatting is not listed.
   `hosts/<name>/host.toml` names (`tests/test_hosts.py`).
 - The bump is the release: Claude Code offers installed users an update only
   when the `plugin.json` version changes, and users install `main`. So
-  `main` only ever holds released versions: a feature pull request targets
+  `main` only ever holds released versions, apart from a Docs sync (below):
+  a feature pull request targets
   `develop`, never changes the version records, and carries one label,
   `major`, `minor`, `patch` or `docs`. Major: the Library's disk format is
   no longer read by the previous version, or a command is removed. Minor: a
   new command, flag, exit code or catalog document. Patch: fixes and
-  wording. Docs: README, `docs/`, CONTRIBUTING.md, the issue forms under
-  `.github/ISSUE_TEMPLATE/`, tests or CI only.
+  wording. Docs: README, `hosts/*/README.md`, `docs/`, CONTRIBUTING.md,
+  CONVENTIONS.md, the issue forms under `.github/ISSUE_TEMPLATE/`, tests or
+  CI only.
 - A release is not cut for every merge. It is due once `develop` holds at
   least one `minor` or `major` change and a week has passed since the last
   tag; patches merged in the meantime wait and ship with it. The exception

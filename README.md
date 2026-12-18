@@ -56,7 +56,7 @@ flowchart LR
 | Host | Models | Install | Missing compared with Claude Code |
 |---|---|---|---|
 | Claude Code | Claude | the steps below | - |
-| Antigravity CLI (agy) | Gemini (4 Hydrogen, Carbon and Neon measured) | `agy plugin install` from a clone, then a permission rule for the helper: [hosts/agy/README.md](hosts/agy/README.md) | Notes (agy has no Stop hook) |
+| Antigravity CLI (agy) | Gemini (4 Hydrogen, Carbon and Neon measured) | `agy plugin install` from a clone; needs `python` on `PATH` (`python3` alone is refused) and a permission rule for the helper: [hosts/agy/README.md](hosts/agy/README.md) | Notes (agy has no Stop hook) |
 
 ```
 /plugin marketplace add ianmhuang/bmc-toolkit
