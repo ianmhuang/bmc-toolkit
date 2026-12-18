@@ -18,7 +18,7 @@ asked about (the latest published version unless you name another). What you can
 - How OpenBMC, Aspeed or Nuvoton source implements something, cited to
   repository, commit and line: "Where does bmcweb set PowerState?"
 
-**Status: 1.10.0.** The Source Catalog lists 147 documents in
+**Status: 1.11.0.** The Source Catalog lists 147 documents in
 38 families. The 127 open ones are downloaded by the tool and every one of
 them has been checked against the acceptance questions in
 `docs/golden-questions.md`; the 20 gated, member and NDA documents are
@@ -56,12 +56,10 @@ flowchart LR
 /plugin install bmc-toolkit@bmc-toolkit
 ```
 
-The same two steps from a terminal: `claude plugin marketplace add
-ianmhuang/bmc-toolkit`, then `claude plugin install bmc-toolkit@bmc-toolkit`.
+The same two steps from a terminal: `claude plugin marketplace add ianmhuang/bmc-toolkit`, then `claude plugin install bmc-toolkit@bmc-toolkit`.
 
-Requirements: Python 3.11 or newer on `PATH` as `python` or `python3`, and
-`git`. A `SessionStart` hook installs the packages in `requirements.txt` into the
-plugin's data directory, again only when that file changes; in a development checkout run `pip install -r requirements.txt` yourself.
+Requirements: Python 3.11 or newer on `PATH` as `python` or `python3`, and `git`. A `SessionStart` hook installs the packages in
+`requirements.txt` into the plugin's data directory, again only when that file changes; in a development checkout run `pip install -r requirements.txt` yourself.
 
 - `curl_cffi` (MIT): HTTP client with a browser TLS fingerprint; without it
   Intel documents come from the Internet Archive instead of the publisher,
@@ -70,6 +68,8 @@ plugin's data directory, again only when that file changes; in a development che
   positions and bookmarks; older than 5.0 is refused.
 - `pdfplumber` (MIT): cell geometry and cell text of tables (ruled, and
   drawn as cell boxes), for `table`; loaded only by that command.
+
+The Antigravity CLI (agy) installs the same repository with `agy plugin install` and answers with Gemini models; its requirements, the permission rule the helper needs and what differs: [hosts/agy/README.md](hosts/agy/README.md).
 
 ### Updating
 
@@ -172,7 +172,7 @@ Exit codes, `--wait` (several conversations can share one Library), flags, outpu
   `git ls-remote --tags` on openbmc when `config.toml` pins a `release`;
   `gh search code` for `repos --search`; `clone` writes only under the Library's
   `code/` directory. The `SessionStart` hook runs `pip install` of `requirements.txt`
-  (PyPI, into the plugin's data directory). Nothing else is executed, nothing is
+  (PyPI, into the plugin's data directory; in agy `~/.bmc-toolkit/agy/`). Nothing else is executed, nothing is
   re-uploaded or redistributed. Full list: [docs/COMMANDS.md](docs/COMMANDS.md).
 
 ## Further reading

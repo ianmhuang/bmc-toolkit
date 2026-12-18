@@ -1,0 +1,11 @@
+{
+    "bmc-toolkit-dependencies": {
+        "SessionStart": [
+            {
+                "type": "command",
+                "command": "python ./hosts/agy/session_start.py || python3 ./hosts/agy/session_start.py",
+                "timeout": 300
+            }
+        ]
+    }
+}

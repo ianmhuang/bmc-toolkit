@@ -2774,7 +2774,8 @@ def cmd_table(args: argparse.Namespace) -> int:
                 table.first,
                 lines=f"table {table.index}",
                 last=table.last,
-                section=table.section,
+                # no entry in force where it starts: not the headings below
+                section=table.section or "-",
             )
         )
         print(tables_mod.describe(table))

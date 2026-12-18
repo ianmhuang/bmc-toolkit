@@ -15,8 +15,9 @@ fields are fixed and separated by `` | ``::
 owning the page's first line, then each whose heading is on the page (``-``
 when the Outline is empty, ``~`` in front of an entry whose page is
 approximate); a Logical Table's line names the one entry the table starts
-in. ``lines`` reads ``lines <a>-<b>``, the first and last printed line
-numbers on the page, ``lines -`` without a Line Map, ``lines rendered page``
+in, ``-`` when it starts before the first heading. ``lines`` reads
+``lines <a>-<b>``, the first and last printed line numbers on the page,
+``lines -`` without a Line Map, ``lines rendered page``
 for an image, ``lines table K`` for a Logical Table (whose page field reads
 ``PDF pages <a>-<b>`` when it spans pages); ``origin`` is the recorded
 download URL or ``user-provided`` for a Drop-in.

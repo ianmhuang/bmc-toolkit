@@ -6,6 +6,8 @@ and a marker file records the hash of the requirements that produced them, so
 the hook is a no-op on every session where nothing changed. Without
 ``$CLAUDE_PLUGIN_DATA`` (a development checkout) the hook does nothing and
 says so; install with ``pip install -r requirements.txt`` by hand.
+``$BMC_TOOLKIT_DATA``, which a Host Adapter sets (``hosts/README.md``), is
+used instead of ``$CLAUDE_PLUGIN_DATA`` when it is set.
 
 Two Sessions starting at once must not corrupt one another's install: pip
 writes into ``site-packages.tmp-<pid>-<token>``, the marker is written
@@ -94,7 +96,9 @@ def publish(tmp: Path, target: Path, digest: str) -> tuple[bool, str]:
 
 
 def main() -> int:
-    data_dir = os.environ.get("CLAUDE_PLUGIN_DATA")
+    data_dir = os.environ.get("BMC_TOOLKIT_DATA") or os.environ.get(
+        "CLAUDE_PLUGIN_DATA"
+    )
     if not data_dir:
         print("bmc-toolkit: CLAUDE_PLUGIN_DATA not set; skipping dependency install")
         return 0

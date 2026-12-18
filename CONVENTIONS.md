@@ -32,7 +32,9 @@ Things a linter cannot check; formatting is not listed.
 ## Versions
 - `plugin.json`, `pyproject.toml` and `bmc_toolkit/__init__.py` carry one
   version and are bumped together; `marketplace.json` never carries one.
-  The README status line names the same version (`tests/test_release.py`).
+  The README status line names the same version (`tests/test_release.py`),
+  and so does the manifest of every Host Adapter, the file its
+  `hosts/<name>/host.toml` names (`tests/test_hosts.py`).
 - The bump is the release: Claude Code offers installed users an update only
   when the `plugin.json` version changes, and users install `main`. So
   `main` only ever holds released versions: a feature pull request targets
@@ -55,7 +57,8 @@ Things a linter cannot check; formatting is not listed.
   protected, so the bump reaches it through its own pull request: from a
   `release/v<version>` branch into `develop`, labelled `skip-changelog`,
   changing only the version records (`plugin.json`, `pyproject.toml`,
-  `bmc_toolkit/__init__.py`, the README status line) and the `RELEASE`
+  `bmc_toolkit/__init__.py`, the README status line, the Host Adapter
+  manifests) and the `RELEASE`
   pins in `tests/test_review_release.py` and
   `tests/test_review_skipsource.py`. Then the maintainer opens a `develop`
   to `main` pull request titled `Release v<version>`, labelled
