@@ -1,7 +1,7 @@
 {
     "name": "bmc-toolkit",
     "displayName": "BMC Toolkit",
-    "version": "1.10.0",
+    "version": "1.11.0",
     "description": "Answers questions from the BMC specifications (IPMI, MCTP, PLDM, SPDM, Redfish, NVMe-MI, OCP, ...) and from OpenBMC, Aspeed and Nuvoton source, with citations; writes ipmitool raw, pldmtool and mctp-client lines and explains pasted responses.",
     "author": {
         "name": "Muwen Huang (Ian Huang)"
