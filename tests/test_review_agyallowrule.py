@@ -102,6 +102,13 @@ def built_rule(launcher, windows):
     return re.compile(module.pattern(launcher, windows))
 
 
+def calls_of(launcher):
+    """The ways a command may name ``launcher``: in quotes, bare as the
+    system writes it, and bare with ``/`` (the same file on Windows)."""
+    slashed = launcher.replace("\\", "/")
+    return (f'python "{launcher}"', f"python {launcher}", f"python {slashed}")
+
+
 @pytest.fixture(params=["posix", "windows"])
 def system(request):
     """(name, launcher path, its rule) for one operating system."""
@@ -141,6 +148,9 @@ def test_the_printed_rule_refuses_python3_and_a_launcher_elsewhere(tmp_path):
     assert not rule.fullmatch('python "bmcspec.py" catalog')
     assert not rule.fullmatch("python bmcspec.py catalog")
     assert not rule.fullmatch(f'python -c "print(1)" "{here}"')
+    if "\\" in str(here):
+        # Bare, sh and bash would drop the backslashes: another file.
+        assert not rule.fullmatch(f"python {here} catalog")
 
 
 def test_a_launcher_path_with_a_space_is_accepted_only_in_quotes(tmp_path):
@@ -172,7 +182,7 @@ def test_each_rule_allows_one_call_with_literal_arguments(system):
 @pytest.mark.parametrize("tail", sorted(SECOND_COMMAND))
 def test_each_rule_refuses_a_second_command(system, tail):
     name, launcher, rule = system
-    for call in (f'python "{launcher}"', f"python {launcher}"):
+    for call in calls_of(launcher):
         command = f"{call} {SECOND_COMMAND[tail]}"
         assert not rule.fullmatch(command), f"{name}: {command}"
 
@@ -182,9 +192,24 @@ def test_each_rule_refuses_a_command_behind_an_escaped_quote(system, tail):
     """A Windows user's agy may run Git Bash, so the Windows rule has to
     refuse these as well as the POSIX one."""
     name, launcher, rule = system
-    for call in (f'python "{launcher}"', f"python {launcher}"):
+    for call in calls_of(launcher):
         command = f"{call} {ESCAPED_QUOTE[tail]}"
         assert not rule.fullmatch(command), f"{name}: {command}"
+
+
+def test_the_windows_rule_takes_a_backslash_path_only_in_quotes():
+    """sh and bash (Git Bash on Windows) drop a backslash outside quotes, so
+    a bare ``C:\\Users\\you\\...\\bmcspec.py`` names ``C:Usersyou...``, a
+    ``bmcspec.py`` elsewhere. In quotes every shell keeps the path, and
+    Windows reads ``/`` as the same separator."""
+    rule = built_rule(WINDOWS, True)
+    slashed = WINDOWS.replace("\\", "/")
+    for arguments in ("", " catalog", " find IPMI '^C1h$' --regex"):
+        assert not rule.fullmatch(f"python {WINDOWS}{arguments}"), arguments
+        assert rule.fullmatch(f'python "{WINDOWS}"{arguments}'), arguments
+        assert rule.fullmatch(f'python "{slashed}"{arguments}'), arguments
+    # What bash would make of the bare path is not the launcher either.
+    assert not rule.fullmatch(f"python {WINDOWS.replace(chr(92), '')} catalog")
 
 
 def test_each_rule_refuses_python3_and_a_launcher_elsewhere(system):
