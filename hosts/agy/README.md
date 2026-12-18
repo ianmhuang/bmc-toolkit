@@ -61,6 +61,20 @@ moves. What counts as one command depends on the shell agy runs it in; the
 rule was checked with agy on Windows and in bash on Linux. cmd.exe, which
 does not treat single quotes as quotes, was not tried.
 
+Some install paths get no rule, because a shell would read the quoted path
+as another file. On Windows that is a path starting with two separators: a
+network (UNC) path such as `\\server\share\...` (a home folder on a mapped
+network drive may resolve to one) or a path past 260 characters, which
+Python may give in its long `\\?\C:\...` form. On any system it is a path
+holding `$`, a backtick, `"`, a typographic quote (U+2018 to U+201E) or a
+control character, and on Linux and macOS also a backslash. For those
+`allow_rule.py` says why on stderr, prints no rule and exits with 1.
+`agy plugin install` puts the plugin under your home folder, so this
+happens when the home folder's own path is one of these, for example a home
+folder redirected to a share or a user name holding `$`. agy then asks
+before each helper call, and `agy -p` refuses the calls; with a home folder
+on a local drive at a plain path, the rule works.
+
 In agy's default `agentMode` every command outside the sandbox also waits
 for a model review, about 20 s per helper call in our measurement, allow
 rule or not; the measurement ran with `"agentMode": ""`, which skips it.
