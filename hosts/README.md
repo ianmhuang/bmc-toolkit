@@ -30,6 +30,7 @@ Deleting the files an adapter owns removes that Host and nothing else.
 finds; what is particular to one Host is tested in `tests/test_host_<name>.py`.
 
 Documentation is the one shared place that names an adapter: the top
-README's Install section links its README, and the network-and-disk list in
+README's Install table has a row for its Host that links its README
+(`tests/test_hosts.py` checks the row), and the network-and-disk list in
 `docs/COMMANDS.md` says where its hook installs. Removing an adapter takes
 those lines with it; no code changes.
