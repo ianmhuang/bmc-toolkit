@@ -201,6 +201,16 @@ def _network_off_by_default(monkeypatch):
     monkeypatch.setattr(cli, "_check_when_due", lambda args: None)
 
 
+@pytest.fixture(autouse=True)
+def _no_host_data_folder(monkeypatch):
+    """``BMC_TOOLKIT_DATA`` takes precedence over ``CLAUDE_PLUGIN_DATA`` in
+    the launcher and the installer. A user who exported it (the agy README
+    allows that) must not have the hook tests install into their real folder,
+    nor the bare-interpreter tests find their packages: every test starts
+    without it and sets it when it means to."""
+    monkeypatch.delenv("BMC_TOOLKIT_DATA", raising=False)
+
+
 # The session directory tests/test_code.make_repo keeps its templates in;
 # None outside a pytest session, where make_repo builds every repository.
 REPO_TEMPLATES = {"root": None}

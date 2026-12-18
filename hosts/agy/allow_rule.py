@@ -20,24 +20,35 @@ import sys
 from pathlib import Path
 
 # One argument: a run of plain characters, double-quoted text or
-# single-quoted text. Outside quotes, nothing a shell acts on. Inside double
-# quotes no `$`, no backtick, and no backslash before a quote (PowerShell does
-# not read it as an escape, so `"a\" ; b"` would end the string). Printable
-# ASCII only, since PowerShell takes curly quotes as quotes.
-BARE = r"[!*+\-./0-9:=?A-Z\[\]\\\^_a-z~]"
+# single-quoted text. Outside quotes, nothing a shell acts on, and a
+# backslash only before a plain character: in sh and bash `\'` or `\"` is a
+# quote character, not the start of a string, so `a\' ; b #'` would run `b`.
+# Inside double quotes no `$`, no backtick, and no backslash before a quote
+# (PowerShell does not read it as an escape, so `"a\" ; b"` would end the
+# string). Printable ASCII only, since PowerShell takes curly quotes as
+# quotes. The same rule holds for PowerShell and for sh and bash.
+PLAIN = r"[!*+\-./0-9:=?A-Z\[\]\^_a-z~]"
+BARE = rf"(?:\\*{PLAIN})"
 DOUBLE = r'"(?:[\x20!#%-\[\]-_a-~]|\\[\x20!#%-_a-~])*"'
 SINGLE = r"'[\x20-&(-~]*'"
+# A launcher path that every shell takes as one word without quotes.
+UNQUOTED = {True: r"[A-Za-z0-9._\-/\\:~+]+", False: r"[A-Za-z0-9._\-/~+]+"}
 
 
 def pattern(launcher, windows):
     """The regex for `launcher`, an absolute path. A Windows path is matched
-    with either separator, a POSIX one with `/` only."""
+    with either separator, a POSIX one with `/` only. Without quotes only
+    when the path holds no space or other character a shell would split or
+    read."""
     parts = [p for p in re.split(r"[\\/]", str(launcher)) if p]
     if windows:
         path = r"[\\/]".join(re.escape(p) for p in parts)
     else:
         path = "/" + "/".join(re.escape(p) for p in parts)
-    return rf'python (?:"{path}"|{path})(?: +(?:{BARE}|{DOUBLE}|{SINGLE})+)* *'
+    forms = f'"{path}"'
+    if re.fullmatch(UNQUOTED[windows], str(launcher)):
+        forms = f'(?:"{path}"|{path})'
+    return rf"python {forms}(?: +(?:{BARE}|{DOUBLE}|{SINGLE})+)* *"
 
 
 def main(argv=None):

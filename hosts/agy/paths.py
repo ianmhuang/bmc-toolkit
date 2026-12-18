@@ -20,5 +20,7 @@ def data_dir() -> Path:
 
 
 def export() -> None:
-    """Name the folder for the shared parts, unless the user already did."""
-    os.environ.setdefault(ENV_DATA, str(data_dir()))
+    """Name the folder for the shared parts, unless the user already did.
+    An empty value counts as unset, as it does in the shared parts."""
+    if not os.environ.get(ENV_DATA):
+        os.environ[ENV_DATA] = str(data_dir())

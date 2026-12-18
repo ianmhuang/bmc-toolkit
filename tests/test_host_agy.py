@@ -78,6 +78,13 @@ def test_a_data_folder_the_user_set_is_kept(plugin, home, monkeypatch, tmp_path)
     assert f"data={tmp_path / 'mine'}" in done.stderr
 
 
+def test_an_empty_data_folder_counts_as_unset(plugin, home, monkeypatch):
+    """Round 1 F4: the shared parts read an empty value as unset."""
+    monkeypatch.setenv("BMC_TOOLKIT_DATA", "")
+    done = run(plugin / "hosts" / "agy" / "session_start.py")
+    assert f"data={home / '.bmc-toolkit' / 'agy' / TAG}" in done.stderr
+
+
 def test_the_launcher_finds_the_packages_the_hook_installed(home, tmp_path):
     packages = home / ".bmc-toolkit" / "agy" / TAG / "site-packages"
     packages.mkdir(parents=True)
@@ -93,7 +100,12 @@ def test_the_launcher_finds_the_packages_the_hook_installed(home, tmp_path):
         "print(sitecustom_probe.__file__)\n"
     )
     done = subprocess.run(
-        [sys.executable, "-c", code], cwd=tmp_path, capture_output=True, text=True
+        [sys.executable, "-c", code],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
     )
     assert done.returncode == 0, done.stderr
     assert str(packages) in done.stdout.splitlines()[-1]
@@ -176,6 +188,13 @@ def _bad(h, evil):
         f"hostname; {h} catalog",
         h.replace("bmcspec.py", "../../bmcspec.py"),
         f"python3 {h[len('python ') :]}",
+        # revali round 1 F1: in sh and bash `\'` and `\"` are no quotes
+        f"{h} find IPMI a\\' ; hostname #'",
+        f"{h} find IPMI \\' ; hostname ; \\'",
+        f'{h} find IPMI a\\" ; hostname #"',
+        f"{h} find IPMI a\\\\' ; hostname #'",
+        f"{h} find IPMI a\\ ; hostname",
+        f"{h} find IPMI a\\",
     ]
 
 
@@ -204,11 +223,21 @@ def test_allow_rule_on_windows_takes_either_separator():
 
 
 def test_allow_rule_escapes_the_path():
-    """A user name with spaces or regex characters is matched literally."""
+    """A user name with spaces or regex characters is matched literally,
+    and only quoted: unquoted, the shell would split it (round 1 F3)."""
     launcher = WIN.replace("you", "Ann B.c+d")
     rule = re.compile(_allow_rule().pattern(launcher, True))
     assert rule.fullmatch(f'python "{launcher}" catalog')
+    assert not rule.fullmatch(f"python {launcher} catalog")
     assert not rule.fullmatch(f'python "{launcher.replace("B.c+d", "BXccd")}" catalog')
+
+
+def test_allow_rule_keeps_an_escaped_plain_character():
+    """A backslash before a plain character is still one argument in every
+    shell, as in a regex written without quotes."""
+    for launcher, windows in ((WIN, True), (POSIX, False)):
+        rule = re.compile(_allow_rule().pattern(launcher, windows))
+        assert rule.fullmatch(rf'python "{launcher}" find IPMI \b20h\b --regex')
 
 
 def test_allow_rule_prints_a_settings_entry_for_the_launcher_beside_it(tmp_path):
