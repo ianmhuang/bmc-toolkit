@@ -9,6 +9,7 @@ pattern means the same in every regex engine (AC-3).
 
 import importlib.util
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -110,6 +111,52 @@ def test_main_refuses_a_unc_path_with_a_message(module, capsys):
     assert "local" in err
 
 
+@pytest.mark.parametrize("prefix", ["\\\\?\\", "\\\\.\\", "//?/"])
+def test_a_long_form_local_path_is_not_called_a_network_path(module, prefix):
+    """PR #159 F1: ``\\\\?\\C:\\...`` is refused like a UNC path, but the
+    message says what it is."""
+    launcher = prefix + r"C:\Users\you\bmc-toolkit\hosts\agy\bmcspec.py"
+    with pytest.raises(ValueError) as caught:
+        module.pattern(launcher, True)
+    message = str(caught.value)
+    assert "network" not in message and "UNC" not in message, message
+    assert "long form" in message, message
+    assert launcher in message
+
+
+@pytest.mark.parametrize(
+    "launcher",
+    [
+        r"\Users\you\bmc-toolkit\hosts\agy\bmcspec.py",
+        "/Users/you/bmc-toolkit/hosts/agy/bmcspec.py",
+        r"C:Users\you\bmc-toolkit\hosts\agy\bmcspec.py",
+        r"Users\you\bmc-toolkit\hosts\agy\bmcspec.py",
+    ],
+    ids=["root-backslash", "root-slash", "drive-relative", "relative"],
+)
+def test_a_windows_path_without_a_drive_gets_no_rule(module, launcher):
+    """PR #159 review follow-up: without a drive the rule lost the path's
+    root, as it did a UNC path's leading separators."""
+    with pytest.raises(ValueError) as caught:
+        module.pattern(launcher, True)
+    assert "drive letter" in str(caught.value)
+
+
+def test_a_relative_posix_path_gets_no_rule(module):
+    with pytest.raises(ValueError) as caught:
+        module.pattern("you/bmc-toolkit/hosts/agy/bmcspec.py", False)
+    assert "absolute" in str(caught.value)
+
+
+def test_the_message_says_what_happens_without_a_rule(module, capsys):
+    """PR #159 F2: agy installs under the home folder, so the message names
+    that and what agy does without a rule, not only where to install."""
+    assert module.print_rule(POSIX.format("a$b"), False) == 1
+    err = capsys.readouterr().err
+    assert "home folder" in err
+    assert "agy -p" in err
+
+
 # ------------------------------------------------------------------- AC-2
 
 
@@ -156,6 +203,8 @@ def test_main_refuses_a_copy_in_a_folder_with_a_dollar(tmp_path):
         text=True,
         encoding="utf-8",
         errors="replace",
+        # A non-ASCII temp path would come back in the ANSI code page.
+        env={**os.environ, "PYTHONUTF8": "1"},
         timeout=120,
     )
     assert done.returncode == 1, done.stdout

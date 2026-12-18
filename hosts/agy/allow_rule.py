@@ -13,10 +13,14 @@ prints one JSON string; put it in `permissions.allow` of agy's
 beside this file. The pattern is RE2 (agy's syntax): no look-around.
 
 Some install paths get no rule, because a shell would read the quoted path
-as another file: a network (UNC) path (a mapped drive may resolve to one),
-and a path holding `$`, a backtick, `"`, a typographic quote or a
-control character, or on Linux and macOS a backslash. For those it prints a
-message and exits with 1; install the plugin under a plain local folder.
+as another file: on Windows one that starts with two separators, a network
+(UNC) path (a mapped drive may resolve to one) or a local path in its long
+`\\\\?\\` form; and a path holding `$`, a backtick, `"`, a typographic quote
+(U+2018 to U+201E) or a control character, or on Linux and macOS a
+backslash. A path that is not absolute gets none either. For those it says
+why on stderr and exits with 1. agy installs the plugin under the home
+folder, so such a home folder means no rule: agy then asks before each
+helper call, and `agy -p` refuses it.
 """
 
 import json
@@ -54,19 +58,27 @@ def check(launcher, windows):
     """Raise ValueError when the quoted `launcher` would name another file
     in some shell, so that no rule can allow it and nothing else."""
     text = str(launcher)
+    # A control character would break the one-line message.
+    shown = re.sub(r"[\x00-\x1f\x7f-\x9f]", lambda m: f"<U+{ord(m.group()):04X}>", text)
+    if windows and re.match(r"[\\/]{2}[?.][\\/][A-Za-z]:", text):
+        raise ValueError(
+            f"{shown} is a local path in its long form (\\\\?\\), which "
+            "Python may give for a path past 260 characters; sh and "
+            "bash read a quoted \\\\ as \\, another file"
+        )
     if windows and re.match(r"[\\/]{2}", text):
         raise ValueError(
-            f"{text} is a network (UNC) path; sh and bash read a quoted "
+            f"{shown} is a network (UNC) path; sh and bash read a quoted "
             "\\\\server as \\server, another file"
         )
+    if windows and not re.match(r"[A-Za-z]:[\\/]", text):
+        raise ValueError(f"{shown} is not an absolute path with a drive letter")
+    if not windows and not text.startswith("/"):
+        raise ValueError(f"{shown} is not an absolute path")
     unsafe = IN_QUOTES if windows else IN_QUOTES[:-1] + "\\\\]"
     found = re.search(unsafe, text)
     if found:
         char = found.group()
-        # A control character would break the one-line message.
-        shown = re.sub(
-            r"[\x00-\x1f\x7f-\x9f]", lambda m: f"<U+{ord(m.group()):04X}>", text
-        )
         raise ValueError(
             f"{shown} holds U+{ord(char):04X} ({char!r}), which a shell "
             "reads inside double quotes"
@@ -114,8 +126,10 @@ def print_rule(launcher, windows):
         rule = pattern(launcher, windows)
     except ValueError as error:
         print(
-            f"No rule printed: {error}. Install the plugin under a local "
-            "folder with a plain path, then run this again.",
+            f"No rule printed: {error}. agy installs the plugin under your "
+            "home folder, so the rule needs a home folder on a local drive "
+            "at a short, plain path; without a rule agy "
+            "asks before each helper call, and agy -p refuses it.",
             file=sys.stderr,
         )
         return 1
