@@ -17,6 +17,10 @@ These rules apply only when you use the `bmc-spec` skill.
   output: the user's permission rule covers a single helper call, and a
   command that holds more is refused, which can end the session without an
   answer. For several lookups, send several terminal commands.
+- Inside a double-quoted argument write no `\"`, `$` or backtick: the
+  permission rule refuses them too. When a pattern needs a double quote or
+  `$`, put that argument in single quotes instead, as in
+  `grep bmcweb '["PowerState"]'`.
 - "The Bash tool" means your terminal command tool and "the Read tool" your
   file viewing tool.
 - The helper needs the network and the folder `~/.bmc-specs`, which the
