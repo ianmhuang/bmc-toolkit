@@ -5808,6 +5808,8 @@ topics = ["openpower", "ipmi", "firmware-update"]
 # Every entry outside github.com/openbmc, the vendors' included, records the
 # newest release tag looked at (tag_seen, checked 2026-12-19) or says why its
 # releases are not followed (tags_unwatched): refresh reports a newer one.
+# "v00." in the forms of Aspeed's kernel and U-Boot keeps the upstream tags
+# out; should Aspeed move to v01., the form has to follow by hand.
 
 [[repos]]
 id = "libspdm"

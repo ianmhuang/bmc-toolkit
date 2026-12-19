@@ -23,7 +23,11 @@ WATCH_SOURCE = "repos"  # refresh --skip-source
 ORG = "DMTF"
 PER_PAGE = 100
 ORG_API = "https://api.github.com/orgs/{org}/repos?type=public&per_page={n}&page={page}"
+MAX_PAGES = 10
 _WORKERS = 8  # remotes asked at the same time; the wait is the network's
+# Seconds for one remote. A stalled one must not use up the time limit of the
+# catalog workflow's job, which would lose the rest of the output.
+TAGS_TIMEOUT = 60
 
 
 class WatchError(Exception):
@@ -49,7 +53,9 @@ class TagReport:
 
 def remote_tags(url: str) -> list[str]:
     """The names of the remote's tags; CodeError when git cannot read it."""
-    proc = code_mod.run_git(["ls-remote", "--tags", "--refs", url])
+    proc = code_mod.run_git(
+        ["ls-remote", "--tags", "--refs", url], timeout=TAGS_TIMEOUT
+    )
     names = []
     for line in proc.stdout.splitlines():
         _sha, _, ref = line.partition("\t")
@@ -123,13 +129,13 @@ def undecided_repos(catalog: Catalog, client: HttpClient) -> list[str]:
     known = set(dmtf_repos(catalog.repos))
     known |= {name.lower() for name in catalog.dmtf_repos_left_out}
     names: list[str] = []
-    page = 1
-    while True:
+    for page in range(1, MAX_PAGES + 1):
         data = _page(client, ORG_API.format(org=ORG, n=PER_PAGE, page=page))
         names += [item["name"] for item in data if not item.get("archived")]
         if len(data) < PER_PAGE:
             break
-        page += 1
+    else:
+        raise WatchError(f"github.com/{ORG}: more than {MAX_PAGES} full pages")
     if page == 1 and not data:
         raise WatchError(f"github.com/{ORG} lists no repository")
     return sorted((n for n in names if n.lower() not in known), key=str.lower)

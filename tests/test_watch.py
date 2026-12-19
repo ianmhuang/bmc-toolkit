@@ -17,6 +17,7 @@ from tests.test_catalog_workflow import TAIL, _run_refresh_block
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "catalog.yml"
 ORG_URL = watch.ORG_API.format(org="DMTF", n=100, page=1)
+READ_TAGS = watch.remote_tags  # before conftest.py stubs it
 OFFLINE = ("--skip-source", "dmtf")  # the mini catalog's listing
 
 
@@ -293,6 +294,24 @@ def test_an_unusable_api_reply_is_one_unreachable(run, answer, reason):
     assert "unreachable 1, unlisted-repos 0" in out[-1]
 
 
+def test_a_server_that_ignores_the_page_is_asked_ten_times(run):
+    full = repos_page(*[f"r{n:03}" for n in range(100)])
+    org = {watch.ORG_API.format(org="DMTF", n=100, page=p): full for p in range(1, 99)}
+    _, out, _, calls, _ = run(SPDM, org=org)
+    assert len(calls) == watch.MAX_PAGES == 10
+    assert out[0].startswith("unreachable unlisted-repo: ")
+    assert "unreachable 1, unlisted-repos 0" in out[-1]
+
+
+def test_a_stalled_remote_is_given_up_after_a_minute(monkeypatch):
+    def stall(cmd, **kwargs):
+        raise code.subprocess.TimeoutExpired(cmd, kwargs["timeout"])
+
+    monkeypatch.setattr(code.subprocess, "run", stall)
+    with pytest.raises(code.CodeError, match="git ls-remote took longer than 60s"):
+        READ_TAGS("https://example.test/x.git")
+
+
 @pytest.mark.parametrize("status", [403, 429, 500])
 def test_an_http_error_names_the_status(run, status):
     _, out, _, _, _ = run(SPDM, org={ORG_URL: Response(status, {}, b"")})
@@ -312,7 +331,7 @@ def test_an_http_error_names_the_status(run, status):
 def test_nothing_else_asks_the_repositories(run, argv):
     _, out, asked, calls, _ = run(LIB + SPDM, *argv, tags={"lib": ["v9"]})
     assert asked == []
-    assert not [url for url in calls if "api.github.com" in url]
+    assert not [url for url in calls if url.startswith("https://api.github.com/")]
     assert not [ln for ln in out if "released" in ln or "unlisted-repo" in ln]
 
 
