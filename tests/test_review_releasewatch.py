@@ -132,10 +132,15 @@ def item(name: str, archived: bool = False) -> dict:
 class Github:
     """Answers the DMTF repository list (everything on its first page) and
     refuses every other URL. ``answer``: the items, a Response, or an
-    exception to raise."""
+    exception to raise. ``every_page``: the same items whatever page is
+    asked for, as a server that ignores ``page`` would; it refuses after
+    ``ENOUGH`` requests so that a reader without a bound still ends."""
 
-    def __init__(self, answer=()):
+    ENOUGH = 200
+
+    def __init__(self, answer=(), every_page: bool = False):
         self.answer = answer
+        self.every_page = every_page
         self.calls: list[str] = []
 
     @property
@@ -150,8 +155,10 @@ class Github:
             raise self.answer
         if isinstance(self.answer, Response):
             return self.answer
+        if self.every_page and len(self.api_calls) > self.ENOUGH:
+            raise OSError("the stand-in was asked too often")
         page = int(parse_qs(urlsplit(url).query).get("page", ["1"])[0])
-        items = list(self.answer) if page == 1 else []
+        items = list(self.answer) if page == 1 or self.every_page else []
         body = json.dumps(items).encode()
         return Response(200, {"content-type": "application/json"}, body)
 
@@ -411,6 +418,60 @@ def test_ac6_an_unreadable_api_is_one_unreachable_and_the_rest_go_on(
     assert starting(out, "unlisted-repo") == [], out
     assert [subject(ln) for ln in starting(out, "released")] == ["lib"], out
     assert client.api_calls
+
+
+def test_ac6_a_stalled_repository_is_one_unreachable_and_the_rest_go_on(
+    monkeypatch, run, remotes
+):
+    """Round 1, F2: a remote that accepts the connection and never answers.
+    git is given a time limit far below the 15 minutes of the catalog
+    workflow's job, and running into it is one ``unreachable`` line."""
+    real_run = subprocess.run
+    limits = []
+
+    def stalling(cmd, *args, **kwargs):
+        words = [str(word) for word in cmd]
+        if "ls-remote" in words:
+            limits.append(kwargs.get("timeout"))
+            if remotes["fork"] in words:
+                raise subprocess.TimeoutExpired(cmd, kwargs.get("timeout"))
+        return real_run(cmd, *args, **kwargs)
+
+    text = watched("stalled", remotes["fork"], "v00.{version}", "v00.08.04")
+    text += watched("lib", remotes["one"], "v{version}", "v4.9.0") + SPDM
+    client = Github([item("libspdm"), item("spdm-new")])
+    monkeypatch.setattr(subprocess, "run", stalling)
+    status, out, _client, _path = run(text, client=client)
+    assert status == 0, out
+    failed = starting(out, "unreachable")
+    assert [subject(ln) for ln in failed] == ["stalled"], out
+    assert failed[0].split(":", 1)[1].strip(), "no reason given"
+    assert [subject(ln) for ln in starting(out, "released")] == ["lib"], out
+    assert [subject(ln) for ln in starting(out, "unlisted-repo")] == ["spdm-new"]
+    assert count(out, "unreachable") == 1
+    assert count(out, "released") == 1
+    assert len(limits) == 2, limits
+    for limit in limits:
+        assert limit is not None and 0 < limit <= 120, limits
+
+
+def test_ac6_an_endless_list_is_one_unreachable_and_the_rest_go_on(run, remotes):
+    """Round 1, F3: a server that ignores ``page`` and always answers a full
+    page. The reading stops well before the API's 60 unauthenticated
+    requests an hour are spent, and reports the list as unread."""
+    full = [item(f"repo-{n:03}") for n in range(100)]
+    text = watched("lib", remotes["one"], "v{version}", "v4.9.0") + SPDM
+    client = Github(full, every_page=True)
+    status, out, client, _path = run(text, client=client)
+    assert status == 0, out
+    assert 1 <= len(client.api_calls) < 60, len(client.api_calls)
+    failed = starting(out, "unreachable")
+    assert len(failed) == 1, out
+    assert failed[0].split(":", 1)[1].strip(), "no reason given"
+    assert count(out, "unreachable") == 1
+    assert starting(out, "unlisted-repo") == [], out
+    assert count(out, "unlisted-repos") == 0
+    assert [subject(ln) for ln in starting(out, "released")] == ["lib"], out
 
 
 @pytest.mark.parametrize(
