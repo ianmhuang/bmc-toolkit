@@ -43,10 +43,11 @@ Things a linter cannot check; formatting is not listed.
   `major`, `minor`, `patch` or `docs`. Major: the Library's disk format is
   no longer read by the previous version, or a command is removed. Minor: a
   new command, flag, exit code or catalog document. Patch: fixes and
-  wording. Docs: README, `hosts/README.md`, `hosts/*/README.md`, `docs/`,
-  CONTRIBUTING.md, CONVENTIONS.md, the `AGENTS.md` and `CLAUDE.md` at the
-  root (not `rules/AGENTS.md`, which a Host loads), the issue forms under
-  `.github/ISSUE_TEMPLATE/`, tests or CI only.
+  wording. Docs: README, `hosts/README.md`, `hosts/*/README.md`,
+  `hosts/*/host.toml`, `docs/`, CONTRIBUTING.md, CONVENTIONS.md, the
+  `AGENTS.md` and `CLAUDE.md` at the root (not `rules/AGENTS.md`, which a
+  Host loads), the issue forms under `.github/ISSUE_TEMPLATE/`, tests or CI
+  only.
 - A release is not cut for every merge. It is due once `develop` holds at
   least one `minor` or `major` change and a week has passed since the last
   tag; patches merged in the meantime wait and ship with it. The exception
@@ -55,6 +56,9 @@ Things a linter cannot check; formatting is not listed.
   gets counts: code under `bmc_toolkit/`, the Source Catalog, SKILL.md and
   its guides, hooks, and the files of a Host Adapter that its users run or
   load (its `host.toml` lists them; its README and tests do not count).
+  `host.toml` itself does not count either: only the tests read it, so
+  a change to it alone is labelled `docs`. When a file it lists changes
+  too, that file decides.
   The bump is the highest label since the last tag. Before the bump the
   maintainer reads the README and `docs/` against
   `git log v<last>..develop`: drift found there is fixed first, in a `docs`

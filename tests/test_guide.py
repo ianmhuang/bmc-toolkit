@@ -157,3 +157,24 @@ def test_a_guide_holds_no_variable_only_skill_md_gets_expanded(name):
     # prints
     raw = (GUIDES / f"{name}.md").read_bytes()
     assert b"${" not in raw and b"\r" not in raw
+
+
+# ------------------------------------------------------- wording every Host shares
+
+
+def test_the_busy_rule_means_a_conversation_in_any_tool():
+    texts = {
+        p.name: " ".join(p.read_text("utf-8").split()) for p in GUIDES.glob("*.md")
+    }
+    texts["SKILL.md"] = " ".join(SKILL.read_text("utf-8").split())
+    assert len(texts) == len(NAMES) + 1
+    for name, text in texts.items():
+        assert "another Claude Code conversation" not in text, name
+    rule = texts["SKILL.md"].split("- Exit 3 (`busy:`) means ", 1)[1].split(" - ", 1)[0]
+    rule = rule.split(" ## ", 1)[0]
+    assert rule.startswith(
+        "another Session (another conversation on this machine, in any AI tool, "
+        "or one in WSL sharing the Library) is fetching, extracting or cloning"
+    )
+    for kept in ("`--wait 300`", "copy the `busy:` line", "Never read `extract.txt`"):
+        assert kept in rule, kept
