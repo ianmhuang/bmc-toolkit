@@ -456,6 +456,8 @@ def test_skill_documents_vocabulary_commands_workflow_and_citation():
     assert "cite: code" in text
     assert "user checkout" in text
     assert "release 2.18.0" in text
-    # The old placeholder is gone.
-    assert "arrive in a\nlater milestone" not in text
-    assert "later milestone" not in text + code
+    # The old placeholder is gone, from SKILL.md and from every guide.
+    skill = ROOT / "skills" / "bmc-spec"
+    for path in (skill / "SKILL.md", *sorted((skill / "guides").glob("*.md"))):
+        flat = " ".join(path.read_text("utf-8").split())
+        assert "later milestone" not in flat, path.name

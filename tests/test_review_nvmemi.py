@@ -23,7 +23,8 @@ from bmc_toolkit.spec.cli import main
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "bmc-spec" / "SKILL.md"
-COMMAND_GUIDE = ROOT / "skills" / "bmc-spec" / "guides" / "command.md"
+GUIDES = ROOT / "skills" / "bmc-spec" / "guides"
+COMMAND_GUIDE = GUIDES / "command.md"
 README = ROOT / "README.md"
 
 START = "<!-- command-workflow:start -->"
@@ -748,7 +749,8 @@ def test_the_block_grew_for_nvme_mi_within_58_lines_without_a_type_nvme_line():
     body = _block()
     assert DEVELOP_LINES < len(body) <= MAX_LINES, len(body)
     text = SKILL.read_text("utf-8")
-    assert "type nvme" not in text + COMMAND_GUIDE.read_text("utf-8")
+    for path in (SKILL, *sorted(GUIDES.glob("*.md"))):
+        assert "type nvme" not in " ".join(path.read_text("utf-8").split()), path.name
     # no mctp-client line in the block mentions NVMe (it cannot send one right)
     for line in body:
         if "mctp-client" in line:

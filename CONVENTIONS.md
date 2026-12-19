@@ -44,16 +44,19 @@ Things a linter cannot check; formatting is not listed.
   no longer read by the previous version, or a command is removed. Minor: a
   new command, flag, exit code or catalog document. Patch: fixes and
   wording. Docs: README, `hosts/README.md`, `hosts/*/README.md`, `docs/`,
-  CONTRIBUTING.md, CONVENTIONS.md, the issue forms under
+  CONTRIBUTING.md, CONVENTIONS.md, the `AGENTS.md` and `CLAUDE.md` at the
+  root (not `rules/AGENTS.md`, which a Host loads), the issue forms under
   `.github/ISSUE_TEMPLATE/`, tests or CI only.
 - A release is not cut for every merge. It is due once `develop` holds at
   least one `minor` or `major` change and a week has passed since the last
   tag; patches merged in the meantime wait and ship with it. The exception
   is a fix for something that breaks users on install or gives wrong
   bytes: it ships at once, as a patch release. Only what an installed user
-  gets counts: code under `bmc_toolkit/`, the Source Catalog, SKILL.md,
-  hooks. The bump is the highest label since the last tag. Before the bump
-  the maintainer reads the README and `docs/` against
+  gets counts: code under `bmc_toolkit/`, the Source Catalog, SKILL.md and
+  its guides, hooks, and the files of a Host Adapter that its users run or
+  load (its `host.toml` lists them; its README and tests do not count).
+  The bump is the highest label since the last tag. Before the bump the
+  maintainer reads the README and `docs/` against
   `git log v<last>..develop`: drift found there is fixed first, in a `docs`
   pull request into `develop`. `develop` is
   protected, so the bump reaches it through its own pull request: from a
@@ -89,8 +92,9 @@ Things a linter cannot check; formatting is not listed.
 ## Interfaces
 - CLI subcommands and flags, the Library directory layout, the Source Catalog
   schema, and `config.toml` keys are public interface: a change updates the
-  README or the `docs/` file that describes it, and SKILL.md, in the same
-  change.
+  README or the `docs/` file that describes it in the same change, and the
+  skill's text where `## Skill text` below gives it a place (SKILL.md, a
+  guide, or neither for what only a maintainer needs).
 - Error paths are handled and tested: network failure, a document missing
   from the Library, a version the Catalog does not know.
 
