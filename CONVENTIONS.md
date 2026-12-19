@@ -19,6 +19,10 @@ Things a linter cannot check; formatting is not listed.
 - Every behaviour change ships with a test in `tests/` that fails without it.
 - Existing tests are not weakened to make a change pass; if an assertion must
   change, the change description says why.
+- A test that looks for a URL or a host in a string compares the whole URL or
+  uses `startswith` (`url.startswith("https://api.github.com/")`), never
+  `"api.github.com" in url`: CodeQL reports that as
+  `py/incomplete-url-substring-sanitization`, and somebody has to dismiss it.
 - Anything the tool downloads, writes outside the Library, or runs as a
   subprocess is listed in the README's network-and-disk section and in
   full in `docs/COMMANDS.md`.
@@ -117,6 +121,21 @@ Things a linter cannot check; formatting is not listed.
   A test that a wording is gone reads `SKILL.md` and every guide, so that
   moving the text cannot leave it passing on nothing.
   No guide sends the reader to another guide.
+- Claude's results do not stand in for another Host's. A change to what a
+  model reads or runs to answer (`SKILL.md`, a guide, `rules/AGENTS.md`, an
+  adapter file that shapes the answer) is measured on agy before it merges,
+  on Gemini 4 Hydrogen (the weakest in the measurements so far) and one other
+  Gemini model, taken in turn. Per model, twelve Golden Questions and
+  Invocation prompts run twice: content right in at least 20 of 24, no
+  Citation slip in at least 18, a fabricated Citation in at most one. A model
+  below that holds the merge, as a Claude model would.
+- A change to code or the Source Catalog alone rests on its tests, which
+  every Host shares. When it is tried on Claude with questions, at least one
+  Gemini model gets the same questions.
+- Before a release, every Gemini model that `hosts/agy/README.md` lists has
+  passed on the text being released, if that text changed since its last full
+  measurement. What could not be measured (a used-up quota) is recorded as not
+  measured, and the maintainer decides; it is never filled in from Claude's.
 
 ## Portability
 - Runs on Windows (PowerShell or Git Bash), Linux and WSL: no absolute paths,
