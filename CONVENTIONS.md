@@ -124,11 +124,11 @@ Things a linter cannot check; formatting is not listed.
 - Claude's results do not stand in for another Host's. A change to what a
   model reads or runs to answer (`SKILL.md`, a guide, `rules/AGENTS.md`, an
   adapter file that shapes the answer) is measured on agy before it merges,
-  on Gemini 4 Hydrogen (the weakest in the measurements so far) and one other
-  Gemini model, taken in turn. Per model, twelve Golden Questions and
-  Invocation prompts run twice: content right in at least 20 of 24, no
-  Citation slip in at least 18, a fabricated Citation in at most one. A model
-  below that holds the merge, as a Claude model would.
+  on Gemini 4 Hydrogen and one of the other Gemini models that
+  `hosts/agy/README.md` lists, taken in turn. Per model, twelve Golden
+  Questions and Invocation prompts run twice: content right in at least 20 of
+  24, no Citation slip in at least 18, a fabricated Citation in at most one. A
+  model below that holds the merge, as a Claude model would.
 - A change to code or the Source Catalog alone rests on its tests, which
   every Host shares. When it is tried on Claude with questions, at least one
   Gemini model gets the same questions.
