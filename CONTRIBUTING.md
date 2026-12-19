@@ -4,9 +4,8 @@
 
 - A wrong answer or a wrong citation: open an issue with the **Wrong answer
   or citation** form. Give the version `claude plugin list` shows for
-  `bmc-toolkit` (in agy, the `version` in `.antigravity-plugin/plugin.json`
-  of the clone you installed from); the maintainer reproduces with that
-  version.
+  `bmc-toolkit` (in agy, the one `agy plugin list` shows); the maintainer
+  reproduces with that version.
 - A missing document or version: use the **Catalog request** form.
   [docs/CATALOG.md](docs/CATALOG.md) says how the Source Catalog is kept.
 - A security problem: report it privately through

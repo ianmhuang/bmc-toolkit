@@ -229,8 +229,8 @@ and the user's release may differ, and `grep` at both is cheap.
   version exists (the reading commands run it themselves when it is due
   and report the outcome as a `note:`). It never downloads. `prune --yes`
   deletes directories: only on request.
-- Exit 3 (`busy:`) means another Session (another Claude Code conversation
-  on this machine, or one in WSL sharing the Library) is fetching,
+- Exit 3 (`busy:`) means another Session (another conversation on this
+  machine, in any AI tool, or one in WSL sharing the Library) is fetching,
   extracting or cloning the same thing. Run the same command once more
   with `--wait 300` before the subcommand; if it is 3 again, tell the user
   who holds the lock (copy the `busy:` line) and stop. Never read

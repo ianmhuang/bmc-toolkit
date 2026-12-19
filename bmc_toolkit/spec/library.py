@@ -6,7 +6,7 @@ Layout::
         specs/<family>/<document>/<version-dir>/
             original.<ext>      the file as published (or as dropped in)
             meta.json           provenance, see write_meta()
-        code/                   code trees, later milestone
+        code/<repo>/<commit>/       a Code Tree, see code.py
 
 ``<version-dir>`` is the version string made path-safe; ``meta.json`` keeps
 the verbatim string.

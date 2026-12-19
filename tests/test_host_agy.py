@@ -269,3 +269,27 @@ def test_the_rules_name_the_launcher_and_the_last_section():
     last = re.findall(r"^## .*$", skill, re.M)[-1]
     assert f"`{last}`" in rules
     assert len(rules.encode()) < 24_000  # agy cuts a rule there
+
+
+@pytest.mark.skipif(not (ROOT / ".git").exists(), reason="not a git checkout")
+def test_the_documented_search_finds_the_documents_that_name_agy():
+    """hosts/README.md gives a search, not a list of places that goes stale."""
+    text = (ROOT / "hosts" / "README.md").read_text(encoding="utf-8")
+    command = re.search(r"`(git grep [^`]*<name>)`", text).group(1)
+    done = subprocess.run(
+        command.replace("<name>", "agy").split(),
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    assert done.returncode == 0, done.stderr
+    found = {line.split(":", 1)[0] for line in done.stdout.splitlines()}
+    assert {
+        "README.md",
+        "docs/COMMANDS.md",
+        "CONTRIBUTING.md",
+        "CLAUDE.md",
+        ".github/ISSUE_TEMPLATE/wrong-answer.yml",
+    } <= found

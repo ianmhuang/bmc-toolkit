@@ -11,7 +11,7 @@ body:
     id: version
     attributes:
       label: bmc-toolkit version
-      description: The version `claude plugin list` shows for bmc-toolkit; in agy, the `version` in `.antigravity-plugin/plugin.json` of the clone you installed from.
+      description: The version `claude plugin list` shows for bmc-toolkit; in agy, the one `agy plugin list` shows.
       placeholder: "1.9.0"
     validations:
       required: true
