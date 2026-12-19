@@ -5817,9 +5817,11 @@ url = "https://github.com/DMTF/libspdm.git"
 topics = ["spdm", "attestation", "security", "dmtf"]
 tag_form = "{version}"
 tag_seen = "4.0.0"
-sparse = ["include", "library", "os_stub", "doc"]
+sparse = ["include", "library", "os_stub", "doc", "cmake"]
 # DMTF's reference implementation of SPDM (requester and responder)
 # Without unit_test/ (35 MB of test vectors on main in 2026-11, 60 MB in all)
+# cmake/ (new in 4.0.0) holds the toolchain files CMakeLists.txt loads by name;
+# 3.8.3 has no such directory and clones all the same
 
 [[repos]]
 id = "spdm-emu"
