@@ -55,6 +55,19 @@ def test_the_listed_files_exist_and_include_the_whole_folder(host):
     assert host["manifest"] in listed
 
 
+def test_the_adapters_own_tests_are_listed(host):
+    """By file name. The reviewer's tests are not listed: they skip
+    themselves once the adapter is gone."""
+    named = {
+        path.relative_to(ROOT).as_posix()
+        for path in (ROOT / "tests").glob("test_*.py")
+        if words_of(host) & set(path.stem.lower().split("_"))
+        and not path.name.startswith("test_review_")
+    }
+    missing = sorted(named - set(host["files"]))
+    assert missing == [], f"add to hosts/{host['name']}/host.toml: {missing}"
+
+
 def test_no_file_belongs_to_two_hosts():
     owned = [name for path in HOST_FILES for name in load(path)["files"]]
     assert len(owned) == len(set(owned))
