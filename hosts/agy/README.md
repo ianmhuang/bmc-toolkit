@@ -93,8 +93,10 @@ rule or not; the measurement ran with `"agentMode": ""`, which skips it.
 ## How it was measured
 
 Twelve Golden Questions and Invocation prompts, two runs each, per model, at
-High effort, on Windows with agy 1.6.0 (T96, 2026-12-18; Gemini Helium with
-the same prompts, effort and agy version on 2026-12-19, T102):
+High effort, on Windows with agy 1.6.0. The bars each model has to reach, and
+when a change is measured again, are in `CONVENTIONS.md` under "Skill text".
+
+When the models were added (T96, 2026-12-18; Gemini Helium T102, 2026-12-19):
 
 | | Content right | No Citation slip | Fabricated Citation |
 |---|---|---|---|
@@ -103,9 +105,15 @@ the same prompts, effort and agy version on 2026-12-19, T102):
 | Gemini 4 Neon | 24/24 | 24/24 | 0/24 |
 | Gemini Helium | 24/24 | 23/24 | 0/24 |
 
-After the detail moved to the guides (T97, 2026-12-19) Hydrogen and Helium
-ran the same prompts again: content right 24/24, no Citation slip 22/24 and
-fabricated Citation 0/24 for each.
+The same prompts after the detail of `SKILL.md` moved to the guides
+(2026-12-19; Hydrogen and Helium T97, Carbon and Neon T108):
+
+| | Content right | No Citation slip | Fabricated Citation |
+|---|---|---|---|
+| Gemini 4 Hydrogen | 24/24 | 22/24 | 0/24 |
+| Gemini 4 Carbon | 24/24 | 24/24 | 0/24 |
+| Gemini 4 Neon | 24/24 | 24/24 | 0/24 |
+| Gemini Helium | 24/24 | 22/24 | 0/24 |
 
 On Linux (Ubuntu 26.04 under WSL, agy 1.6.0) the same rule refused and
 allowed the same commands, and three prompts on Hydrogen were answered with
