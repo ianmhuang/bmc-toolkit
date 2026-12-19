@@ -34,6 +34,7 @@ from bmc_toolkit.spec import render as render_mod
 from bmc_toolkit.spec import search as search_mod
 from bmc_toolkit.spec import support as support_mod
 from bmc_toolkit.spec import tables as tables_mod
+from bmc_toolkit.spec import watch as watch_mod
 from bmc_toolkit.spec.catalog import (
     DEFAULT_CATALOG,
     FILE_TYPES,
@@ -42,6 +43,7 @@ from bmc_toolkit.spec.catalog import (
     CatalogError,
     Document,
     Repo,
+    dmtf_repos,
     load_catalog,
     version_numbers,
 )
@@ -78,8 +80,12 @@ MAX_HITS = 50  # find: hits printed per call unless --max says otherwise
 MAX_PAGES = 10  # page: pages printed per call unless --max-pages says otherwise
 OCP_NOTE_CHARS = 60  # check: how much of an OCP row's description is printed
 # refresh --skip-source: the listing sources, and the commit check of
-# pinned Markdown versions.
-REFRESH_SOURCES = (*LISTING_SOURCES, refresh_mod.PIN_SOURCE)
+# pinned Markdown versions, and the release watch of the repositories.
+REFRESH_SOURCES = (
+    *LISTING_SOURCES,
+    refresh_mod.PIN_SOURCE,
+    watch_mod.WATCH_SOURCE,
+)
 
 # Tests replace this to keep the network out.
 CLIENT_FACTORY = fetch_mod.default_client
@@ -176,7 +182,8 @@ def build_parser() -> argparse.ArgumentParser:
         choices=REFRESH_SOURCES,
         metavar="SOURCE",
         help="leave out the documents listed by this publisher, or with "
-        "github the commit check of pinned Markdown versions (repeatable): "
+        "github the commit check of pinned Markdown versions, or with repos "
+        "the look for new releases and DMTF repositories (repeatable): "
         + ", ".join(REFRESH_SOURCES),
     )
 
@@ -1076,6 +1083,9 @@ def cmd_refresh(args: argparse.Namespace) -> int:
                 return EXIT_ERROR
             written += len(to_write)
             print(f"wrote {len(to_write)} version(s) of {doc.id} to {path}")
+    watch = ""
+    if not args.document and watch_mod.WATCH_SOURCE not in skipped:
+        watch = _print_watch(catalog, client, counts)
     unlisted = ""
     # The whole page against the whole catalog: not for one document, and
     # not for a catalog that follows no DMTF document.
@@ -1085,10 +1095,37 @@ def cmd_refresh(args: argparse.Namespace) -> int:
         f"summary: add {counts['add']}, confirm {counts['confirm']}, "
         f"changed {counts['changed']}, unreachable {counts['unreachable']}"
         + (f", obsoleted {counts['obsoleted']}" if any_rfc else "")
+        + watch
         + unlisted
         + (f", written {written}" if args.write else " (dry run; --write adds them)")
     )
     return EXIT_OK
+
+
+def _print_watch(catalog: Catalog, client, counts: dict) -> str:
+    """The ``released`` and ``unlisted-repo`` lines of ``refresh``; returns
+    their part of the summary, empty for a catalog that watches no
+    repository and holds none of DMTF's."""
+    part = ""
+    repos = watch_mod.watched(catalog)
+    if repos:
+        reports = watch_mod.new_releases(repos)
+        for report in reports:
+            print(report.line())
+        failed = sum(1 for r in reports if r.problem)
+        counts["unreachable"] += failed
+        part += f", released {len(reports) - failed}"
+    if dmtf_repos(catalog.repos):
+        names: list[str] = []
+        try:
+            names = watch_mod.undecided_repos(catalog, client or CLIENT_FACTORY())
+        except watch_mod.WatchError as exc:
+            print(f"unreachable unlisted-repo: {exc}")
+            counts["unreachable"] += 1
+        for name in names:
+            print(f"unlisted-repo {name} https://github.com/{watch_mod.ORG}/{name}")
+        part += f", unlisted-repos {len(names)}"
+    return part
 
 
 def _print_unlisted(catalog: Catalog, listings, counts: dict) -> int:

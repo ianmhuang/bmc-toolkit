@@ -113,8 +113,9 @@ Once a month, and on demand from the Actions tab (`catalog`, Run
 workflow), `.github/workflows/catalog.yml` runs `refresh --skip-source
 ocp` without `--write` on a GitHub runner and puts the output in the
 run's summary, whether or not `refresh` succeeded. When it reports
-anything to add, confirm or change, an `obsoleted` RFC, or an `unlisted`
-DMTF document, it opens an issue labelled `catalog`
+anything to add, confirm or change, an `obsoleted` RFC, a `released`
+repository or an `unlisted-repo` (see [Code Trees](#code-trees)), or an
+`unlisted` DMTF document, it opens an issue labelled `catalog`
 and assigned to the repository owner with that output, or comments on the
 open one; a run that finds nothing,
 or only unreachable listings, opens nothing. OCP is left out because
@@ -167,3 +168,24 @@ held sparse, like `linux`: its directories plus the vendor's own arch,
 dts and soc directories (and `drivers/jtag` for `aspeed-linux`). Prebuilt toolchains and binaries, Zephyr,
 MCUboot and OpenBIC, QEMU, OP-TEE and ATF, and vendor forks of OpenBMC
 daemons are left out until someone asks for them.
+
+A Release pins the openbmc components, so nothing has to watch them. Every
+other entry, a vendor's included, says how `refresh` finds its newest
+release, and a test refuses one that does not: `tag_form`, the form of the
+project's release tags (`"v{version}"`, `"IPMITOOL_{version}"`; an entry
+with `release_tag` needs no second form), and `tag_seen`, the newest such
+tag the maintainer has looked at. `{version}` stands for numbers joined by
+`.`, `_` or the `q` of a quarter (`npcm-v26q3`), so release candidates and
+the upstream tags a vendor's fork carries do not count. Where the tags say
+nothing useful, `tags_unwatched` gives the reason instead: Nuvoton's
+kernel and U-Boot forks tag upstream versions with a date.
+
+`refresh` prints `released` for a newer tag, every month until `tag_seen`
+is raised. Read the project's release notes first: what may change here is
+the entry's `sparse` directories, a Golden Question about that code, and
+nothing at all when the release only fixes bugs. `clone` is unaffected, a
+plain one takes the default branch and `--release` what the recipe pins.
+
+A public repository of github.com/DMTF that no entry holds and
+`[listings.dmtf] repos_left_out` does not name is printed as
+`unlisted-repo`: add it as an entry, or its name to `repos_left_out`.

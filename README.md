@@ -160,8 +160,8 @@ Exit codes, `--wait` (several conversations can share one Library), flags, outpu
 - Writes only under the Library, replacing nothing without `--force`; from a
   Redfish ZIP bundle only the files an answer needs are unpacked.
 - `check`, `refresh` and a reading command due for its Freshness Check
-  read publisher listings (an RFC's rfc-editor.org JSON), `refresh` also
-  GitHub's newest commit of a pinned Markdown file; none downloads.
+  read publisher listings (an RFC's rfc-editor.org JSON), `refresh` also GitHub's newest commit of a
+  pinned Markdown file, the external repositories' tags and DMTF's repository list; none downloads.
   `refresh --write` alone writes outside the Library, into the catalog.
 - Runs `notes record` from Claude Code's Stop hook at the end of every turn; it exits
   unless `config.toml` says `[library] notes = true`, then keeps the answer in
