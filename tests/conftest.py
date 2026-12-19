@@ -10,6 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from bmc_toolkit.spec import code, watch  # noqa: E402
 from bmc_toolkit.spec import fetch as fetch_mod  # noqa: E402
 from bmc_toolkit.spec.catalog import load_catalog  # noqa: E402
 from bmc_toolkit.spec.library import Library  # noqa: E402
@@ -187,6 +188,15 @@ def _no_network(url):
     raise OSError(f"the test suite has no network: {url}")
 
 
+_read_remote_tags = watch.remote_tags
+
+
+def _no_remote_tags(url):
+    if url.startswith("file://"):
+        return _read_remote_tags(url)
+    raise code.CodeError(f"the test suite has no network: {url}")
+
+
 @pytest.fixture(autouse=True)
 def _network_off_by_default(monkeypatch):
     """The reading commands download a missing version and run a due
@@ -198,6 +208,8 @@ def _network_off_by_default(monkeypatch):
     from bmc_toolkit.spec import cli
 
     monkeypatch.setattr(cli, "CLIENT_FACTORY", lambda: _no_network)
+    # `refresh` over the shipped catalog asks git for the remotes' tags.
+    monkeypatch.setattr(cli.watch_mod, "remote_tags", _no_remote_tags)
     monkeypatch.setattr(cli, "_check_when_due", lambda args: None)
 
 

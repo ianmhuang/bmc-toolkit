@@ -666,8 +666,8 @@ per version: `add`, `changed`, or `confirm` with the reason (an OCP URL to
 find, a DMTF Work-in-Progress row). `--write` inserts the `add` entries into
 the catalog file at their place in publication order; a document whose
 version blocks the text scan cannot read is reported and left alone. What
-`--skip-source` leaves out, the `unlisted`, `obsoleted` and Markdown-pin
-lines are described under [Freshness Check](#freshness-check).
+`--skip-source` leaves out, the `unlisted`, `obsoleted`, `released`,
+`unlisted-repo` and Markdown-pin lines are described under [Freshness Check](#freshness-check).
 
 `extract DOC [--version V] [--force]` writes the Extract, Outline, Line Map
 and figure regions for a PDF version already in the Library (latest held
@@ -709,7 +709,7 @@ OCP versions are mostly Google Drive links on the OCP pages, so `check`
 reports them with `(URL to confirm by hand)`. `refresh --skip-source
 SOURCE` (repeatable; `dmtf`, `nvme`, `ocp` or `rfc`) leaves that
 publisher's documents out, neither read nor reported (`github` leaves
-out the commit check below); the catalog workflow runs
+out the commit check below, `repos` the look at the repositories); the catalog workflow runs
 `refresh --skip-source ocp` because opencompute.org refuses GitHub's
 runners ([CATALOG.md](CATALOG.md)). Naming a document whose publisher is
 skipped exits 2.
@@ -721,6 +721,22 @@ not_taken` does not cover; the summary then ends its counts with
 `unlisted N`. A page that cannot be read prints `unreachable unlisted:
 <reason>` and counts as one `unreachable`. `unlisted` ids are never
 written, `--write` or not. `check` does not read the page for this.
+
+`refresh` without DOC and without `--skip-source repos` also looks at the
+repositories. For each catalog entry with a `tag_seen` it asks the remote
+for its tags and prints `released libspdm 4.1.0: the catalog has seen
+4.0.0; <URL>` when the newest release tag is higher, nothing otherwise; a
+pre-release (`-rc1`) or a tag of another form is passed over. A remote
+that cannot be read, or that has no tag of the recorded form, prints
+`unreachable libspdm: <reason>`. When the catalog holds a repository of
+github.com/DMTF, it also reads the list of DMTF's public repositories and
+prints `unlisted-repo spdm-dump <URL>` for each one, archived ones aside,
+that the catalog neither holds nor names in `[listings.dmtf]
+repos_left_out`; a list that cannot be read prints `unreachable
+unlisted-repo: <reason>`. The summary adds `released N` and
+`unlisted-repos N` before `unlisted N`. `--write` writes nothing for
+either, and `check` looks at neither; what the maintainer does with them
+is in [CATALOG.md](CATALOG.md#code-trees).
 
 A Markdown version pins a commit in its raw.githubusercontent.com URL.
 `refresh` takes each document's newest Markdown version (a document with
@@ -862,7 +878,7 @@ temporary files (see above).
   message registry leaves the archive (22 files, about 0.8 MB, out of
   DSP8011 2026.1's 264 members); the privilege registries, the HTML and
   the PDF stay in the ZIP.
-- `check` and `refresh` read listing pages only: `https://www.dmtf.org/standards/published_documents` and `https://www.dmtf.org/dsp/<DSP>`, `https://nvmexpress.org/wp-json/vtm/v1/specifications`, and `https://www.opencompute.org/projects/<page>/` for the pages named in the catalog's `listing` keys. They download no document. For each RFC they read `https://www.rfc-editor.org/rfc/rfc<N>.json`, the RFC Editor's record of it, not the RFC itself. The one exception is `refresh`, which also makes one unauthenticated request to `https://api.github.com/repos/<owner>/<repo>/commits?path=<path>&per_page=1` per document whose newest Markdown version is pinned in a raw.githubusercontent.com URL; `check` and the reading commands never do. A reading command reads the one listing page of the document it answered from when that document's Freshness Check is due (at most once per document per `freshness_days`), never with `[library] offline = true`.
-- Runs `git` as a subprocess for `clone` (shallow, one commit; `--filter=blob:none --sparse` for the `openbmc` repository and for `linux`, which is held only for `Documentation/` and the BMC-facing driver directories), `grep` (`git grep`), `git rev-parse HEAD` in a user checkout for `grep`, `code` and `invocation --subcommand` (the commit their cite names; on a Library tree `code` reads the files only), and `git ls-remote --tags` on the `openbmc` repository for `check`; `gh search code` for `repos --search`. The plugin's `SessionStart` hook runs `pip install` of `requirements.txt` from PyPI into the plugin's data directory, once, and again only when the content of `requirements.txt` changes. Nothing else is executed, and nothing is re-uploaded or redistributed. `BMC_TOOLKIT_DATA`, when set, replaces the plugin's data directory for any Host: the hook installs into its `site-packages` and the launcher looks there. In agy the adapter's hook installs into `~/.bmc-toolkit/agy/<platform>-py<version>` unless it is set ([hosts/agy/README.md](../hosts/agy/README.md)). `repos --search` searches the openbmc organisation only, not the external libraries the catalog lists (`libspdm`, `ipmitool`, ...). `clone` fetches from the URL of the catalog entry: GitHub, but Codeberg for `ipmitool` and git.kernel.org for `i2c-tools` and `ethtool`. For an entry with `release_tag`, `clone --release` also runs `git ls-remote --tags` on that URL when fetching the tag fails, to say whether the tag is missing. The vendor kernels `aspeed-linux` and `nuvoton-linux` are cloned sparse like `linux` (its directories plus the vendor's arch, dts and soc ones), and the vendor SDK layers `aspeed-openbmc` and `nuvoton-openbmc` hold only `meta-<vendor>*` and `meta-evb`. `nuvoton-igps` holds only its text files (scripts, XML layouts, notes), not the prebuilt images beside them. `libspdm` holds `include/`, `library/`, `os_stub/` and `doc/`, not `unit_test/` (about 7.5 MB instead of 60 MB at `main` in 2026-11).
+- `check` and `refresh` read listing pages only: `https://www.dmtf.org/standards/published_documents` and `https://www.dmtf.org/dsp/<DSP>`, `https://nvmexpress.org/wp-json/vtm/v1/specifications`, and `https://www.opencompute.org/projects/<page>/` for the pages named in the catalog's `listing` keys. They download no document. For each RFC they read `https://www.rfc-editor.org/rfc/rfc<N>.json`, the RFC Editor's record of it, not the RFC itself. The one exception is `refresh`, which also makes one unauthenticated request to `https://api.github.com/repos/<owner>/<repo>/commits?path=<path>&per_page=1` per document whose newest Markdown version is pinned in a raw.githubusercontent.com URL; `check` and the reading commands never do. `refresh` over the whole catalog also reads `https://api.github.com/orgs/DMTF/repos` (one unauthenticated request per 100 repositories). A reading command reads the one listing page of the document it answered from when that document's Freshness Check is due (at most once per document per `freshness_days`), never with `[library] offline = true`.
+- Runs `git` as a subprocess for `clone` (shallow, one commit; `--filter=blob:none --sparse` for the `openbmc` repository and for `linux`, which is held only for `Documentation/` and the BMC-facing driver directories), `grep` (`git grep`), `git rev-parse HEAD` in a user checkout for `grep`, `code` and `invocation --subcommand` (the commit their cite names; on a Library tree `code` reads the files only), and `git ls-remote --tags` on the `openbmc` repository for `check`; `gh search code` for `repos --search`. The plugin's `SessionStart` hook runs `pip install` of `requirements.txt` from PyPI into the plugin's data directory, once, and again only when the content of `requirements.txt` changes. Nothing else is executed, and nothing is re-uploaded or redistributed. `BMC_TOOLKIT_DATA`, when set, replaces the plugin's data directory for any Host: the hook installs into its `site-packages` and the launcher looks there. In agy the adapter's hook installs into `~/.bmc-toolkit/agy/<platform>-py<version>` unless it is set ([hosts/agy/README.md](../hosts/agy/README.md)). `repos --search` searches the openbmc organisation only, not the external libraries the catalog lists (`libspdm`, `ipmitool`, ...). `clone` fetches from the URL of the catalog entry: GitHub, but Codeberg for `ipmitool` and git.kernel.org for `i2c-tools` and `ethtool`. `refresh` over the whole catalog runs `git ls-remote --tags` on the URL of each entry with `tag_seen`, which downloads no tree. For an entry with `release_tag`, `clone --release` also runs `git ls-remote --tags` on that URL when fetching the tag fails, to say whether the tag is missing. The vendor kernels `aspeed-linux` and `nuvoton-linux` are cloned sparse like `linux` (its directories plus the vendor's arch, dts and soc ones), and the vendor SDK layers `aspeed-openbmc` and `nuvoton-openbmc` hold only `meta-<vendor>*` and `meta-evb`. `nuvoton-igps` holds only its text files (scripts, XML layouts, notes), not the prebuilt images beside them. `libspdm` holds `include/`, `library/`, `os_stub/` and `doc/`, not `unit_test/` (about 7.5 MB instead of 60 MB at `main` in 2026-11).
 - `clone` writes only under the Library's `code/` directory: `code/<repo>/<commit>/` plus a temporary `.tmp-<pid>-<token>` directory that is removed on failure, and `code/<repo>/.lock` while it runs. A user checkout named in `config.toml` is only read. `prune --yes` removes superseded trees, `.tmp-*` and `.part` leftovers, `.lock.takeover` files older than five minutes (a take-over creates one) and stale `.lock` files under `code/` and `specs/` and at the Library root, nothing else.
 - `check` writes `freshness.json` at the Library root, and so does a reading command that ran the due check; `fetch` and `status` stamp the reminder there (`reminded_at`) when they print the note. `refresh --write` is the one command that writes outside the Library: it inserts version entries into the catalog file it was given (`--catalog`, or the shipped `bmc_toolkit/spec/catalog.toml`).

@@ -215,9 +215,15 @@ def git_path() -> str:
     return path
 
 
-def run_git(args: list[str], *, cwd: Path | None = None, check: bool = True):
+def run_git(
+    args: list[str],
+    *,
+    cwd: Path | None = None,
+    check: bool = True,
+    timeout: int = GIT_TIMEOUT,
+):
     """Run git with UTF-8 text; CodeError with the last output line on
-    failure when ``check``."""
+    failure when ``check``, and after ``timeout`` seconds."""
     # longpaths: the Library path plus a 40-character commit plus a recipe
     # path passes Windows' 260-character limit; autocrlf off keeps files as
     # the repository has them, so line numbers and text match on every OS.
@@ -230,11 +236,11 @@ def run_git(args: list[str], *, cwd: Path | None = None, check: bool = True):
             text=True,
             encoding="utf-8",
             errors="replace",
-            timeout=GIT_TIMEOUT,
+            timeout=timeout,
             env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "LC_ALL": "C"},
         )
     except subprocess.TimeoutExpired as exc:
-        raise CodeError(f"git {args[0]} took longer than {GIT_TIMEOUT}s") from exc
+        raise CodeError(f"git {args[0]} took longer than {timeout}s") from exc
     except OSError as exc:
         raise CodeError(f"cannot run git: {exc}") from exc
     if check and proc.returncode != 0:

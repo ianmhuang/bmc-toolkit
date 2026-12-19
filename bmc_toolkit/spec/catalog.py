@@ -72,6 +72,11 @@ Schema (``schema_version = 1``)::
                                published-documents page that no document
                                lists (`unlisted`, a refresh line unrelated
                                to a document's `unlisted = true`)
+    repos_left_out = ["Redfish-Tools"]
+                               optional: repositories of github.com/DMTF
+                               reviewed and left out, by name; refresh
+                               reports every other public one that no
+                               [[repos]] entry holds (`unlisted-repo`)
 
     [[repos]]                  one entry per code repository (Code Trees)
     id = "bmcweb"              unique, matched case-insensitively; also the
@@ -95,6 +100,15 @@ Schema (``schema_version = 1``)::
                                recipe version names: the version of the
                                recipe <id>_<version>.bb (or its PV) goes
                                into {version}. Not with owner
+    tag_form = "v{version}"    optional: the form of the project's release
+                               tags, for refresh's `released` lines;
+                               release_tag is used when it is absent.
+                               {version} stands for numbers joined by ".",
+                               "_" or "q" (4.0.0, 1_8_19, 26q3)
+    tag_seen = "v4.4"          optional: the newest release tag the
+                               maintainer has looked at; needs a form
+    tags_unwatched = "..."     optional, instead of tag_seen: why refresh
+                               does not look for releases
     moved_from = ["https://github.com/ipmitool/ipmitool.git"]
                                optional: earlier URLs of the repository; a
                                recipe fetching one pins the entry, which is
@@ -243,6 +257,33 @@ class Repo:
     ref: str = ""  # the branch a plain clone fetches; "" for the remote's default
     release_tag: str = ""  # "v{version}": a tarball recipe's version as a tag
     moved_from: tuple[str, ...] = ()  # earlier URLs a recipe may still fetch
+    tag_form: str = ""  # "v{version}": the project's release tags
+    tag_seen: str = ""  # the newest release tag the maintainer has looked at
+    tags_unwatched: str = ""  # why refresh does not look for releases
+
+    @property
+    def watch_form(self) -> str:
+        """The form refresh reads the release tags by."""
+        return self.tag_form or self.release_tag
+
+
+# Numbers joined by ".", "_" or the "q" of a quarter (npcm-v26q3). A
+# pre-release (4.0.0-rc3) does not match.
+_TAG_VERSION = r"\d+(?:[._q]\d+)*"
+
+
+def tag_version(form: str, tag: str) -> tuple[int, ...] | None:
+    """The version a tag of the form names, comparable as numbers with
+    trailing zeros dropped (3.0 is 3.0.0); None when the tag is not of the
+    form."""
+    before, _, after = form.partition("{version}")
+    m = re.fullmatch(f"{re.escape(before)}({_TAG_VERSION}){re.escape(after)}", tag)
+    if m is None:
+        return None
+    numbers = [int(n) for n in re.findall(r"\d+", m.group(1))]
+    while len(numbers) > 1 and numbers[-1] == 0:
+        numbers.pop()
+    return tuple(numbers)
 
 
 @dataclass
@@ -251,6 +292,7 @@ class Catalog:
     documents: list[Document]
     repos: list[Repo] = field(default_factory=list)
     dmtf_not_taken: tuple[str, ...] = ()  # upper-cased DSP ids or prefixes
+    dmtf_repos_left_out: tuple[str, ...] = ()  # names under github.com/DMTF
     _index: dict[str, Document] = field(default_factory=dict, repr=False)
     _repo_index: dict[str, Repo] = field(default_factory=dict, repr=False)
     _family_index: dict[str, Family] = field(default_factory=dict, repr=False)
@@ -452,6 +494,48 @@ def _parse_document(raw: dict, families: dict[str, Family], where: str) -> Docum
     )
 
 
+def _parse_tag_form(raw: dict, key: str, where: str) -> str:
+    """A tag form: ``{version}`` once, nothing else in braces."""
+    form = _expect(raw, key, str, where, default="", required=False).strip()
+    rest = form.replace("{version}", "", 1)
+    if key in raw and (
+        "{version}" not in form
+        or "{" in rest
+        or "}" in rest
+        or any(c.isspace() for c in form)
+    ):
+        raise CatalogError(
+            f"{where}.{key}: '{form}' must hold {{version}} once "
+            "and nothing else in braces"
+        )
+    return form
+
+
+def _parse_watch(raw: dict, release_tag: str, where: str) -> tuple[str, str, str]:
+    """(tag_form, tag_seen, tags_unwatched), checked against each other."""
+    form = _parse_tag_form(raw, "tag_form", where)
+    seen = _expect(raw, "tag_seen", str, where, default="", required=False).strip()
+    why = _expect(raw, "tags_unwatched", str, where, default="", required=False).strip()
+    if "tags_unwatched" in raw:
+        if not why:
+            raise CatalogError(f"{where}.tags_unwatched: must say why")
+        if form or "tag_seen" in raw:
+            raise CatalogError(
+                f"{where}: tags_unwatched goes with neither tag_form nor tag_seen"
+            )
+    elif form and "tag_seen" not in raw:
+        raise CatalogError(f"{where}.tag_form: needs tag_seen")
+    if "tag_seen" in raw:
+        used = form or release_tag
+        if not used:
+            raise CatalogError(f"{where}.tag_seen: needs tag_form (or release_tag)")
+        if tag_version(used, seen) is None:
+            raise CatalogError(
+                f"{where}.tag_seen: '{seen}' is not a tag of the form '{used}'"
+            )
+    return form, seen, why
+
+
 def _parse_repo(raw: dict, where: str) -> Repo:
     if not isinstance(raw, dict):
         raise CatalogError(f"{where}: expected a table")
@@ -479,19 +563,7 @@ def _parse_repo(raw: dict, where: str) -> Repo:
     ref = _expect(raw, "ref", str, where, default="", required=False).strip()
     if "ref" in raw and not ref:
         raise CatalogError(f"{where}.ref: must name a branch or tag")
-    release_tag = _expect(raw, "release_tag", str, where, default="", required=False)
-    release_tag = release_tag.strip()
-    rest = release_tag.replace("{version}", "", 1)
-    if "release_tag" in raw and (
-        "{version}" not in release_tag
-        or "{" in rest
-        or "}" in rest
-        or any(c.isspace() for c in release_tag)
-    ):
-        raise CatalogError(
-            f"{where}.release_tag: '{release_tag}' must hold {{version}} once "
-            "and nothing else in braces"
-        )
+    release_tag = _parse_tag_form(raw, "release_tag", where)
     moved = _expect(raw, "moved_from", list, where, default=[], required=False)
     for old in moved:
         if not isinstance(old, str) or not (
@@ -514,6 +586,7 @@ def _parse_repo(raw: dict, where: str) -> Repo:
         ref,
         release_tag,
         tuple(old.strip() for old in moved),
+        *_parse_watch(raw, release_tag, where),
     )
 
 
@@ -575,11 +648,14 @@ def parse_catalog(data: dict) -> Catalog:
             raise CatalogError(f"repos[{i}].id: duplicate id '{repo.id}'")
         repo_ids.add(repo.id.lower())
         repos.append(repo)
-    return Catalog(families, documents, repos, _parse_listings(data, documents))
+    return Catalog(families, documents, repos, *_parse_listings(data, documents, repos))
 
 
-def _parse_listings(data: dict, documents: list[Document]) -> tuple[str, ...]:
-    """``[listings.dmtf] not_taken``, upper-cased and checked."""
+def _parse_listings(
+    data: dict, documents: list[Document], repos: list[Repo]
+) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """``[listings.dmtf]``: ``not_taken``, upper-cased, and
+    ``repos_left_out``, both checked."""
     raw = _expect(data, "listings", dict, "catalog", default={}, required=False)
     for source in raw:
         if source != "dmtf":
@@ -590,8 +666,11 @@ def _parse_listings(data: dict, documents: list[Document]) -> tuple[str, ...]:
     if not isinstance(dmtf, dict):
         raise CatalogError("listings.dmtf: expected a table")
     for key in dmtf:
-        if key != "not_taken":
-            raise CatalogError(f"listings.dmtf.{key}: unknown key, expected not_taken")
+        if key not in ("not_taken", "repos_left_out"):
+            raise CatalogError(
+                f"listings.dmtf.{key}: unknown key, expected not_taken "
+                f"or repos_left_out"
+            )
     entries = _expect(
         dmtf, "not_taken", list, "listings.dmtf", default=[], required=False
     )
@@ -610,7 +689,36 @@ def _parse_listings(data: dict, documents: list[Document]) -> tuple[str, ...]:
                 f"which the catalog takes"
             )
         out.append(entry)
-    return tuple(out)
+    return tuple(out), _parse_repos_left_out(dmtf, repos)
+
+
+_DMTF_URL = re.compile(r"^https://github\.com/dmtf/([^/]+?)(?:\.git)?/?$", re.I)
+
+
+def dmtf_repos(repos: list[Repo]) -> dict[str, str]:
+    """Lower-cased name under github.com/DMTF -> the id of the entry."""
+    return {m.group(1).lower(): r.id for r in repos if (m := _DMTF_URL.match(r.url))}
+
+
+def _parse_repos_left_out(dmtf: dict, repos: list[Repo]) -> tuple[str, ...]:
+    entries = _expect(
+        dmtf, "repos_left_out", list, "listings.dmtf", default=[], required=False
+    )
+    held = dmtf_repos(repos)
+    names: dict[str, str] = {}
+    for i, item in enumerate(entries):
+        where = f"listings.dmtf.repos_left_out[{i}]"
+        if not isinstance(item, str) or not re.fullmatch(r"[A-Za-z0-9._-]+", item):
+            raise CatalogError(f"{where}: {item!r} is not a repository name")
+        if item.lower() in names:
+            raise CatalogError(f"{where}: duplicate entry '{item}'")
+        if item.lower() in held:
+            raise CatalogError(
+                f"{where}: '{item}' is the repository of {held[item.lower()]}, "
+                f"which the catalog takes"
+            )
+        names[item.lower()] = item
+    return tuple(names.values())
 
 
 def load_catalog(path: Path | None = None) -> Catalog:
