@@ -84,20 +84,22 @@ rule or not; the measurement ran with `"agentMode": ""`, which skips it.
 - Notes are not available: agy has no Stop hook to record an answer.
 - agy preloads only the first 24,000 bytes of `SKILL.md`; `rules/AGENTS.md`
   makes the model read the rest before its first helper call.
-- Gemini 4 Hydrogen also loads the skill for some questions next to the
-  catalog's subjects, such as a Modbus function code: it finds no such
-  document and answers anyway, spending the tokens of the lookup.
+- Gemini 4 Hydrogen and Gemini Helium also load the skill for some questions
+  next to the catalog's subjects, such as a Modbus function code: they find
+  no such document and answer anyway, spending the tokens of the lookup.
 
 ## How it was measured
 
 Twelve Golden Questions and Invocation prompts, two runs each, per model, at
-High effort, on Windows with agy 1.6.0 (T96, 2026-12-18):
+High effort, on Windows with agy 1.6.0 (T96, 2026-12-18; Gemini Helium with
+the same prompts, effort and agy version on 2026-12-19, T102):
 
 | | Content right | No Citation slip | Fabricated Citation |
 |---|---|---|---|
 | Gemini 4 Hydrogen | 24/24 | 23/24 | 0/24 |
 | Gemini 4 Carbon | 24/24 | 24/24 | 0/24 |
 | Gemini 4 Neon | 24/24 | 24/24 | 0/24 |
+| Gemini Helium | 24/24 | 23/24 | 0/24 |
 
 On Linux (Ubuntu 26.04 under WSL, agy 1.6.0) the same rule refused and
 allowed the same commands, and three prompts on Hydrogen were answered with
