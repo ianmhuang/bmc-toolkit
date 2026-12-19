@@ -29,7 +29,10 @@ Deleting the files an adapter owns removes that Host and nothing else.
    permissions, what differs from Claude Code and how it was measured.
 
 `tests/test_hosts.py` checks points 1 and the removal for every adapter it
-finds; what is particular to one Host is tested in `tests/test_host_<name>.py`.
+finds. What is particular to one Host is tested in files that hold the
+adapter's name as a word of the file name (`tests/test_host_<name>.py`,
+`tests/test_<name>_<topic>.py`); `tests/test_hosts.py` checks that
+`host.toml` lists them.
 
 Documentation is the one shared place that names an adapter. The top
 README's Install table has a row for its Host that links its README;

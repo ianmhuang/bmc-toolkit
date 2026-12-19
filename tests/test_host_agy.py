@@ -302,14 +302,20 @@ def why_git_cannot_search(root):
         errors="replace",
     )
     if done.returncode != 0:
-        return f"git refuses the folder: {done.stderr.strip()}"
+        return f"git cannot use the folder: {done.stderr.strip()}"
     top = Path(done.stdout.strip()).resolve()
     if top != Path(root).resolve():
         return f"the tree is not a checkout of its own: git finds {top}"
     return None
 
 
-def test_git_itself_says_whether_the_search_can_run(tmp_path, monkeypatch):
+def test_a_missing_git_is_a_reason_to_skip(tmp_path, monkeypatch):
+    monkeypatch.setenv("PATH", str(tmp_path))
+    assert why_git_cannot_search(tmp_path) == "git is not on PATH"
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="git not on PATH")
+def test_git_itself_says_whether_the_search_can_run(tmp_path):
     checkout = tmp_path / "checkout"
     copy = checkout / "copy"  # a plain copy inside another repository
     copy.mkdir(parents=True)
@@ -319,9 +325,7 @@ def test_git_itself_says_whether_the_search_can_run(tmp_path, monkeypatch):
     refused = tmp_path / "refused"  # a `.git` that git does not accept
     refused.mkdir()
     (refused / ".git").write_text("gitdir: gone\n", encoding="utf-8")
-    assert "git refuses the folder" in why_git_cannot_search(refused)
-    monkeypatch.setenv("PATH", str(tmp_path))
-    assert why_git_cannot_search(checkout) == "git is not on PATH"
+    assert "git cannot use the folder" in why_git_cannot_search(refused)
 
 
 def test_the_documented_search_finds_the_documents_that_name_agy():
