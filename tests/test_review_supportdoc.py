@@ -217,7 +217,12 @@ def test_ac9_readme_and_skill_document_the_flag(capsys):
     skill = SKILL.read_text(encoding="utf-8")
     assert "--by-family" in commands
     assert "catalog --table --by-family --golden docs/golden-questions.md" in commands
-    table_rows = [ln for ln in skill.splitlines() if ln.startswith("| `catalog --table")]
+    # since T97 SKILL.md only names the command as maintenance; the flag is
+    # described in docs/COMMANDS.md
+    assert "`catalog --table`" in skill
+    table_rows = [
+        part for part in commands.split("\n\n") if part.startswith("`catalog --table")
+    ]
     assert len(table_rows) == 1
     assert "--by-family" in table_rows[0]
     assert "SUPPORT.md" in table_rows[0]

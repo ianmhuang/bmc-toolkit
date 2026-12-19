@@ -50,6 +50,7 @@ bmcspec grep bmcweb CurrentPowerState --context 2
 bmcspec code bmcweb redfish-core/lib/chassis.hpp --lines 160-175
 bmcspec prune                # list superseded Code Trees; --yes removes them
 bmcspec invocation ipmi 'NetFn:1=0x06' 'Cmd:1=0x01'   # Get Device ID as ipmitool raw
+bmcspec guide                # the skill's guides; `guide code` prints one
 bmcspec recall 1a2b3c4d      # one Note whole (Notes on)
 bmcspec notes list DSP0236   # the Notes citing a document
 ```
@@ -335,8 +336,8 @@ the clone to run (`subcommand: pldm Code Tree not held; clone pldm
 
 ## Notes
 
-Off by default. The plugin's Stop hook runs `notes record` at the end of
-every turn whether the feature is on or off; off, the command reads
+Off by default. The plugin's Stop hook (Claude Code only) runs `notes
+record` at the end of every turn whether the feature is on or off; off, the command reads
 `config.toml` and exits at once. With `[library] notes = true`: when
 the turn ran a `bmcspec.py` command and the answer carries a Citation
 (a `cite:` line, or `DOC V, section, PDF page N` in prose), the question,
@@ -631,6 +632,52 @@ release = "2.18.0"            # default Release for clone, grep and code
 bmcweb = "/home/me/src/bmcweb" # a checkout of your own wins over the Library
                                # (a relative path is taken from the Library root)
 ```
+
+## The skill's guides
+
+`guide NAME` prints one of the files under `skills/bmc-spec/guides/`:
+`code` (reading source code: which repository, which commit, and the `repos`,
+`clone`, `grep` and `code` commands in full), `command` (writing the bytes
+and the command line of a named Command, explaining pasted tool output, and
+`invocation`) or `helper` (the other commands in full and the files they
+write). Without NAME it prints one line per guide, `name<TAB>title`; an
+unknown name is exit 2 listing the names, and so is a copy of the plugin
+without the folder (`no guides found in <path>`). `SKILL.md` is loaded whole on
+every use, so it keeps the answering and Citation rules and says when to run
+which guide. The command reads no Library, no network and no third-party
+package.
+
+## Maintenance commands
+
+These keep the catalog, its support table and the Library; answering a
+specification question needs none of them.
+
+`catalog --table [--golden FILE] [--by-family]` prints the Support Level
+table (Markdown): family, document, access (`open (latest gated)` when the
+newest version differs), latest, fetch, Verified (the question ids from the
+Golden Questions file's `Document` column, grouped by the version they were
+checked on: `G13, G15 (<version>)`; `-` without `--golden`), known limit.
+`--by-family` prints the reader's form kept in `docs/SUPPORT.md` instead: one
+heading and table per family, no fetch column, Verified as `PASS` or `-`,
+documents with `unlisted = true` in the catalog left out.
+
+`refresh [DOC] [--write] [--skip-source SOURCE]` prints what `check` found,
+per version: `add`, `changed`, or `confirm` with the reason (an OCP URL to
+find, a DMTF Work-in-Progress row). `--write` inserts the `add` entries into
+the catalog file at their place in publication order; a document whose
+version blocks the text scan cannot read is reported and left alone. What
+`--skip-source` leaves out, the `unlisted`, `obsoleted` and Markdown-pin
+lines are described under [Freshness Check](#freshness-check).
+
+`extract DOC [--version V] [--force]` writes the Extract, Outline, Line Map
+and figure regions for a PDF version already in the Library (latest held
+version by default), or unpacks a bundle: a schema bundle's JSON Schema into
+`schemas/` (DSP8010, and DSP8013's profile schema), a registries bundle's
+newest registry files into `registries/` (DSP8011); it skips a current one. A
+ZIP with neither is skipped with a message. `extract --all [--force]` does
+every PDF and bundle in the Library and ends with a `summary:` line. The
+reading commands extract what they need themselves; run it after an update
+that changed the extractor, when `status` says `stale`.
 
 ## Freshness Check
 

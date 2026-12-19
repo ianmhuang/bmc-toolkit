@@ -462,12 +462,6 @@ def test_the_docs_describe_not_taken_and_the_unlisted_line():
     commands = flat(ROOT / "docs" / "COMMANDS.md")
     assert '`unlisted DSP0297 1.0.0 "Title" URL`' in commands
     assert "`unreachable unlisted: <reason>`" in commands
-    row = next(
-        ln
-        for ln in (ROOT / "skills" / "bmc-spec" / "SKILL.md")
-        .read_text("utf-8")
-        .splitlines()
-        if ln.startswith("| `refresh ")
-    )
-    assert '`unlisted DSP.. V "Title" URL`' in row
-    assert "`[listings.dmtf] not_taken`" in row
+    # SKILL.md's row of `refresh` is gone since T97: docs/COMMANDS.md is
+    # the one place that describes the maintainer's commands
+    assert "`[listings.dmtf] not_taken`" in commands

@@ -25,7 +25,6 @@ ROOT = Path(__file__).resolve().parents[1]
 SUPPORT = ROOT / "docs" / "SUPPORT.md"
 GOLDEN_SHIPPED = ROOT / "docs" / "golden-questions.md"
 README = ROOT / "README.md"
-SKILL = ROOT / "skills" / "bmc-spec" / "SKILL.md"
 MARKER = (
     "<!-- generated below: catalog --table --by-family "
     "--golden docs/golden-questions.md -->"
@@ -469,8 +468,10 @@ def test_ac7_readme_source_catalog_section_documents_unlisted_and_the_reader_for
 
 
 def test_ac7_skill_documents_unlisted_and_pass_on_the_by_family_row():
-    text = SKILL.read_text(encoding="utf-8")
-    row = next(ln for ln in text.splitlines() if "--by-family" in ln and ln.startswith("|"))
+    # since T97 the maintainer's commands are described in docs/COMMANDS.md
+    text = (ROOT / "docs" / "COMMANDS.md").read_text(encoding="utf-8")
+    row = text[text.index("\n`catalog --table [--golden FILE] [--by-family]`") :]
+    row = row[: row.index("\n\n")]
     assert "unlisted" in row and "`PASS`" in row
     assert "docs/SUPPORT.md" in row
 

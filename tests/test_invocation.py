@@ -11,7 +11,7 @@ import pytest
 from bmc_toolkit.spec.cli import main
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills" / "bmc-spec" / "SKILL.md"
+COMMAND_GUIDE = ROOT / "skills" / "bmc-spec" / "guides" / "command.md"
 COMMANDS_DOC = ROOT / "docs" / "COMMANDS.md"
 LAUNCHER = ROOT / "skills" / "bmc-spec" / "scripts" / "bmcspec.py"
 
@@ -649,8 +649,8 @@ def test_a_wait_of_zero_and_no_library_change_nothing(capsys, no_library):
 
 
 def test_skill_table_and_commands_doc_describe_the_command():
-    skill = SKILL.read_text("utf-8")
-    rows = [ln for ln in skill.splitlines() if ln.startswith("| `invocation ")]
+    guide = COMMAND_GUIDE.read_text("utf-8")
+    rows = [ln for ln in guide.splitlines() if ln.startswith("| `invocation ")]
     assert len(rows) == 1, rows
     for word in (
         "ipmi",
@@ -814,8 +814,8 @@ def test_t40_ac5_the_total_counts_a_placeholder_by_its_size(capsys, protocol):
 
 
 def test_t40_ac6_docs_say_how_a_placeholder_is_printed():
-    skill = SKILL.read_text("utf-8")
-    (row,) = [ln for ln in skill.splitlines() if ln.startswith("| `invocation ")]
+    guide = COMMAND_GUIDE.read_text("utf-8")
+    (row,) = [ln for ln in guide.splitlines() if ln.startswith("| `invocation ")]
     assert "`0x<placeholder>`" in row
     assert "two hex digits" in row
     doc = " ".join(COMMANDS_DOC.read_text("utf-8").split())

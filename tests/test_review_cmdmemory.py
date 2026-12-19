@@ -19,7 +19,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills" / "bmc-spec" / "SKILL.md"
+COMMAND_GUIDE = ROOT / "skills" / "bmc-spec" / "guides" / "command.md"
 AUTHOR_TESTS = ROOT / "tests" / "test_command_workflow.py"
 
 START = "<!-- command-workflow:start -->"
@@ -30,7 +30,7 @@ HEX_BYTE = re.compile(r"\b0x[0-9a-fA-F]{1,2}\b")
 
 
 def _body() -> list[str]:
-    lines = SKILL.read_text("utf-8").splitlines()
+    lines = COMMAND_GUIDE.read_text("utf-8").splitlines()
     assert lines.count(START) == 1, "start marker: one whole line, exactly once"
     assert lines.count(END) == 1, "end marker: one whole line, exactly once"
     first, last = lines.index(START), lines.index(END)

@@ -3,10 +3,10 @@
 These rules apply only when you use the `bmc-spec` skill.
 
 - Read the skill's whole `SKILL.md` with the file viewing tool before the
-  first helper call. It is longer than one read returns: read on from the
-  line where the output stopped until you have seen its last section,
-  `## Rules`. The answering steps and the citation rules are in the second
-  half, so an answer written without them is wrong in form.
+  first helper call. When one read does not return all of it, read on from
+  the line where the output stopped until you have seen its last section,
+  `## Vocabulary`. An answer written without its answering steps and
+  citation rules is wrong in form.
 - `SKILL.md` writes the helper as `${CLAUDE_SKILL_DIR}/scripts/bmcspec.py`.
   That variable does not exist here. Run `hosts/agy/bmcspec.py` of this
   plugin instead, always by its absolute path: with `SKILL.md` at

@@ -41,7 +41,7 @@ flowchart LR
         D[("specs/ · code/<br/>originals · Extracts · Code Trees")]:::disk
         J[("notes.jsonl")]:::mem
     end
-    S <-->|"Bash: command in,<br/>answer with cite: out"| T
+    S <-->|"shell: command in,<br/>answer with cite: out"| T
     W -->|"download,<br/>once per version"| T
     T <-->|"read;<br/>write under .lock"| D
     N -->|"Notes into the output<br/>of find / section"| T
@@ -135,7 +135,7 @@ Documents sit at `specs/<family>/<document>/<version>/`, Code Trees at `code/<re
 
 ## Command line
 
-The skill drives `skills/bmc-spec/scripts/bmcspec.py`; you can too, here through a shell alias:
+The skill drives `skills/bmc-spec/scripts/bmcspec.py` (`guide NAME` prints the part of its instructions for source code, raw bytes or the commands in full); you can too, here through a shell alias:
 
 ```
 alias bmcspec='python skills/bmc-spec/scripts/bmcspec.py'

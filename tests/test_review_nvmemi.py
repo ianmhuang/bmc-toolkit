@@ -23,6 +23,7 @@ from bmc_toolkit.spec.cli import main
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "bmc-spec" / "SKILL.md"
+COMMAND_GUIDE = ROOT / "skills" / "bmc-spec" / "guides" / "command.md"
 README = ROOT / "README.md"
 
 START = "<!-- command-workflow:start -->"
@@ -736,7 +737,7 @@ def test_the_five_protocols_print_develops_lines_and_the_unknown_line_grew(capsy
 
 
 def _block() -> list[str]:
-    lines = SKILL.read_text("utf-8").splitlines()
+    lines = COMMAND_GUIDE.read_text("utf-8").splitlines()
     assert lines.count(START) == 1 and lines.count(END) == 1
     first, last = lines.index(START), lines.index(END)
     assert first < last
@@ -747,7 +748,7 @@ def test_the_block_grew_for_nvme_mi_within_58_lines_without_a_type_nvme_line():
     body = _block()
     assert DEVELOP_LINES < len(body) <= MAX_LINES, len(body)
     text = SKILL.read_text("utf-8")
-    assert "type nvme" not in text
+    assert "type nvme" not in text + COMMAND_GUIDE.read_text("utf-8")
     # no mctp-client line in the block mentions NVMe (it cannot send one right)
     for line in body:
         if "mctp-client" in line:

@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 GOLDEN = ROOT / "docs" / "golden-questions.md"
 README = ROOT / "README.md"
 SKILL = ROOT / "skills" / "bmc-spec" / "SKILL.md"
+HELPER_GUIDE = ROOT / "skills" / "bmc-spec" / "guides" / "helper.md"
 
 # The documents whose Golden page the description says table reads now.
 READS_WITH_TABLE = {
@@ -139,16 +140,20 @@ def test_ac5_skill_and_readme_describe_both_drawings():
     skill = SKILL.read_text("utf-8")
     readme = README.read_text("utf-8")
     assert "no ruled table" not in skill and "no ruled table" not in readme
+    for guide in HELPER_GUIDE.parent.glob("*.md"):
+        assert "no ruled table" not in guide.read_text("utf-8"), guide.name
     assert "Tables without ruling lines are not detected" not in readme
     definition = skill[skill.index("**Logical Table**") :]
-    definition = definition[: definition.index("**Code Tree**")]
+    # since T97 it is the last entry; the rows and bundles are in a guide
+    assert "\n- **" not in definition
     assert "`ruled`" in definition and "`cells`" in definition
     step5 = skill[skill.index("run `table DOC --page N`") :]
     step5 = step5[: step5.index("6. When a hit")]
     assert "`cells`" in step5
     assert "empty" in step5 and "`page`" in step5
     assert "no table on page N" in step5
-    table_row = next(ln for ln in skill.splitlines() if ln.startswith("| `table DOC"))
+    helper = HELPER_GUIDE.read_text("utf-8")
+    table_row = next(ln for ln in helper.splitlines() if ln.startswith("| `table DOC"))
     assert "cells (no ruling lines)" in table_row and "--all-rows" in table_row
     assert "no table on page N" in table_row
     # since 1.0.0 the command paragraphs live in docs/COMMANDS.md
@@ -168,11 +173,12 @@ def test_ac5_skill_and_readme_describe_both_drawings():
 def test_ac12_registry_command_and_layout_are_documented():
     skill = SKILL.read_text("utf-8")
     readme = README.read_text("utf-8")
+    helper = HELPER_GUIDE.read_text("utf-8")
     registry_row = next(
-        ln for ln in skill.splitlines() if ln.startswith("| `registry DOC")
+        ln for ln in helper.splitlines() if ln.startswith("| `registry DOC")
     )
     assert "#/Messages/<Key>" in registry_row and "verbatim" in registry_row
-    assert "**Registries bundle**" in skill and "`registries/`" in skill
+    assert "**Registries bundle**" in helper and "`registries/`" in helper
     assert "DSP8013" in skill
     cite_rules = skill[skill.index("A registry answer cites") :]
     assert "verbatim" in cite_rules[:400]
@@ -203,9 +209,10 @@ def test_ac13_refresh_says_insert_not_append(capsys):
     out = " ".join(capsys.readouterr().out.split())
     assert "insert the new entries into the catalog, in publication order" in out
     assert "append" not in out
-    skill = SKILL.read_text("utf-8")
-    refresh_row = next(ln for ln in skill.splitlines() if ln.startswith("| `refresh"))
-    assert "inserts" in refresh_row and "appends" not in refresh_row
+    commands = (ROOT / "docs" / "COMMANDS.md").read_text("utf-8")
+    paragraph = commands[commands.index("\n`refresh [DOC] [--write]") :]
+    paragraph = paragraph[: paragraph.index("\n\n")]
+    assert "inserts" in paragraph and "appends" not in paragraph
 
 
 # ----------------------------------------------------------------- AC-14

@@ -17,7 +17,7 @@ from tests.test_tables import HEADER, ROWS_1, furniture, ruled_table
 pytest.importorskip("pypdfium2")
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills" / "bmc-spec" / "SKILL.md"
+HELPER_GUIDE = ROOT / "skills" / "bmc-spec" / "guides" / "helper.md"
 URL = "https://example.test/DSP0236_1.3.3.pdf"
 
 
@@ -185,7 +185,7 @@ def test_ac4_a_version_6_extract_is_stale(tmp_path):
 
 
 def test_ac4_skill_says_caption_bookmarks_are_not_taken():
-    text = SKILL.read_text(encoding="utf-8")
+    text = HELPER_GUIDE.read_text(encoding="utf-8")
     start = text.index("- **Outline**")
     outline = text[start : text.index("\n- **", start + 1)]
     assert "caption" in outline, outline

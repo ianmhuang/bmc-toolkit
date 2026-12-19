@@ -273,10 +273,11 @@ def test_docs_and_skill_describe_the_version_bound():
 
     catalog_doc = (ROOT / "docs" / "CATALOG.md").read_text("utf-8")
     commands = (ROOT / "docs" / "COMMANDS.md").read_text("utf-8")
-    skill = (ROOT / "skills" / "bmc-spec" / "SKILL.md").read_text("utf-8")
+    guides = ROOT / "skills" / "bmc-spec" / "guides"
+    helper = (guides / "helper.md").read_text("utf-8")
     assert "`searched_with_from`" in catalog_doc
     assert "`searched_with_from`" in commands
     assert "not searched: it goes with" in commands
-    find_row = next(ln for ln in skill.splitlines() if ln.startswith("| `find DOC"))
+    find_row = next(ln for ln in helper.splitlines() if ln.startswith("| `find DOC"))
     assert "DSP0251 for DSP0248 from 1.4.0" in find_row
     assert "`note:` instead" in find_row

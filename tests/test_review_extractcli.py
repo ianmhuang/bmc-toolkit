@@ -402,9 +402,9 @@ def test_forced_fetch_removes_other_originals_and_stale_derived_files(
 
 
 def test_docs_carry_the_m1_wording_fixes():
-    skill = (ROOT / "skills" / "bmc-spec" / "SKILL.md").read_text("utf-8")
+    skill = (ROOT / "skills" / "bmc-spec" / "guides" / "helper.md").read_text("utf-8")
     fetch_rows = [ln for ln in skill.splitlines() if ln.startswith("| `fetch")]
-    assert fetch_rows, "SKILL.md lost its fetch rows"
+    assert fetch_rows, "guides/helper.md lost its fetch rows"
     for row in fetch_rows:
         assert "silent" not in row.lower(), row
 

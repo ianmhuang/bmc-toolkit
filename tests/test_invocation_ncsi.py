@@ -14,6 +14,7 @@ from bmc_toolkit.spec.cli import main
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "bmc-spec" / "SKILL.md"
+COMMAND_GUIDE = ROOT / "skills" / "bmc-spec" / "guides" / "command.md"
 COMMANDS_DOC = ROOT / "docs" / "COMMANDS.md"
 README = ROOT / "README.md"
 
@@ -453,7 +454,7 @@ def test_the_notes_say_how_ncsi_cmd_reads_numbers_and_the_iid_rule(capsys):
 
 
 def _block():
-    text = SKILL.read_text("utf-8")
+    text = COMMAND_GUIDE.read_text("utf-8")
     start = text.index(START) + len(START)
     return text[start : text.index(END)].strip("\n").splitlines()
 
@@ -494,8 +495,8 @@ def test_the_front_matter_is_develops():
 
 
 def test_the_skill_table_row_names_nc_si():
-    skill = SKILL.read_text("utf-8")
-    row = one(skill.splitlines(), "| `invocation ")
+    guide = COMMAND_GUIDE.read_text("utf-8")
+    row = one(guide.splitlines(), "| `invocation ")
     # no tool name outside the block (test_review_cmdblock's removal check)
     for word in ("nc-si", "--type", "--package", "--channel", "netlink", "MCTP"):
         assert word in row, word

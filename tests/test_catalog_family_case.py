@@ -153,8 +153,9 @@ def test_a_family_id_with_surrounding_whitespace_is_refused(tmp_path, key):
 
 def test_skill_and_commands_say_any_case():
     root = Path(__file__).resolve().parents[1]
-    skill = (root / "skills" / "bmc-spec" / "SKILL.md").read_text("utf-8")
-    (row,) = [ln for ln in skill.splitlines() if ln.startswith("| `catalog [DOC]")]
+    guides = root / "skills" / "bmc-spec" / "guides"
+    helper = (guides / "helper.md").read_text("utf-8")
+    (row,) = [ln for ln in helper.splitlines() if ln.startswith("| `catalog [DOC]")]
     assert "`--family` takes a family id in any case" in row
     assert "an unknown one exits 2 listing the ids" in row
     commands = (root / "docs" / "COMMANDS.md").read_text("utf-8")
