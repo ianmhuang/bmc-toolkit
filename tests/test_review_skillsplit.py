@@ -195,6 +195,19 @@ def test_a_command_explained_in_skill_md_by_a_guide_has_its_row_there():
     assert promised >= 5, promised
 
 
+def test_a_command_a_printed_line_can_send_the_session_to_has_its_row_in_a_guide():
+    # round 1, F4: SKILL.md says no question needs `extract`, except when a
+    # printed line says to run it; the Session then needs the command's form,
+    # and it reads the guides, not docs/COMMANDS.md
+    assert "`extract`" in skill_body()
+    holders = [
+        name
+        for name, text in guides().items()
+        if re.search(r"^\| `extract DOC\b", text, re.M)
+    ]
+    assert len(holders) == 1, holders
+
+
 # ------------------------------------------------------------------ AC-8
 
 
