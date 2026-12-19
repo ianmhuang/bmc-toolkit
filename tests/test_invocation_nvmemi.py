@@ -14,7 +14,8 @@ from bmc_toolkit.spec.cli import main
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "bmc-spec" / "SKILL.md"
-COMMAND_GUIDE = ROOT / "skills" / "bmc-spec" / "guides" / "command.md"
+GUIDES = ROOT / "skills" / "bmc-spec" / "guides"
+COMMAND_GUIDE = GUIDES / "command.md"
 COMMANDS_DOC = ROOT / "docs" / "COMMANDS.md"
 README = ROOT / "README.md"
 
@@ -596,8 +597,10 @@ def test_the_block_gives_nvme_mi_an_invocation():
         r"PCIe Commands and Control Primitives[^.]*no Invocation, no bytes to send;",
         text,
     ), text
-    # the one message type mctp-client cannot send right stays out
-    assert "type nvme" not in text
+    # the one message type mctp-client cannot send right stays out of the
+    # skill's whole text, so that a move to another guide cannot hide it
+    for path in (SKILL, *sorted(GUIDES.glob("*.md"))):
+        assert "type nvme" not in _flat(path.read_text("utf-8").splitlines()), path.name
 
 
 def test_the_front_matter_is_develops():

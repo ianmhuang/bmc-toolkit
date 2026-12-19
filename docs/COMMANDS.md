@@ -758,10 +758,11 @@ and errata, are not followed.
 
 ## Sessions sharing a Library
 
-Several Sessions (Claude Code conversations) on one machine share the
-Library, and a Windows Session and a WSL Session may share it through
-`BMC_SPEC_LIBRARY`. Nothing else is shared: there is no daemon and no run
-state. Sharing across machines or through a sync service is unsupported.
+Several Sessions (conversations in any Host, Claude Code or agy) on one
+machine share the Library, and a Windows Session and a WSL Session may
+share it through `BMC_SPEC_LIBRARY`. Nothing else is shared: there is no
+daemon and no run state. Sharing across machines or through a sync service
+is unsupported.
 
 The commands that write several files hold a lock while they do: `fetch`
 and `add` (the original and its `meta.json`), `extract` (the Extract and

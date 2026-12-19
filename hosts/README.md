@@ -31,6 +31,8 @@ finds; what is particular to one Host is tested in `tests/test_host_<name>.py`.
 
 Documentation is the one shared place that names an adapter: the top
 README's Install table has a row for its Host that links its README
-(`tests/test_hosts.py` checks the row), and the network-and-disk list in
-`docs/COMMANDS.md` says where its hook installs. Removing an adapter takes
+(`tests/test_hosts.py` checks the row), `docs/COMMANDS.md` names it among
+the Hosts a Session runs in and says in the network-and-disk list where its
+hook installs, and CONTRIBUTING.md and the wrong-answer issue form say where
+its users find the plugin's version. Removing an adapter takes
 those lines with it; no code changes.
