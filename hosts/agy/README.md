@@ -86,8 +86,8 @@ rule or not; the measurement ran with `"agentMode": ""`, which skips it.
   it since the detail moved to the guides; `rules/AGENTS.md` still makes the
   model read the file before its first helper call.
 - Gemini 4 Hydrogen and Gemini Helium also loaded the skill for a question
-  next to the catalog's subjects, what a Modbus function code does: they find
-  no such document and answer anyway, spending the tokens of the lookup.
+  next to the catalog's subjects, what a Modbus function code does: they found
+  no such document and answered anyway, spending the tokens of the lookup.
 
 ## How it was measured
 

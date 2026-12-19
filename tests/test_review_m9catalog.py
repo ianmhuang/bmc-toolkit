@@ -140,6 +140,8 @@ def test_ac5_skill_and_readme_describe_both_drawings():
     skill = SKILL.read_text("utf-8")
     readme = README.read_text("utf-8")
     assert "no ruled table" not in skill and "no ruled table" not in readme
+    for guide in HELPER_GUIDE.parent.glob("*.md"):
+        assert "no ruled table" not in guide.read_text("utf-8"), guide.name
     assert "Tables without ruling lines are not detected" not in readme
     definition = skill[skill.index("**Logical Table**") :]
     # since T97 it is the last entry; the rows and bundles are in a guide

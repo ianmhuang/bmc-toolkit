@@ -106,6 +106,8 @@ Things a linter cannot check; formatting is not listed.
   `command.md`, a command's options and output lines in `helper.md`. What
   only a maintainer needs goes into `docs/COMMANDS.md`.
 - A new command gets its one line in `SKILL.md` and its full row in a guide.
+  A test that a wording is gone reads `SKILL.md` and every guide, so that
+  moving the text cannot leave it passing on nothing.
   No guide sends the reader to another guide.
 
 ## Portability

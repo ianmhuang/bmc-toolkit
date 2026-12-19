@@ -33,6 +33,9 @@ def add_parsers(sub) -> None:
 
 def cmd_guide(args) -> int:
     known = names()
+    if not known:
+        print(f"no guides found in {GUIDES_DIR}")
+        return EXIT_ACTION
     if args.name is None:
         for name in known:
             print(f"{name}\t{title(name)}")

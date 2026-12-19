@@ -641,9 +641,11 @@ bmcweb = "/home/me/src/bmcweb" # a checkout of your own wins over the Library
 and the command line of a named Command, explaining pasted tool output, and
 `invocation`) or `helper` (the other commands in full and the files they
 write). Without NAME it prints one line per guide, `name<TAB>title`; an
-unknown name is exit 2 listing the names. `SKILL.md` is loaded whole on every
-use, so it keeps the answering and Citation rules and says when to run which
-guide. The command reads no Library, no network and no third-party package.
+unknown name is exit 2 listing the names, and so is a copy of the plugin
+without the folder (`no guides found in <path>`). `SKILL.md` is loaded whole on
+every use, so it keeps the answering and Citation rules and says when to run
+which guide. The command reads no Library, no network and no third-party
+package.
 
 ## Maintenance commands
 

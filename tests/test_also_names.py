@@ -428,7 +428,13 @@ def test_ac6_repos_lists_the_also_names(library, repo, openbmc, catalog, capsys)
 
 
 def test_ac7_held_no_longer_means_no_network():
-    # only the old claim is pinned; the new wording is left to review
-    root = Path(__file__).resolve().parents[1]
-    skill = (root / "skills" / "bmc-spec" / "SKILL.md").read_text("utf-8")
-    assert "when already there (no network)" not in skill
+    # only the old claim is pinned; the new wording is left to review. The row
+    # is in a guide since T97: every file of the skill's text is read, so a
+    # later move cannot take the claim out of sight.
+    root = Path(__file__).resolve().parents[1] / "skills" / "bmc-spec"
+    files = [root / "SKILL.md", *sorted((root / "guides").glob("*.md"))]
+    rows = [ln for f in files for ln in f.read_text("utf-8").splitlines()]
+    assert any(ln.startswith("| `clone REPO") for ln in rows)
+    for path in files:
+        text = path.read_text("utf-8")
+        assert "when already there (no network)" not in text, path.name

@@ -89,6 +89,13 @@ def test_an_unknown_guide_is_exit_2_and_lists_the_names(name, capsys, no_library
     assert out == f"unknown guide '{name}'; it is one of code, command, helper\n"
 
 
+@pytest.mark.parametrize("argv", [["guide"], ["guide", "code"]])
+def test_a_missing_guides_folder_is_said(argv, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(guide, "GUIDES_DIR", tmp_path / "guides")
+    assert cli.main(argv) == 2
+    assert capsys.readouterr().out == f"no guides found in {tmp_path / 'guides'}\n"
+
+
 def test_guide_runs_on_a_bare_interpreter_from_any_folder(tmp_path):
     # -S: no site-packages, so no third-party package can be imported
     done = subprocess.run(
@@ -125,10 +132,12 @@ def test_every_command_has_its_full_row_in_one_guide():
     """SKILL.md names every command (test_smoke); the row with its options is
     in a guide, except for what only a maintainer or the Notes add-on runs."""
     guides = {n: (GUIDES / f"{n}.md").read_text("utf-8") for n in NAMES}
-    elsewhere = {"refresh", "extract", "recall", "notes", "guide"}
+    elsewhere = {"refresh", "recall", "notes", "guide"}
     for command in subcommands():
         holders = [n for n in NAMES if re.search(rf"^\| `{command}\b", guides[n], re.M)]
         assert len(holders) == (command not in elsewhere), (command, holders)
+    # maintenance, but a printed line can tell a Session to run it
+    assert "| `extract DOC [--version V] [--force]` |" in guides["helper"]
     commands_doc = (ROOT / "docs" / "COMMANDS.md").read_text("utf-8")
     for command in sorted(elsewhere):
         assert f"`{command}" in commands_doc, command
