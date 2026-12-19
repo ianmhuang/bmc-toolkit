@@ -271,9 +271,64 @@ def test_the_rules_name_the_launcher_and_the_last_section():
     assert len(rules.encode()) < 24_000  # agy cuts a rule there
 
 
-@pytest.mark.skipif(not (ROOT / ".git").exists(), reason="not a git checkout")
+def test_agy_users_are_asked_for_the_installed_version():
+    """`agy plugin install` copies the plugin: after a pull without a
+    reinstall the clone's manifest is not the version that answered (T104)."""
+    form = ROOT / ".github" / "ISSUE_TEMPLATE" / "wrong-answer.yml"
+    for path in (ROOT / "CONTRIBUTING.md", form):
+        text = " ".join(path.read_text(encoding="utf-8").split())
+        assert "`agy plugin list`" in text, path.name
+        assert "plugin.json" not in text and "clone" not in text, path.name
+
+
+def test_the_readme_says_where_the_installed_version_is():
+    text = (AGY / "README.md").read_text(encoding="utf-8")
+    install = text.split("\n## Install\n", 1)[1].split("\n## ", 1)[0]
+    assert "`agy plugin list` shows the installed version" in " ".join(install.split())
+
+
+def why_git_cannot_search(root):
+    """Why `git grep` in ``root`` would not search that tree, or None. Asks
+    git: a `.git` entry says nothing about a missing git or one that refuses
+    the folder, such as a tree another user owns."""
+    if shutil.which("git") is None:
+        return "git is not on PATH"
+    done = subprocess.run(
+        ["git", "rev-parse", "--show-toplevel"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if done.returncode != 0:
+        return f"git refuses the folder: {done.stderr.strip()}"
+    top = Path(done.stdout.strip()).resolve()
+    if top != Path(root).resolve():
+        return f"the tree is not a checkout of its own: git finds {top}"
+    return None
+
+
+def test_git_itself_says_whether_the_search_can_run(tmp_path, monkeypatch):
+    checkout = tmp_path / "checkout"
+    copy = checkout / "copy"  # a plain copy inside another repository
+    copy.mkdir(parents=True)
+    subprocess.run(["git", "init", "-q"], cwd=checkout, check=True)
+    assert why_git_cannot_search(checkout) is None
+    assert "not a checkout of its own" in why_git_cannot_search(copy)
+    refused = tmp_path / "refused"  # a `.git` that git does not accept
+    refused.mkdir()
+    (refused / ".git").write_text("gitdir: gone\n", encoding="utf-8")
+    assert "git refuses the folder" in why_git_cannot_search(refused)
+    monkeypatch.setenv("PATH", str(tmp_path))
+    assert why_git_cannot_search(checkout) == "git is not on PATH"
+
+
 def test_the_documented_search_finds_the_documents_that_name_agy():
     """hosts/README.md gives a search, not a list of places that goes stale."""
+    reason = why_git_cannot_search(ROOT)
+    if reason:
+        pytest.skip(reason)
     text = (ROOT / "hosts" / "README.md").read_text(encoding="utf-8")
     command = re.search(r"`(git grep [^`]*<name>)`", text).group(1)
     done = subprocess.run(

@@ -14,7 +14,8 @@ agy plugin install bmc-toolkit
 
 agy copies the plugin to `~/.gemini/config/plugins/bmc-toolkit`. To update,
 `git pull` in the clone and install again; the Library and the installed
-packages stay.
+packages stay. `agy plugin list` shows the installed version, which a pull
+alone does not change.
 
 Requirements: Python 3.11 or newer on `PATH` as `python`, and `git`. On
 Debian and Ubuntu that means the packages `python-is-python3` and

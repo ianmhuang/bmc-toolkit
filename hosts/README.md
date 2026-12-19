@@ -13,7 +13,9 @@ Deleting the files an adapter owns removes that Host and nothing else.
 
 1. `hosts/<name>/host.toml`: `name`, `manifest` (the Host's plugin manifest,
    which carries the plugin's version) and `files`, every file the adapter
-   owns, itself and its tests included.
+   owns, itself and its own tests included. The reviewer's tests
+   (`tests/test_review_*.py`) are not listed: they skip themselves when the
+   adapter is gone.
 2. A place for the third-party packages. The adapter sets `BMC_TOOLKIT_DATA`
    to a folder that survives a plugin update and calls
    `hooks/install_deps.py`, which installs into `site-packages` below it.
@@ -33,6 +35,6 @@ Documentation is the one shared place that names an adapter. The top
 README's Install table has a row for its Host that links its README;
 `tests/test_hosts.py` checks that row and no other mention. To find the
 rest, run `git grep -n -i -w <name>` and skip the files `host.toml` lists
-and the adapter's tests. A new adapter belongs in the places the search
+and everything under `tests/`. A new adapter belongs in the places the search
 finds for an existing one; removing an adapter takes its lines out of them
 and changes no code.

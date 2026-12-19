@@ -89,15 +89,6 @@ def test_forms_have_unique_ids_and_a_name_and_description():
         assert len(ids) == len(set(ids)), path.name
 
 
-def test_agy_users_are_asked_for_the_installed_version():
-    """`agy plugin install` copies the plugin: after a pull without a
-    reinstall the clone's manifest is not the version that answered (T104)."""
-    for path in (CONTRIBUTING, FORMS / "wrong-answer.yml"):
-        text = _flat(path)
-        assert "`agy plugin list`" in text, path.name
-        assert "plugin.json" not in text and "clone" not in text, path.name
-
-
 def test_conventions_say_host_toml_reaches_no_user():
     text = _flat(ROOT / "CONVENTIONS.md")
     assert "`host.toml` itself does not count either: only the tests read it" in text
