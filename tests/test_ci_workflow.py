@@ -2,7 +2,9 @@
 on Linux, Windows and macOS for every pull request and every push to main
 or develop. No YAML parser is a dependency, so the checks read the text."""
 
+import os
 import re
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,6 +74,37 @@ def test_ac4_the_job_runs_the_same_steps_in_order():
     assert "uses: actions/setup-python@v7" in job
     positions = [job.index(f"- run: {step}") for step in STEPS]
     assert positions == sorted(positions)
+
+
+def test_the_test_step_alone_runs_parallel_workers():
+    # T109: the option comes from the step's environment, so the command is
+    # the one a contributor runs, and only CI needs pytest-xdist.
+    job = _job("test")
+    step = job[job.index("- run: python -m pytest -q") :]
+    assert step.splitlines()[1:] == [
+        "        env:",
+        '          PYTEST_ADDOPTS: "-n auto --dist loadfile --max-worker-restart 0"',
+    ]
+    assert _text().count("PYTEST_ADDOPTS") == 1
+
+
+def test_xdist_is_a_development_requirement_only():
+    dev = (ROOT / "requirements-dev.txt").read_text(encoding="utf-8")
+    assert re.search(r"^pytest-xdist>=", dev, re.M)
+    assert "xdist" not in (ROOT / "requirements.txt").read_text(encoding="utf-8")
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    extra = project["project"]["optional-dependencies"]["dev"]
+    assert any(name.startswith("pytest-xdist>=") for name in extra)
+    assert not any("xdist" in name for name in project["project"]["dependencies"])
+
+
+def test_pytest_runs_in_one_process_unless_asked():
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert project["tool"]["pytest"]["ini_options"] == {"testpaths": ["tests"]}
+
+
+def test_a_pytest_started_by_a_test_does_not_inherit_the_workers():
+    assert "PYTEST_ADDOPTS" not in os.environ
 
 
 def test_ac5_utf8_and_timeout():

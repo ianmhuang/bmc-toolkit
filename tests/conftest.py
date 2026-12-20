@@ -223,6 +223,13 @@ def _no_host_data_folder(monkeypatch):
     monkeypatch.delenv("BMC_TOOLKIT_DATA", raising=False)
 
 
+@pytest.fixture(autouse=True)
+def _no_inherited_pytest_options(monkeypatch):
+    """CI asks for parallel workers through ``PYTEST_ADDOPTS``. A pytest that
+    a test starts on a copy of the repository must not start its own."""
+    monkeypatch.delenv("PYTEST_ADDOPTS", raising=False)
+
+
 # The session directory tests/test_code.make_repo keeps its templates in;
 # None outside a pytest session, where make_repo builds every repository.
 REPO_TEMPLATES = {"root": None}
