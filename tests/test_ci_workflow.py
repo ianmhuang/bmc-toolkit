@@ -7,6 +7,8 @@ import re
 import tomllib
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "test.yml"
 README = ROOT / "README.md"
@@ -103,7 +105,15 @@ def test_pytest_runs_in_one_process_unless_asked():
     assert project["tool"]["pytest"]["ini_options"] == {"testpaths": ["tests"]}
 
 
-def test_a_pytest_started_by_a_test_does_not_inherit_the_workers():
+@pytest.fixture(scope="module")
+def ci_options():
+    """The variable as CI sets it, before the fixtures of a single test run."""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("PYTEST_ADDOPTS", "-n auto")
+        yield
+
+
+def test_a_pytest_started_by_a_test_does_not_inherit_the_workers(ci_options):
     assert "PYTEST_ADDOPTS" not in os.environ
 
 
@@ -111,7 +121,7 @@ def test_ac5_utf8_and_timeout():
     text = _text()
     assert re.search(r"^env:\n  PYTHONUTF8: \"1\"", text, re.M)
     timeouts = [int(m) for m in re.findall(r"timeout-minutes: (\d+)", text)]
-    assert len(timeouts) == 1 and all(t <= 30 for t in timeouts)
+    assert len(timeouts) == 1 and all(t <= 15 for t in timeouts)
 
 
 def test_ac6_concurrency_cancels_superseded_runs():
