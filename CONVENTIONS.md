@@ -33,6 +33,16 @@ Things a linter cannot check; formatting is not listed.
   change that settles part of an issue comments on it: the cause, what the
   change did, what is left.
 
+## Tests
+- CI runs the test files in parallel workers and in no fixed order, so a test
+  passes alone and beside any other file: it writes only under `tmp_path` and
+  changes the environment only through `monkeypatch`.
+- A test waits for a condition, with a deadline. A fixed sleep may stand for
+  the work of another process, never for "it is done by now".
+- A test that fails now and then is repaired, not rerun until it passes.
+- A new test that needs a git history builds it with `make_scenario`
+  (`tests/test_code.py`), which builds each history once and copies it.
+
 ## Versions
 - `plugin.json`, `pyproject.toml` and `bmc_toolkit/__init__.py` carry one
   version and are bumped together; `marketplace.json` never carries one.
