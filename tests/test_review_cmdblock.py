@@ -18,6 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "bmc-spec" / "SKILL.md"
+COMMAND_GUIDE = ROOT / "skills" / "bmc-spec" / "guides" / "command.md"
 
 START = "<!-- command-workflow:start -->"
 END = "<!-- command-workflow:end -->"
@@ -32,7 +33,7 @@ HEX_BYTE = re.compile(r"0x(<[a-z ]+>|[0-9a-fA-F]{1,2})")
 
 def _parts() -> tuple[list[str], list[str], list[str]]:
     """(lines before the start marker, block body, lines after the end marker)."""
-    lines = SKILL.read_text("utf-8").splitlines()
+    lines = COMMAND_GUIDE.read_text("utf-8").splitlines()
     assert lines.count(START) == 1, "start marker: one whole line, exactly once"
     assert lines.count(END) == 1, "end marker: one whole line, exactly once"
     first, last = lines.index(START), lines.index(END)
@@ -267,8 +268,15 @@ def test_nothing_outside_the_block_depends_on_it():
     """Removal check, the skills/ half: with the block and the description
     sentence gone, SKILL.md must not be left naming the tools or the terms."""
     before, _, after = _parts()
-    body_start = before.index("---", 1) + 1  # past the frontmatter
-    outside = "\n".join(before[body_start:] + after)
+    # since T97 the block is in guides/command.md: what is left of that
+    # file, SKILL.md past its frontmatter and the other guides
+    skill = SKILL.read_text("utf-8").split("\n---\n", 1)[1]
+    others = [
+        path.read_text("utf-8")
+        for path in COMMAND_GUIDE.parent.glob("*.md")
+        if path != COMMAND_GUIDE
+    ]
+    outside = "\n".join(before + after + [skill] + others)
     for word in (
         "ipmitool",
         "pldmtool",

@@ -27,6 +27,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "bmc-spec" / "SKILL.md"
+COMMAND_GUIDE = ROOT / "skills" / "bmc-spec" / "guides" / "command.md"
 TESTS = ROOT / "tests"
 AUTHOR_TESTS = TESTS / "test_command_workflow.py"
 CAPPED = (
@@ -51,7 +52,7 @@ SPDM_VERSION_SENTENCE = (
 )
 
 
-def _body(path: Path = SKILL) -> list[str]:
+def _body(path: Path = COMMAND_GUIDE) -> list[str]:
     lines = path.read_text("utf-8").splitlines()
     assert lines.count(START) == 1, "start marker: one whole line, exactly once"
     assert lines.count(END) == 1, "end marker: one whole line, exactly once"
@@ -254,7 +255,7 @@ def test_author_test_checks_the_version_rule_and_passes():
 def test_author_test_fails_without_the_rule(tmp_path):
     # develop's step 3 ends with the SPDMVersion sentence: cut what follows
     # it and the author's test must fail
-    lines = SKILL.read_text("utf-8").splitlines()
+    lines = COMMAND_GUIDE.read_text("utf-8").splitlines()
     first, last = lines.index(START), lines.index(END)
     body = lines[first + 1 : last]
     step3 = _step_lines(3, body)
@@ -269,7 +270,7 @@ def test_author_test_fails_without_the_rule(tmp_path):
 
     module = _author_module()
     about = _author_tests_about_the_rule(module)
-    module.SKILL = stub
+    module.COMMAND_GUIDE = stub
     for fn in about:
         with pytest.raises(AssertionError):
             fn()

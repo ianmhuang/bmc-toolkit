@@ -21,7 +21,7 @@ import pytest
 from bmc_toolkit.spec.cli import main
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills" / "bmc-spec" / "SKILL.md"
+COMMAND_GUIDE = ROOT / "skills" / "bmc-spec" / "guides" / "command.md"
 START = "<!-- command-workflow:start -->"
 END = "<!-- command-workflow:end -->"
 MAX_LINES = 58  # unchanged by T40 (AC-7); 40 until T41; 42 until T43; 44 until T46; 46 until T52; 52 until T53
@@ -308,7 +308,7 @@ def test_a_number_written_with_0x_is_not_doubled(capsys):
 
 
 def block_lines():
-    lines = SKILL.read_text("utf-8").splitlines()
+    lines = COMMAND_GUIDE.read_text("utf-8").splitlines()
     assert lines.count(START) == 1 and lines.count(END) == 1
     first, last = lines.index(START), lines.index(END)
     assert first < last

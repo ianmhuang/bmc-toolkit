@@ -3,7 +3,9 @@ name: catalog
 # Once a month, ask the publishers' listings what the Source Catalog lacks.
 # The catalog is never written here: when refresh reports something to add,
 # confirm or change, or a DMTF document the catalog has not decided on
-# (unlisted), or an RFC that a newer RFC obsoletes (obsoleted), an issue
+# (unlisted), or an RFC that a newer RFC obsoletes (obsoleted), or a new
+# release of a repository outside openbmc (released), or a DMTF repository
+# the catalog has not decided on (unlisted-repo), an issue
 # assigned to the maintainer carries the output; the
 # maintainer runs refresh --write, verifies the new versions and opens a
 # pull request into develop.
@@ -47,7 +49,7 @@ jobs:
             cat refresh.txt
             echo '````'
           } >> "$GITHUB_STEP_SUMMARY"
-          proposals=$({ grep '^summary:' refresh.txt | grep -oE '(add|confirm|changed) [0-9]+|unlisted [0-9]+|obsoleted [0-9]+' || true; } | awk '{ s += $2 } END { print s + 0 }')
+          proposals=$({ grep '^summary:' refresh.txt | grep -oE '(add|confirm|changed) [0-9]+|unlisted [0-9]+|obsoleted [0-9]+|released [0-9]+|unlisted-repos [0-9]+' || true; } | awk '{ s += $2 } END { print s + 0 }')
           echo "proposals=$proposals" >> "$GITHUB_OUTPUT"
           exit "$status"
       - name: open or comment on the catalog issue
@@ -67,7 +69,10 @@ jobs:
               "or its id into `[listings.dmtf] not_taken` when it is left out.",
               "`refresh --write` writes nothing for an `obsoleted` RFC: add the new",
               "RFC as a document when it is wanted and extend the old one's",
-              "`obsoleted_by` by hand.",
+              "`obsoleted_by` by hand. For a `released` repository read its",
+              "release notes, then raise the entry's `tag_seen`; an",
+              "`unlisted-repo` goes into the catalog, or its name into",
+              "`repos_left_out`.",
               "",
               "````",
               fs.readFileSync("refresh.txt", "utf8").trimEnd(),

@@ -17,7 +17,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 TESTS = ROOT / "tests"
-SKILL = ROOT / "skills" / "bmc-spec" / "SKILL.md"
+COMMAND_GUIDE = ROOT / "skills" / "bmc-spec" / "guides" / "command.md"
 AUTHOR_TESTS = TESTS / "test_command_workflow.py"
 
 START = "<!-- command-workflow:start -->"
@@ -70,11 +70,11 @@ DEVELOP_AUTHOR_TESTS = (
 )
 
 
-def _lines(path=SKILL):
+def _lines(path=COMMAND_GUIDE):
     return path.read_text("utf-8").splitlines()
 
 
-def _body(path=SKILL):
+def _body(path=COMMAND_GUIDE):
     lines = _lines(path)
     assert lines.count(START) == 1 and lines.count(END) == 1
     first, last = lines.index(START), lines.index(END)
@@ -207,7 +207,7 @@ def test_author_test_fails_on_develops_step_4(tmp_path, monkeypatch):
     stub.write_text("\n".join(_develop_shape(_lines())) + "\n", "utf-8", newline="")
     assert DEVELOP_TAIL in _flat(_body(stub))
     module = _author_module()
-    monkeypatch.setattr(module, "SKILL", stub)
+    monkeypatch.setattr(module, "COMMAND_GUIDE", stub)
     for fn in _author_tests_about_the_rule(module):
         with pytest.raises(AssertionError):
             fn()

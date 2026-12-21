@@ -87,3 +87,9 @@ def test_forms_have_unique_ids_and_a_name_and_description():
         assert re.search(r"^description: \S", text, re.M), path.name
         ids = re.findall(r"\n    id: (\S+)", text)
         assert len(ids) == len(set(ids)), path.name
+
+
+def test_conventions_say_host_toml_reaches_no_user():
+    text = _flat(ROOT / "CONVENTIONS.md")
+    assert "`host.toml` itself does not count either: only the tests read it" in text
+    assert "a change to it alone is labelled `docs`" in text

@@ -24,6 +24,7 @@ pytest.importorskip("pdfplumber")
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "bmc-spec" / "SKILL.md"
+HELPER_GUIDE = ROOT / "skills" / "bmc-spec" / "guides" / "helper.md"
 COMMANDS = ROOT / "docs" / "COMMANDS.md"
 
 URL = "https://example.test/DSP0236_1.3.3.pdf"
@@ -125,26 +126,29 @@ def printed_form(catalog_file, library, scripted, tmp_path, capsys):
 def citation_definition():
     text = SKILL.read_text("utf-8")
     start = text.index("- **Citation**:")
-    return flat(text[start : text.index("\n## ", start)])
+    return flat(text[start : text.index("\n- ", start)])
 
 
 def citation_rules():
     text = SKILL.read_text("utf-8")
     start = text.index("\n## Citation rules\n")
-    return flat(text[start : text.index("\n## ", start + 1)])
+    end = text.index("\n## ", start + 1)
+    # since T97 the definition is the section's first bullet
+    start = text.index("\n- ", text.index("- **Citation**:", start, end))
+    return flat(text[start:end])
 
 
 def table_row():
     rows = [
         line
-        for line in SKILL.read_text("utf-8").splitlines()
+        for line in HELPER_GUIDE.read_text("utf-8").splitlines()
         if line.startswith("| `table DOC")
     ]
     assert len(rows) == 1, rows
     return rows[0]
 
 
-@pytest.mark.parametrize("path", [SKILL, COMMANDS], ids=lambda p: p.name)
+@pytest.mark.parametrize("path", [SKILL, HELPER_GUIDE, COMMANDS], ids=lambda p: p.name)
 def test_document_names_the_field_the_way_table_prints_it(path, printed_form):
     """AC-1: every description of the field is the printed form, and
     nothing names it without `lines`."""

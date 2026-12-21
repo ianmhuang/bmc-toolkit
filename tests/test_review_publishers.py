@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 GOLDEN = ROOT / "docs" / "golden-questions.md"
 README = ROOT / "README.md"
 SKILL = ROOT / "skills" / "bmc-spec" / "SKILL.md"
+CODE_GUIDE = ROOT / "skills" / "bmc-spec" / "guides" / "code.md"
 
 # AC-1: fetched straight from the publisher, the current version only.
 DIRECT = {
@@ -436,7 +437,7 @@ def test_ac6_skill_says_the_same_in_its_catalog_paragraph():
     assert "Version coverage" in text
     assert "full" in text and "version history" in text
     assert "Internet Archive" in text
-    assert "linux" in text
+    assert "linux" in CODE_GUIDE.read_text("utf-8")
 
 
 def _skill_bullet(text, name):

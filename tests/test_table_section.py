@@ -20,6 +20,7 @@ pytest.importorskip("pdfplumber")
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "bmc-spec" / "SKILL.md"
+HELPER_GUIDE = ROOT / "skills" / "bmc-spec" / "guides" / "helper.md"
 COMMANDS = ROOT / "docs" / "COMMANDS.md"
 
 URL = "https://example.test/DSP0236_1.3.3.pdf"
@@ -242,13 +243,13 @@ def test_the_docs_say_which_section_each_command_prints():
 
 
 def test_the_lines_field_is_described_with_its_prefix_everywhere():
-    for path in (SKILL, COMMANDS):
+    for path in (SKILL, HELPER_GUIDE, COMMANDS):
         text = flat(path.read_text("utf-8"))
         assert not re.search(r"(?<!lines )rendered page`", text), path.name
         assert "`lines rendered page`" in text, path.name
     row = next(
         line
-        for line in SKILL.read_text("utf-8").splitlines()
+        for line in HELPER_GUIDE.read_text("utf-8").splitlines()
         if line.startswith("| `render DOC")
     )
     assert "`lines rendered page`" in row

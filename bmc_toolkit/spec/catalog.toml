@@ -212,6 +212,25 @@ not_taken = [
     "DSP8043", "DSP8044", "DSP8045", "DSP8046", "DSP8047", "DSP8049", "DSP8050",
     "DSP8051", "DSP8052", "DSP8053", "DSP8054",
 ]
+# Repositories of github.com/DMTF reviewed and left out (2026-12-19): the
+# Redfish test and mockup tools, language bindings and document builders,
+# which no question about a BMC's behaviour is answered from. Near enough to
+# be asked for later: spdm-dump, SPDM-Responder-Validator, RDE-Dictionary,
+# PMCI-Protocol-Validator and libredfish.
+repos_left_out = [
+    "lib-test-service", "libredfish", "PMCI-Protocol-Validator",
+    "python-redfish-library", "python-redfish-utility", "RDE-Dictionary",
+    "Redfish-Ansible-Playbooks", "Redfish-Event-Listener",
+    "Redfish-Interface-Emulator", "Redfish-Interop-Validator",
+    "Redfish-Mockup-Creator", "Redfish-Mockup-Server",
+    "Redfish-Protobuf-Converter", "Redfish-Protocol-Validator",
+    "Redfish-Publications", "Redfish-Reference-Checker",
+    "Redfish-Schema-C-Struct-Generator", "Redfish-Schema-Creator",
+    "Redfish-Service-Validator", "Redfish-Tacklebox", "Redfish-Test-Framework",
+    "Redfish-Tools", "Redfish-Trawler", "Redfish-Use-Case-Checkers",
+    "Redfishtool", "spdm-dump", "SPDM-Responder-Validator",
+    "YANG-to-Redfish-Converter",
+]
 
 # ---------------------------------------------------------------- Intel
 # Intel has no index page; each PDF is a fixed URL on intel.com, mirrored on
@@ -5785,43 +5804,63 @@ topics = ["openpower", "ipmi", "firmware-update"]
 # an upstream component: no owner. A plain clone takes the project's own
 # default branch. Git submodules are not fetched (spdm-emu's libspdm is
 # the libspdm entry).
+#
+# Every entry outside github.com/openbmc, the vendors' included, records the
+# newest release tag looked at (tag_seen, checked 2026-12-19) or says why its
+# releases are not followed (tags_unwatched): refresh reports a newer one.
+# "v00." in the forms of Aspeed's kernel and U-Boot keeps the upstream tags
+# out; should Aspeed move to v01., the form has to follow by hand.
 
 [[repos]]
 id = "libspdm"
 url = "https://github.com/DMTF/libspdm.git"
 topics = ["spdm", "attestation", "security", "dmtf"]
-sparse = ["include", "library", "os_stub", "doc"]
+tag_form = "{version}"
+tag_seen = "4.0.0"
+sparse = ["include", "library", "os_stub", "doc", "cmake"]
 # DMTF's reference implementation of SPDM (requester and responder)
 # Without unit_test/ (35 MB of test vectors on main in 2026-11, 60 MB in all)
+# cmake/ (new in 4.0.0) holds the toolchain files CMakeLists.txt loads by name;
+# 3.8.3 has no such directory and clones all the same
 
 [[repos]]
 id = "spdm-emu"
 url = "https://github.com/DMTF/spdm-emu.git"
 topics = ["spdm", "emulator", "attestation", "dmtf"]
+tag_form = "{version}"
+tag_seen = "4.0.0"
 # DMTF's SPDM requester and responder emulators built on libspdm
 
 [[repos]]
 id = "mctp"
 url = "https://github.com/CodeConstruct/mctp.git"
 topics = ["mctp", "mctpd", "af_mctp"]
+tag_form = "v{version}"
+tag_seen = "v2.7"
 # Linux kernel MCTP userspace: the mctp tool and the mctpd control daemon
 
 [[repos]]
 id = "nvme-cli"
 url = "https://github.com/linux-nvme/nvme-cli.git"
 topics = ["nvme", "nvme-mi", "cli"]
+tag_form = "v{version}"
+tag_seen = "v3.3"
 # The nvme command line tool, NVMe-MI over MCTP included
 
 [[repos]]
 id = "libnvme"
 url = "https://github.com/linux-nvme/libnvme.git"
 topics = ["nvme", "nvme-mi"]
+tag_form = "v{version}"
+tag_seen = "v1.17"
 # The NVMe and NVMe-MI library under nvme-cli
 
 [[repos]]
 id = "ipmitool"
 url = "https://codeberg.org/IPMITool/ipmitool.git"
 topics = ["ipmi", "cli"]
+tag_form = "IPMITOOL_{version}"
+tag_seen = "IPMITOOL_1_8_19"
 moved_from = ["https://github.com/ipmitool/ipmitool.git"]
 # The ipmitool command line utility
 # Fetched from GitHub (archived) up to openbmc 2.14.0; Codeberg serves those commits
@@ -5835,6 +5874,7 @@ id = "i2c-tools"
 url = "https://git.kernel.org/pub/scm/utils/i2c-tools/i2c-tools.git"
 topics = ["i2c", "smbus", "cli"]
 release_tag = "v{version}"
+tag_seen = "v4.4"
 # i2cdetect, i2cget, i2cset, i2ctransfer and the i2c-dev helper library
 
 [[repos]]
@@ -5842,6 +5882,7 @@ id = "ethtool"
 url = "https://git.kernel.org/pub/scm/network/ethtool/ethtool.git"
 topics = ["ethtool", "network", "cli"]
 release_tag = "v{version}"
+tag_seen = "v7.2"
 # The ethtool command line utility (netlink and ioctl interfaces)
 
 [[repos]]
@@ -5849,6 +5890,7 @@ id = "tpm2-tss"
 url = "https://github.com/tpm2-software/tpm2-tss.git"
 topics = ["tpm", "tpm2", "tcg", "attestation"]
 release_tag = "{version}"
+tag_seen = "4.2.3"
 # The TCG TPM2 Software Stack (ESAPI, FAPI, TCTI)
 
 [[repos]]
@@ -5856,6 +5898,7 @@ id = "tpm2-tools"
 url = "https://github.com/tpm2-software/tpm2-tools.git"
 topics = ["tpm", "tpm2", "cli"]
 release_tag = "{version}"
+tag_seen = "5.8"
 # The tpm2_* command line tools on tpm2-tss
 
 # ------------------------------------------------------------ vendor repos
@@ -5873,6 +5916,8 @@ id = "aspeed-linux"
 owner = "aspeed"
 url = "https://github.com/AspeedTech-BMC/linux.git"
 topics = ["aspeed", "ast2600", "ast2700", "kernel", "dts", "espi", "mmbi", "jtag", "peci"]
+tag_form = "v00.{version}"
+tag_seen = "v00.08.05"
 sparse = [
     "Documentation",
     "drivers/hwmon",
@@ -5898,6 +5943,8 @@ id = "aspeed-u-boot"
 owner = "aspeed"
 url = "https://github.com/AspeedTech-BMC/u-boot.git"
 topics = ["aspeed", "ast2600", "ast2700", "u-boot", "bootloader", "defconfig", "flash-layout"]
+tag_form = "v00.{version}"
+tag_seen = "v00.05.15"
 # Aspeed's SDK U-Boot: SPL, EVB defconfigs, flash layout
 
 [[repos]]
@@ -5905,6 +5952,8 @@ id = "aspeed-openbmc"
 owner = "aspeed"
 url = "https://github.com/AspeedTech-BMC/openbmc.git"
 topics = ["aspeed", "ast2600", "ast2700", "sdk", "yocto", "recipes"]
+tag_form = "v{version}"
+tag_seen = "v11.04"
 sparse = ["/meta-aspeed*/", "/meta-evb/"]
 # Aspeed's OpenBMC SDK layers; meta-aspeed-sdk is the entry point
 
@@ -5913,6 +5962,8 @@ id = "aspeed-socsec"
 owner = "aspeed"
 url = "https://github.com/AspeedTech-BMC/socsec.git"
 topics = ["aspeed", "ast2600", "ast2700", "secure-boot", "signing", "otp"]
+tag_form = "v{version}"
+tag_seen = "v02.00.15"
 # Aspeed secure-boot image signing and OTP tool
 
 [[repos]]
@@ -5920,6 +5971,7 @@ id = "nuvoton-linux"
 owner = "nuvoton"
 url = "https://github.com/Nuvoton-Israel/linux.git"
 topics = ["nuvoton", "npcm7xx", "npcm8xx", "kernel", "dts"]
+tags_unwatched = "its own tags are upstream versions with a date; the tags of nuvoton-openbmc follow the SDK"
 ref = "NPCM-6.18-OpenBMC"
 sparse = [
     "Documentation",
@@ -5947,6 +5999,7 @@ id = "nuvoton-u-boot"
 owner = "nuvoton"
 url = "https://github.com/Nuvoton-Israel/u-boot.git"
 topics = ["nuvoton", "npcm7xx", "npcm8xx", "u-boot", "bootloader", "defconfig", "flash-layout"]
+tags_unwatched = "its own tags are upstream versions with a date; the tags of nuvoton-openbmc follow the SDK"
 # Nuvoton's SDK U-Boot; the default branch is npcm-v2023.10 while
 # npcm-v2025.07 exists (--ref npcm-v2025.07)
 
@@ -5955,6 +6008,8 @@ id = "nuvoton-openbmc"
 owner = "nuvoton"
 url = "https://github.com/Nuvoton-Israel/openbmc.git"
 topics = ["nuvoton", "npcm7xx", "npcm8xx", "sdk", "yocto", "recipes"]
+tag_form = "npcm-v{version}"
+tag_seen = "npcm-v26q3"
 sparse = ["/meta-nuvoton*/", "/meta-evb/"]
 # Nuvoton's OpenBMC SDK layers; meta-nuvoton-obmc is the entry point
 
@@ -5963,6 +6018,8 @@ id = "nuvoton-bootblock"
 owner = "nuvoton"
 url = "https://github.com/Nuvoton-Israel/bootblock.git"
 topics = ["nuvoton", "npcm7xx", "bootblock", "boot"]
+tag_form = "BootBlock_{version}"
+tag_seen = "BootBlock_10.10.19"
 # NPCM7XX first-stage boot
 
 [[repos]]
@@ -5970,6 +6027,8 @@ id = "nuvoton-npcm8xx-bootblock"
 owner = "nuvoton"
 url = "https://github.com/Nuvoton-Israel/npcm8xx-bootblock.git"
 topics = ["nuvoton", "npcm8xx", "bootblock", "boot"]
+tag_form = "A35_BootBlock_{version}"
+tag_seen = "A35_BootBlock_0.6.0"
 # NPCM8XX first-stage boot
 
 [[repos]]
@@ -5977,6 +6036,8 @@ id = "nuvoton-igps"
 owner = "nuvoton"
 url = "https://github.com/Nuvoton-Israel/igps-npcm8xx.git"
 topics = ["nuvoton", "npcm8xx", "image", "programming", "flash"]
+tag_form = "IGPS_{version}"
+tag_seen = "IGPS_04.04.07"
 sparse = [
     "/**/*.py",
     "/**/*.xml",

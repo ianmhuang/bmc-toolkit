@@ -42,7 +42,10 @@ def bullets():
     text = SKILL.read_text("utf-8")
     start = text.index("\n## Citation rules\n")
     body = text[start : text.index("\n## ", start + 1)]
-    return [flat(part) for part in re.split(r"\n- ", body)[1:]]
+    # since T97 the section opens with the definition, which is no rule
+    first, *rules = re.split(r"\n- ", body)[1:]
+    assert first.startswith("**Citation**:"), first
+    return [flat(part) for part in rules]
 
 
 def rule(*words):

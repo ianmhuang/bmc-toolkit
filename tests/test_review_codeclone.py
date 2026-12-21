@@ -443,16 +443,21 @@ def test_readme_documents_commands_layout_and_config():
 
 
 def test_skill_documents_vocabulary_commands_workflow_and_citation():
-    text = (ROOT / "skills" / "bmc-spec" / "SKILL.md").read_text("utf-8")
+    # since T97 source code has its own guide; the two-part answer and the
+    # `cite: code` form stay in SKILL.md
+    code = (ROOT / "skills" / "bmc-spec" / "guides" / "code.md").read_text("utf-8")
     for term in ("**Code Tree**", "**Ref**", "**Release**", "**Pin**"):
-        assert term in text, term
+        assert term in code, term
     for row in ("| `repos", "| `clone REPO", "| `grep REPO", "| `code REPO"):
-        assert row in text, row
-    assert "## Code workflow" in text
+        assert row in code, row
+    assert "## Code workflow" in code
+    text = (ROOT / "skills" / "bmc-spec" / "SKILL.md").read_text("utf-8")
     assert "## Two-part answers" in text
     assert "cite: code" in text
     assert "user checkout" in text
     assert "release 2.18.0" in text
-    # The old placeholder is gone.
-    assert "arrive in a\nlater milestone" not in text
-    assert "later milestone" not in text
+    # The old placeholder is gone, from SKILL.md and from every guide.
+    skill = ROOT / "skills" / "bmc-spec"
+    for path in (skill / "SKILL.md", *sorted((skill / "guides").glob("*.md"))):
+        flat = " ".join(path.read_text("utf-8").split())
+        assert "later milestone" not in flat, path.name

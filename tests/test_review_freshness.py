@@ -581,6 +581,7 @@ def test_release_metadata_and_documentation():
     readme = (ROOT / "README.md").read_text("utf-8")
     readme += (ROOT / "docs" / "COMMANDS.md").read_text("utf-8")
     skill = (ROOT / "skills" / "bmc-spec" / "SKILL.md").read_text("utf-8")
+    skill += (ROOT / "skills" / "bmc-spec" / "guides" / "helper.md").read_text("utf-8")
     for text in (readme, skill):
         for word in (
             "check",

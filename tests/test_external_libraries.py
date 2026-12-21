@@ -43,7 +43,7 @@ def test_shipped_catalog_lists_the_six_libraries_without_owner_or_ref():
         assert repo.url == url
         assert repo.owner == "" and repo.ref == "", repo_id
     # libspdm without unit_test/ (AC-6: 60 MB whole on main in 2026-11)
-    spdm_paths = ("include", "library", "os_stub", "doc")
+    spdm_paths = ("include", "library", "os_stub", "doc", "cmake")
     assert SHIPPED.get_repo("libspdm").sparse == spdm_paths
     # one entry per id; the total is not pinned, so a later entry needs no edit
     assert len({r.id.lower() for r in SHIPPED.repos}) == len(SHIPPED.repos)

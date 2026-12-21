@@ -19,6 +19,10 @@ Things a linter cannot check; formatting is not listed.
 - Every behaviour change ships with a test in `tests/` that fails without it.
 - Existing tests are not weakened to make a change pass; if an assertion must
   change, the change description says why.
+- A test that looks for a URL or a host in a string compares the whole URL or
+  uses `startswith` (`url.startswith("https://api.github.com/")`), never
+  `"api.github.com" in url`: CodeQL reports that as
+  `py/incomplete-url-substring-sanitization`, and somebody has to dismiss it.
 - Anything the tool downloads, writes outside the Library, or runs as a
   subprocess is listed in the README's network-and-disk section and in
   full in `docs/COMMANDS.md`.
@@ -28,6 +32,16 @@ Things a linter cannot check; formatting is not listed.
   lines of the changes it ships, and the issue closes when that merges. A
   change that settles part of an issue comments on it: the cause, what the
   change did, what is left.
+
+## Tests
+- CI runs the test files in parallel workers and in no fixed order, so a test
+  passes alone and beside any other file: it writes only under `tmp_path` and
+  changes the environment only through `monkeypatch`.
+- A test waits for a condition, with a deadline. A fixed sleep may stand for
+  the work of another process, never for "it is done by now".
+- A test that fails now and then is repaired, not rerun until it passes.
+- A new test that needs a git history builds it with `make_scenario`
+  (`tests/test_code.py`), which builds each history once and copies it.
 
 ## Versions
 - `plugin.json`, `pyproject.toml` and `bmc_toolkit/__init__.py` carry one
@@ -43,17 +57,24 @@ Things a linter cannot check; formatting is not listed.
   `major`, `minor`, `patch` or `docs`. Major: the Library's disk format is
   no longer read by the previous version, or a command is removed. Minor: a
   new command, flag, exit code or catalog document. Patch: fixes and
-  wording. Docs: README, `hosts/README.md`, `hosts/*/README.md`, `docs/`,
-  CONTRIBUTING.md, CONVENTIONS.md, the issue forms under
-  `.github/ISSUE_TEMPLATE/`, tests or CI only.
+  wording. Docs: README, `hosts/README.md`, `hosts/*/README.md`,
+  `hosts/*/host.toml`, `docs/`, CONTRIBUTING.md, CONVENTIONS.md, the
+  `AGENTS.md` and `CLAUDE.md` at the root (not `rules/AGENTS.md`, which a
+  Host loads), the issue forms under `.github/ISSUE_TEMPLATE/`, tests or CI
+  only.
 - A release is not cut for every merge. It is due once `develop` holds at
   least one `minor` or `major` change and a week has passed since the last
   tag; patches merged in the meantime wait and ship with it. The exception
   is a fix for something that breaks users on install or gives wrong
   bytes: it ships at once, as a patch release. Only what an installed user
-  gets counts: code under `bmc_toolkit/`, the Source Catalog, SKILL.md,
-  hooks. The bump is the highest label since the last tag. Before the bump
-  the maintainer reads the README and `docs/` against
+  gets counts: code under `bmc_toolkit/`, the Source Catalog, SKILL.md and
+  its guides, hooks, and the files of a Host Adapter that its users run or
+  load (its `host.toml` lists them; its README and tests do not count).
+  `host.toml` itself does not count either: only the tests read it, so
+  a change to it alone is labelled `docs`. When a file it lists changes
+  too, that file decides.
+  The bump is the highest label since the last tag. Before the bump the
+  maintainer reads the README and `docs/` against
   `git log v<last>..develop`: drift found there is fixed first, in a `docs`
   pull request into `develop`. `develop` is
   protected, so the bump reaches it through its own pull request: from a
@@ -89,10 +110,42 @@ Things a linter cannot check; formatting is not listed.
 ## Interfaces
 - CLI subcommands and flags, the Library directory layout, the Source Catalog
   schema, and `config.toml` keys are public interface: a change updates the
-  README or the `docs/` file that describes it, and SKILL.md, in the same
-  change.
+  README or the `docs/` file that describes it in the same change, and the
+  skill's text where `## Skill text` below gives it a place (SKILL.md, a
+  guide, or neither for what only a maintainer needs).
 - Error paths are handled and tested: network failure, a document missing
   from the Library, a version the Catalog does not know.
+
+## Skill text
+- `SKILL.md` is loaded whole on every use, and after an automatic compaction
+  Claude Code keeps only its first 5,000 tokens. It stays within 24,000
+  bytes, the answering workflow and the Citation rules end within its first
+  16,000 (`tests/test_guide.py`).
+- A rule goes into `SKILL.md` when any question can need it: how to answer,
+  how to cite, what to relay to the user. What only one kind of work needs
+  goes into the guide for it (`skills/bmc-spec/guides/`, printed by `guide
+  NAME`): source code in `code.md`, raw bytes and pasted tool output in
+  `command.md`, a command's options and output lines in `helper.md`. What
+  only a maintainer needs goes into `docs/COMMANDS.md`.
+- A new command gets its one line in `SKILL.md` and its full row in a guide.
+  A test that a wording is gone reads `SKILL.md` and every guide, so that
+  moving the text cannot leave it passing on nothing.
+  No guide sends the reader to another guide.
+- Claude's results do not stand in for another Host's. A change to what a
+  model reads or runs to answer (`SKILL.md`, a guide, `rules/AGENTS.md`, an
+  adapter file that shapes the answer) is measured on agy before it merges,
+  on Gemini 4 Hydrogen and one of the other Gemini models that
+  `hosts/agy/README.md` lists, taken in turn. Per model, twelve Golden
+  Questions and Invocation prompts run twice: content right in at least 20 of
+  24, no Citation slip in at least 18, a fabricated Citation in at most one. A
+  model below that holds the merge, as a Claude model would.
+- A change to code or the Source Catalog alone rests on its tests, which
+  every Host shares. When it is tried on Claude with questions, at least one
+  Gemini model gets the same questions.
+- Before a release, every Gemini model that `hosts/agy/README.md` lists has
+  passed on the text being released, if that text changed since its last full
+  measurement. What could not be measured (a used-up quota) is recorded as not
+  measured, and the maintainer decides; it is never filled in from Claude's.
 
 ## Portability
 - Runs on Windows (PowerShell or Git Bash), Linux and WSL: no absolute paths,

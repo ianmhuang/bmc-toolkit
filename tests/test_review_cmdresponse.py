@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills" / "bmc-spec" / "SKILL.md"
+COMMAND_GUIDE = ROOT / "skills" / "bmc-spec" / "guides" / "command.md"
 
 START = "<!-- command-workflow:start -->"
 END = "<!-- command-workflow:end -->"
@@ -26,7 +26,7 @@ MAX_LINES = 58  # AC-3: 34 until T34; 37 until T36; 38 until T39; 40 until T41; 
 
 
 def _body() -> list[str]:
-    lines = SKILL.read_text("utf-8").splitlines()
+    lines = COMMAND_GUIDE.read_text("utf-8").splitlines()
     assert lines.count(START) == 1 and lines.count(END) == 1
     first, last = lines.index(START), lines.index(END)
     assert first < last

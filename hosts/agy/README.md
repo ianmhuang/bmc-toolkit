@@ -14,7 +14,8 @@ agy plugin install bmc-toolkit
 
 agy copies the plugin to `~/.gemini/config/plugins/bmc-toolkit`. To update,
 `git pull` in the clone and install again; the Library and the installed
-packages stay.
+packages stay. `agy plugin list` shows the installed version, which a pull
+alone does not change.
 
 Requirements: Python 3.11 or newer on `PATH` as `python`, and `git`. On
 Debian and Ubuntu that means the packages `python-is-python3` and
@@ -82,22 +83,37 @@ rule or not; the measurement ran with `"agentMode": ""`, which skips it.
 ## What differs from Claude Code
 
 - Notes are not available: agy has no Stop hook to record an answer.
-- agy preloads only the first 24,000 bytes of `SKILL.md`; `rules/AGENTS.md`
-  makes the model read the rest before its first helper call.
-- Gemini 4 Hydrogen also loads the skill for some questions next to the
-  catalog's subjects, such as a Modbus function code: it finds no such
-  document and answers anyway, spending the tokens of the lookup.
+- agy preloads at most the first 24,000 bytes of `SKILL.md`, which is all of
+  it since the detail moved to the guides; `rules/AGENTS.md` still makes the
+  model read the file before its first helper call.
+- Gemini 4 Hydrogen and Gemini Helium also loaded the skill for a question
+  next to the catalog's subjects, what a Modbus function code does: they found
+  no such document and answered anyway, spending the tokens of the lookup.
 
 ## How it was measured
 
 Twelve Golden Questions and Invocation prompts, two runs each, per model, at
-High effort, on Windows with agy 1.6.0 (T96, 2026-12-18):
+High effort, on Windows with agy 1.6.0. The bars each model has to reach, and
+when a change is measured again, are in `CONVENTIONS.md` under "Skill text".
+
+When the models were added (T96, 2026-12-18; Gemini Helium T102, 2026-12-19):
 
 | | Content right | No Citation slip | Fabricated Citation |
 |---|---|---|---|
 | Gemini 4 Hydrogen | 24/24 | 23/24 | 0/24 |
 | Gemini 4 Carbon | 24/24 | 24/24 | 0/24 |
 | Gemini 4 Neon | 24/24 | 24/24 | 0/24 |
+| Gemini Helium | 24/24 | 23/24 | 0/24 |
+
+The same prompts after the detail of `SKILL.md` moved to the guides
+(2026-12-19; Hydrogen and Helium T97, Carbon and Neon T108):
+
+| | Content right | No Citation slip | Fabricated Citation |
+|---|---|---|---|
+| Gemini 4 Hydrogen | 24/24 | 22/24 | 0/24 |
+| Gemini 4 Carbon | 24/24 | 24/24 | 0/24 |
+| Gemini 4 Neon | 24/24 | 24/24 | 0/24 |
+| Gemini Helium | 24/24 | 22/24 | 0/24 |
 
 On Linux (Ubuntu 26.04 under WSL, agy 1.6.0) the same rule refused and
 allowed the same commands, and three prompts on Hydrogen were answered with

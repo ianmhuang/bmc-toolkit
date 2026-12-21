@@ -20,7 +20,7 @@ asked about (the latest published version unless you name another). What you can
 - How OpenBMC, Aspeed or Nuvoton source implements something, cited to
   repository, commit and line: "Where does bmcweb set PowerState?"
 
-**Status: 1.11.0.** The Source Catalog lists 147 documents in
+**Status: 1.12.0.** The Source Catalog lists 147 documents in
 38 families. The 127 open ones are downloaded by the tool and every one of
 them has been checked against the acceptance questions in
 `docs/golden-questions.md`; the 20 gated, member and NDA documents are
@@ -41,7 +41,7 @@ flowchart LR
         D[("specs/ · code/<br/>originals · Extracts · Code Trees")]:::disk
         J[("notes.jsonl")]:::mem
     end
-    S <-->|"Bash: command in,<br/>answer with cite: out"| T
+    S <-->|"shell: command in,<br/>answer with cite: out"| T
     W -->|"download,<br/>once per version"| T
     T <-->|"read;<br/>write under .lock"| D
     N -->|"Notes into the output<br/>of find / section"| T
@@ -56,7 +56,7 @@ flowchart LR
 | Host | Models | Install | Missing compared with Claude Code |
 |---|---|---|---|
 | Claude Code | Claude | the steps below | - |
-| Antigravity CLI (agy) | Gemini (4 Hydrogen, Carbon and Neon measured) | `agy plugin install` from a clone; needs `python` on `PATH` (`python3` alone is refused) and a permission rule for the helper: [hosts/agy/README.md](hosts/agy/README.md) | Notes (agy has no Stop hook) |
+| Antigravity CLI (agy) | Gemini (Gemini Helium and Gemini 4 Hydrogen, Carbon and Neon measured) | `agy plugin install` from a clone; needs `python` on `PATH` (`python3` alone is refused) and a permission rule for the helper: [hosts/agy/README.md](hosts/agy/README.md) | Notes (agy has no Stop hook) |
 
 ```
 /plugin marketplace add ianmhuang/bmc-toolkit
@@ -135,7 +135,7 @@ Documents sit at `specs/<family>/<document>/<version>/`, Code Trees at `code/<re
 
 ## Command line
 
-The skill drives `skills/bmc-spec/scripts/bmcspec.py`; you can too, here through a shell alias:
+The skill drives `skills/bmc-spec/scripts/bmcspec.py` (`guide NAME` prints the part of its instructions for source code, raw bytes or the commands in full); you can too, here through a shell alias:
 
 ```
 alias bmcspec='python skills/bmc-spec/scripts/bmcspec.py'
@@ -160,8 +160,8 @@ Exit codes, `--wait` (several conversations can share one Library), flags, outpu
 - Writes only under the Library, replacing nothing without `--force`; from a
   Redfish ZIP bundle only the files an answer needs are unpacked.
 - `check`, `refresh` and a reading command due for its Freshness Check
-  read publisher listings (an RFC's rfc-editor.org JSON), `refresh` also
-  GitHub's newest commit of a pinned Markdown file; none downloads.
+  read publisher listings (an RFC's rfc-editor.org JSON), `refresh` also GitHub's newest commit of a
+  pinned Markdown file, the external repositories' tags and DMTF's repository list; none downloads.
   `refresh --write` alone writes outside the Library, into the catalog.
 - Runs `notes record` from Claude Code's Stop hook at the end of every turn; it exits
   unless `config.toml` says `[library] notes = true`, then keeps the answer in
@@ -169,7 +169,7 @@ Exit codes, `--wait` (several conversations can share one Library), flags, outpu
   ([docs/COMMANDS.md](docs/COMMANDS.md#notes)).
 - Runs `git` as a subprocess for `clone`, `grep`, and with a user checkout
   `code` and `invocation --subcommand` (reading its `HEAD`); for `check`,
-  `git ls-remote --tags` on openbmc when `config.toml` pins a `release`;
+  `git ls-remote --tags` on openbmc when `config.toml` pins a `release`, and for `refresh` on the external repositories;
   `gh search code` for `repos --search`; `clone` writes only under the Library's
   `code/` directory. The `SessionStart` hook runs `pip install` of `requirements.txt`
   (PyPI, into the plugin's data directory; in agy `~/.bmc-toolkit/agy/`). Nothing else is executed, nothing is

@@ -2,8 +2,12 @@
 on Linux, Windows and macOS for every pull request and every push to main
 or develop. No YAML parser is a dependency, so the checks read the text."""
 
+import os
 import re
+import tomllib
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "test.yml"
@@ -74,11 +78,55 @@ def test_ac4_the_job_runs_the_same_steps_in_order():
     assert positions == sorted(positions)
 
 
+def test_the_test_step_alone_runs_parallel_workers():
+    # T109: the option comes from the step's environment, so the command is
+    # the one a contributor runs, and only CI needs pytest-xdist.
+    job = _job("test")
+    step = job[job.index("- run: python -m pytest -q") :]
+    assert step.splitlines()[1:] == [
+        "        env:",
+        '          PYTEST_ADDOPTS: "-n auto --dist loadfile --max-worker-restart 0"',
+    ]
+    assert _text().count("PYTEST_ADDOPTS") == 1
+
+
+def test_xdist_is_a_development_requirement_only():
+    dev = (ROOT / "requirements-dev.txt").read_text(encoding="utf-8")
+    assert re.search(r"^pytest-xdist>=", dev, re.M)
+    assert "xdist" not in (ROOT / "requirements.txt").read_text(encoding="utf-8")
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    extra = project["project"]["optional-dependencies"]["dev"]
+    assert any(name.startswith("pytest-xdist>=") for name in extra)
+    assert not any("xdist" in name for name in project["project"]["dependencies"])
+
+
+def test_pytest_runs_in_one_process_unless_asked():
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert project["tool"]["pytest"]["ini_options"] == {"testpaths": ["tests"]}
+
+
+@pytest.fixture(scope="module")
+def ci_options():
+    """The variable as CI sets it, before the fixtures of a single test run.
+
+    The module scope is what puts this ahead of the function-scoped autouse
+    fixture in conftest.py that removes the variable. At function scope that
+    fixture would run first, so the variable would stay set and the test
+    would fail on every machine."""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("PYTEST_ADDOPTS", "-n auto")
+        yield
+
+
+def test_a_pytest_started_by_a_test_does_not_inherit_the_workers(ci_options):
+    assert "PYTEST_ADDOPTS" not in os.environ
+
+
 def test_ac5_utf8_and_timeout():
     text = _text()
     assert re.search(r"^env:\n  PYTHONUTF8: \"1\"", text, re.M)
     timeouts = [int(m) for m in re.findall(r"timeout-minutes: (\d+)", text)]
-    assert len(timeouts) == 1 and all(t <= 30 for t in timeouts)
+    assert len(timeouts) == 1 and all(t <= 15 for t in timeouts)
 
 
 def test_ac6_concurrency_cancels_superseded_runs():

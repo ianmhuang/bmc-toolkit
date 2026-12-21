@@ -535,6 +535,8 @@ def test_skill_md_documents_exit_3_wait_and_the_retry_rule():
     assert "--wait 300" in text
     assert "Exit 3" in text and "busy:" in text
     assert "stop" in text.lower() and "half-written" in text
+    # since T97 the full rows are in the helper guide
+    text = read("skills/bmc-spec/guides/helper.md")
     assert "lock:" in text  # the status row
     assert "stale `.lock`" in text  # the prune row
     # Round 5 (F2 of round 4): the prune row says a kept lock is possible
