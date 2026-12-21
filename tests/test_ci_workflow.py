@@ -107,7 +107,12 @@ def test_pytest_runs_in_one_process_unless_asked():
 
 @pytest.fixture(scope="module")
 def ci_options():
-    """The variable as CI sets it, before the fixtures of a single test run."""
+    """The variable as CI sets it, before the fixtures of a single test run.
+
+    The module scope is what puts this ahead of the function-scoped autouse
+    fixture in conftest.py that removes the variable. At function scope that
+    fixture would run first, so the variable would stay set and the test
+    would fail on every machine."""
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv("PYTEST_ADDOPTS", "-n auto")
         yield

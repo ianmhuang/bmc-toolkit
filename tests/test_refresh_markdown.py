@@ -151,7 +151,7 @@ def test_a_newer_commit_is_reported_with_the_url_to_re_pin_to(
     ]
 
 
-def test_the_newest_markdown_version_is_the_last_listed():
+def test_markdown_version_skips_pdf_versions_and_is_none_without_markdown():
     doc = load_catalog().get("CALIPTRA")
     assert refresh_mod.markdown_version(doc).version == "2.1"
     assert refresh_mod.markdown_version(load_catalog().get("OCP-ATTEST")) is None
