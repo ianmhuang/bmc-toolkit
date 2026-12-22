@@ -75,8 +75,8 @@ def test_limits_name_the_diagrams_of_the_older_versions_and_the_cut_tables():
 def test_catalog_md_says_how_far_back_each_nvme_document_goes():
     text = " ".join((ROOT / "docs" / "CATALOG.md").read_text("utf-8").split())
     assert (
-        "every version since 1.0 for the NVM Command Set (`NVME-NVM`) and the "
-        "PCIe Transport (`NVME-PCIE`)"
+        "The NVM Command Set (`NVME-NVM`) and the PCIe Transport (`NVME-PCIE`) "
+        "do go back to 1.0"
     ) in text
-    assert "(`NVME-BASE`, from 1.3d)" in text
+    assert "(`NVME-BASE`) starts at 1.3d" in text
     assert load_catalog().get("NVME-BASE").versions[0].version == "1.3d"
