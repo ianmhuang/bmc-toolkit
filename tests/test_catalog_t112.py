@@ -68,6 +68,8 @@ def test_limits_name_the_diagrams_of_the_older_versions_and_the_cut_tables():
     cat = load_catalog()
     nvm = cat.get("NVME-NVM").limits
     assert "Figures 116 and 118 in 1.0 to 1.0e, 149 and 151 in 1.1 and 1.2" in nvm
+    assert nvm.startswith("In 1.3, Figures 157 and 159 ")
+    assert "In every version some tables cut by a page break" in nvm
     assert "Figure 49 of 1.0b, pages 33 and 34" in nvm
     assert "Figure 6 (pages 10 and 11 in every version)" in cat.get("NVME-PCIE").limits
 

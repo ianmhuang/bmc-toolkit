@@ -361,7 +361,9 @@ notes = "Cover says September 2005; day approximate."
 # ---------------------------------------------------------------- NVMe
 # nvmexpress.org lists specifications through JavaScript; the PDF URLs under
 # wp-content/uploads are stable per revision but the file-name pattern changed
-# several times, so each is recorded verbatim. All confirmed 2026-09-03.
+# several times, so each is recorded verbatim. All confirmed 2026-09-03,
+# except NVME-PCIE 1.0 to 1.1: confirmed 2026-12-22, each version read from
+# the cover of its PDF.
 
 [[documents]]
 id = "NVME-BASE"
@@ -4749,6 +4751,8 @@ url = "https://www.dmtf.org/sites/default/files/standards/documents/DSP2058_1.3.
 type = "pdf"
 published = "2024-06-17"
 
+# NVME-NVM 1.0 to 1.2 confirmed 2026-12-22, each version read from the cover
+# of its PDF (the file name of 1.0 has none).
 [[documents]]
 id = "NVME-NVM"
 family = "nvme"
@@ -4756,7 +4760,7 @@ listing = "nvme:nvm-command-set-specification"
 title = "NVM Express NVM Command Set Specification"
 access = "open"
 fetch = "direct"
-limits = "Figures 157 and 159 (pages 133 and 134, bit layouts drawn as boxes) print their caption as `-`, since it lies 42 pt above the boxes; page shows it. The same two diagrams in older versions: Figures 116 and 118 in 1.0 to 1.0e, 149 and 151 in 1.1 and 1.2. Some tables cut by a page break print as two tables with the same caption (Figure 49 of 1.0b, pages 33 and 34): read both pages."
+limits = "In 1.3, Figures 157 and 159 (pages 133 and 134, bit layouts drawn as boxes) print their caption as `-`, since it lies 42 pt above the boxes; page shows it. The same two diagrams in older versions: Figures 116 and 118 in 1.0 to 1.0e, 149 and 151 in 1.1 and 1.2. In every version some tables cut by a page break print as two tables with the same caption (for example Figure 49 of 1.0b, pages 33 and 34): read both pages."
 
 [[documents.versions]]
 version = "1.0"

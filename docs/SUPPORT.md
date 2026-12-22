@@ -172,7 +172,7 @@ python skills/bmc-spec/scripts/bmcspec.py catalog --table --by-family --golden d
 | `NVME-BASE` NVM Express Base Specification | open | 2.4 | PASS | - |
 | `NVME-MI` NVM Express Management Interface Specification | open | 2.2 | PASS | - |
 | `NVME-PCIE` NVM Express over PCIe Transport Specification | open | 1.4 | PASS | Figure 6 (pages 10 and 11 in every version) is cut by a page break and prints as two tables with the same caption: read both pages. |
-| `NVME-NVM` NVM Express NVM Command Set Specification | open | 1.3 | PASS | Figures 157 and 159 (pages 133 and 134, bit layouts drawn as boxes) print their caption as `-`, since it lies 42 pt above the boxes; page shows it. The same two diagrams in older versions: Figures 116 and 118 in 1.0 to 1.0e, 149 and 151 in 1.1 and 1.2. Some tables cut by a page break print as two tables with the same caption (Figure 49 of 1.0b, pages 33 and 34): read both pages. |
+| `NVME-NVM` NVM Express NVM Command Set Specification | open | 1.3 | PASS | In 1.3, Figures 157 and 159 (pages 133 and 134, bit layouts drawn as boxes) print their caption as `-`, since it lies 42 pt above the boxes; page shows it. The same two diagrams in older versions: Figures 116 and 118 in 1.0 to 1.0e, 149 and 151 in 1.1 and 1.2. In every version some tables cut by a page break print as two tables with the same caption (for example Figure 49 of 1.0b, pages 33 and 34): read both pages. |
 
 ## OCP Datacenter-ready Secure Control Module
 
