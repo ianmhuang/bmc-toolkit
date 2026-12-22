@@ -311,7 +311,11 @@ def test_shipped_catalog_urls_carry_the_catalog_version_string():
                 assert L.dmtf_version_of_url(v.url) == v.version, (doc.id, v.url)
                 checked += 1
             elif doc.listing_source == "nvme":
-                assert L.nvme_version_of_url(v.url) == v.version, (doc.id, v.url)
+                # T112: the publisher's file name of this one has no version;
+                # 1.0 was read from the PDF's cover
+                bare = (doc.id, v.version) == ("NVME-NVM", "1.0")
+                want = "" if bare else v.version
+                assert L.nvme_version_of_url(v.url) == want, (doc.id, v.url)
                 checked += 1
     assert checked > 400
 
