@@ -5,8 +5,10 @@ URL; comments in the file record when a URL was last confirmed. How far
 back the versions go depends on the publisher. DMTF documents carry
 their full version history, kept current by `refresh`; NVM Express
 documents carry the versions the nvmexpress.org API lists (the current
-ones, also kept current by `refresh`) and older ones added by hand, not
-the full history.
+ones, also kept current by `refresh`) and older ones added by hand:
+every version since 1.0 for the NVM Command Set (`NVME-NVM`) and the PCIe
+Transport (`NVME-PCIE`), not the full history for the Base Specification
+(`NVME-BASE`, from 1.3d).
 Intel, OCP, SNIA SFF, TCG, NIST, Arm and the other publishers carry the
 current version, plus older ones only where the catalog records them by
 hand. UEFI Forum documents (UEFI, ACPI, PI) and TCG documents come from
