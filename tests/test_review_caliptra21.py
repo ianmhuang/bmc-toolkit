@@ -159,7 +159,8 @@ def test_ac1_catalog_lists_2_1_first_with_md_and_wip(pdf_url, capsys):
     lines = out.splitlines()
     assert "latest: 2.0" in lines
     assert any(ln.startswith("notes: ") and "--version 2.1" in ln for ln in lines)
-    rows = [ln.split("\t") for ln in lines[lines.index("versions:") + 1 :]]
+    body = lines[lines.index("versions:") + 1 :]
+    rows = [ln.split("\t") for ln in body if ln.startswith("\t")]  # not a version's notes
     assert rows == [
         ["", "2.1", "2026-09-17", "md", "wip", RAW_URL, "open"],
         ["", "2.0", "2025-07-31", "pdf", "published", pdf_url, "open"],

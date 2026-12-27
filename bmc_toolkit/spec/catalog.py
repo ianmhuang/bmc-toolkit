@@ -17,7 +17,13 @@ Schema (``schema_version = 1``)::
     access = "open"            open | gated | member | confidential; the
                                default for the document's versions
     fetch = "direct"           direct | wayback | manual
-    notes = "..."              optional, free text
+    notes = "..."              optional, free text; `catalog DOC` prints it
+    notes_when_reading = false optional, default false; true: find, section,
+                               page and table on this document end with a
+                               `note:` line holding its notes. For what the
+                               reader of an answer must know (a white paper
+                               whose terms other documents define), not for
+                               where the file came from; needs notes
     limits = "..."             optional: Known Limits of the document itself
                                (image tables, unruled tables, a defective
                                text layer); shown in the Support Level table
@@ -62,7 +68,8 @@ Schema (``schema_version = 1``)::
     wip = false                optional, default false
     access = "gated"           optional: this version's tier when it differs
                                from the document's (newer versions gated)
-    notes = "..."              optional
+    notes = "..."              optional; `catalog DOC` prints it under the
+                               version
 
     [listings.dmtf]            optional
     not_taken = ["DSP08"]      DMTF documents reviewed and left out of the
@@ -207,6 +214,7 @@ class Document:
     unlisted: bool = False  # left out of the per-family Support Level table
     searched_with_from: str = ""  # first version searched_with holds for
     obsoleted_by: tuple[str, ...] = ()  # obsoleting RFCs already recorded
+    notes_when_reading: bool = False  # the reading commands print the notes
 
     def companions_for(self, version: str) -> tuple[str, ...]:
         """The searched_with documents that go with ``version``: all of them
@@ -408,6 +416,16 @@ def _parse_document(raw: dict, families: dict[str, Family], where: str) -> Docum
     if fetch not in FETCH_METHODS:
         raise CatalogError(f"{where}.fetch: '{fetch}' not one of {FETCH_METHODS}")
     notes = _expect(raw, "notes", str, where, default="", required=False)
+    notes_when_reading = _expect(
+        raw,
+        "notes_when_reading",
+        bool,
+        f"{where} ({doc_id})",
+        default=False,
+        required=False,
+    )
+    if notes_when_reading and not notes.strip():
+        raise CatalogError(f"{where} ({doc_id}).notes_when_reading: needs notes")
     limits = _expect(raw, "limits", str, where, default="", required=False)
     unlisted = _expect(raw, "unlisted", bool, where, default=False, required=False)
     # A manual document may list no versions at all: the user adds any
@@ -491,6 +509,7 @@ def _parse_document(raw: dict, families: dict[str, Family], where: str) -> Docum
         unlisted,
         with_from,
         tuple(raw_obs),
+        notes_when_reading,
     )
 
 

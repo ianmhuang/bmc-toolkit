@@ -5338,6 +5338,7 @@ title = "Platform Management Communications Infrastructure (PMCI) Architecture W
 access = "open"
 fetch = "direct"
 notes = "A DMTF white paper: it explains and gives examples; the definitions are in the specifications it lists (DSP0236 for MCTP, DSP0240 for PLDM, DSP0222 for NC-SI)."
+notes_when_reading = true
 limits = "In 2.3.0 the stack diagrams (Figures 1 to 7, pages 16 and 19-22) are drawings: table finds nothing there; look at them with render."
 
 [[documents.versions]]
@@ -5379,6 +5380,7 @@ title = "MCTP Packets and NC-SI over MCTP Overview"
 access = "open"
 fetch = "direct"
 notes = "A DMTF white paper: it explains and gives examples; the definitions are in DSP0236 and DSP0239 (MCTP), DSP0237 and DSP0238 (its SMBus/I2C and PCIe VDM bindings), DSP0222 (NC-SI) and DSP0261 (NC-SI over MCTP)."
+notes_when_reading = true
 limits = "The packet tables (Tables 13, 14, 16 and 19 to 32) print without the Byte n labels, which stand left of the boxes, and the Rq, D and R bits of Tables 19 to 26 print in one cell: look at them with render. In sections 1.3 and 1.4 (pages 10-11) the term and its definition print as one column."
 
 [[documents.versions]]
@@ -5394,6 +5396,7 @@ title = "PLDM NIC Modeling"
 access = "open"
 fetch = "direct"
 notes = "A DMTF white paper: it explains and gives examples; the definitions are in DSP0248 (PDRs, sensors) and DSP0249 (entity types and state sets), whatever the word Normative on its cover suggests."
+notes_when_reading = true
 limits = "PDR diagrams drawn as several boxes (pages 19-21, 32, 36, 38, 41, 42, 44, 45, 47-50, 52 and 53) print as one table per box, without the box that holds the title and mostly without a caption. A table under another figure can print that figure's caption: on page 43 the Port #2 table is Figure 23 but prints Figure 22, and the first boxes of Figures 4, 21, 25 and 31 (pages 21, 42, 44 and 47) print the caption above them. Read these pages with page or render. The turned column heads of Table 4 (page 25) print scrambled; its rows are right."
 
 [[documents.versions]]
@@ -5409,6 +5412,7 @@ title = "PLDM Accelerator Modeling"
 access = "open"
 fetch = "direct"
 notes = "A DMTF white paper: it explains and gives examples; the definitions are in DSP0248 (PDRs, sensors) and DSP0249 (entity types and state sets)."
+notes_when_reading = true
 limits = "In 1.0.1, PDR diagrams drawn as several boxes (pages 27, 31, 32, 34, 36 and 37) print as one table per box, mostly without a caption; the first boxes of Figures 18 and 28 (pages 32 and 37) print the caption of the figure above them. Figure 5 (page 19) prints its two PDRs side by side with their rows mixed. Read these pages with page or render. The turned column heads of Table 3 (page 21) print scrambled; its rows are right."
 
 [[documents.versions]]
@@ -5431,6 +5435,7 @@ title = "PLDM CXL Memory Modeling"
 access = "open"
 fetch = "direct"
 notes = "A DMTF white paper: it explains and gives examples; the definitions are in DSP0248 (PDRs, sensors) and DSP0249 (entity types and state sets)."
+notes_when_reading = true
 limits = "Figure 7 (page 24, the enumeration scheme) is not read as a table: page prints it. Figure 6 (page 22) prints as two tables, the first with the sentence above it as its caption. Table 18 (page 44) prints its caption as -."
 
 [[documents.versions]]
