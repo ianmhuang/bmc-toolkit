@@ -696,28 +696,66 @@ def _rmtree(path: Path) -> None:
 def _clone_args(sparse: tuple[str, ...]) -> list[str]:
     args = ["--depth", "1", "--quiet"]
     if sparse:
-        args += ["--filter=blob:none", "--sparse"]
+        # no checkout yet: the paths, and the sparse index, are set first
+        args += ["--filter=blob:none", "--sparse", "--no-checkout"]
     return args
+
+
+def _has_patterns(sparse: tuple[str, ...]) -> bool:
+    return any(ch in entry for entry in sparse for ch in "*?[")
 
 
 def _apply_sparse(work: Path, sparse: tuple[str, ...]) -> None:
     """Directories in cone mode; entries with a glob (``/**/*.bb``) switch
     to pattern mode so recipe files of every layer come without the
-    layers' sources."""
+    layers' sources. Directories get a sparse index too: git then never
+    looks at a path outside them, such as a kernel's
+    ``include/soc/arc/aux.h``, a name Windows reserves and git refuses to
+    check out there. The setting, not the flag: a git before 2.32 ignores
+    it."""
     if not sparse:
         return
     args = ["sparse-checkout", "set"]
-    if any(ch in entry for entry in sparse for ch in "*?["):
+    if _has_patterns(sparse):
         args.append("--no-cone")
+    else:
+        run_git(["config", "index.sparse", "true"], cwd=work)
     run_git([*args, *sparse], cwd=work)
 
 
 def _set_sparse(work: Path, sparse: tuple[str, ...]) -> None:
     """A held work tree to exactly these paths; () is the whole repository."""
     if sparse:
-        _apply_sparse(work, sparse)
+        try:
+            _apply_sparse(work, sparse)
+        except CodeError as exc:
+            # git's own words: run_git sets LC_ALL=C, so they are English
+            if "invalid path" not in str(exc) or _has_patterns(sparse):
+                raise
+            _rebuild_sparse(work, sparse)
     elif _checked_out_sparse(work):
         run_git(["sparse-checkout", "disable"], cwd=work)
+
+
+def _rebuild_sparse(work: Path, sparse: tuple[str, ...]) -> None:
+    """The directories set with a new index. To add one below a directory
+    the sparse index holds as a single entry, git reads every path of the
+    commit into the index first, and on Windows one reserved name stops it.
+    The paths no longer wanted go first, while the old index still says
+    which files are git's. When the new files cannot be fetched the old
+    index is put back: without one, git would set paths and check out
+    nothing."""
+    kept = [path for path in _checked_out_sparse(work) if path in sparse]
+    run_git(["sparse-checkout", "set", *kept], cwd=work)
+    index = work / ".git" / "index"
+    old = index.read_bytes()
+    index.unlink()
+    try:
+        _apply_sparse(work, sparse)
+        run_git(["checkout", "--quiet", "--force"], cwd=work)
+    except CodeError:
+        index.write_bytes(old)
+        raise
 
 
 def _checked_out_sparse(work: Path) -> tuple[str, ...]:
@@ -758,7 +796,9 @@ def _clone_ref(url: str, ref: str | None, tmp: Path, sparse: tuple[str, ...]) ->
             _fetch_commit(url, ref, tmp, sparse)
             return
         raise CodeError(f"git clone failed: {_last_line(proc.stderr, proc.stdout)}")
-    _apply_sparse(tmp, sparse)
+    if sparse:
+        _apply_sparse(tmp, sparse)
+        run_git(["checkout", "--quiet"], cwd=tmp)
 
 
 def _fetch_commit(url: str, commit: str, tmp: Path, sparse: tuple[str, ...]) -> None:
@@ -796,6 +836,9 @@ def find_pin_recipe(
     repo: str,
     url: str | None = None,
     moved_from: tuple[str, ...] = (),
+    *,
+    prefer: str = "",
+    left_out: list[tuple[str, str]] | None = None,
 ) -> tuple[str, str]:
     """(SRCREV, recipe path relative to the tree) for the repository.
 
@@ -808,18 +851,22 @@ def find_pin_recipe(
     (``git://github.com/openbmc/bmcweb;...``); without one, or for a
     ``file://`` URL, when its last path segment is ``repo``; an entry
     fetching one of ``moved_from`` (the repository's earlier URLs) names it
-    too. An entry's
+    too, and an entry that is one variable (``${KSRC}``) stands for the
+    entries of its value. An entry's
     commit is ``SRCREV_<name>`` for an entry with ``name=``, else (or when
     that is not set) ``SRCREV``, with bitbake's ``=``/``:=``/``?=``/``??=``
     order, and the file holding the assignment that counts is the recipe
     reported. Several recipes may name it (a layer
     overriding another); they must agree on the commit, otherwise the
-    CodeError lists them all.
+    recipe called ``prefer`` (``linux-aspeed`` for
+    ``linux-aspeed_git.bb``) decides and the others go into ``left_out`` as
+    (path, commit), and without one the CodeError lists them all.
     """
     hosted = _uri_location(url) if url and not url.startswith("file:") else None
     moved = {_uri_location(old) for old in moved_from}
     candidates = []
     pins: dict[str, list[str]] = {}
+    preferred: dict[str, str] = {}  # what the recipe called prefer pins
     parts: dict[Path, list[tuple[Path, str]]] = {}
     pulled_in: set[Path] = set()
     for path in sorted(openbmc_tree.rglob("*.bb")):
@@ -848,8 +895,17 @@ def find_pin_recipe(
         if rev and "${" not in rev:
             if rel not in pins.setdefault(rev, []):
                 pins[rev].append(rel)
+            if prefer and _recipe_name(path) == prefer:
+                preferred.setdefault(rev, rel)
             continue
         candidates.append(f"{rel} pins {rev or 'nothing'}")
+    if len(pins) > 1 and len(preferred) == 1:
+        chosen = next(iter(preferred.items()))
+        if left_out is not None:
+            left_out += [
+                (rel, rev) for rev in pins if rev != chosen[0] for rel in pins[rev]
+            ]
+        return chosen
     if len(pins) > 1:
         listed = "; ".join(
             f"{', '.join(paths)} pins {rev[:12]}" for rev, paths in pins.items()
@@ -868,6 +924,7 @@ def find_pin_recipe(
 
 
 _REQUIRE = re.compile(r"^[ \t]*(?:require|include)[ \t]+(\S+)[ \t]*$", re.MULTILINE)
+_ONE_VARIABLE = re.compile(r"\$\{([A-Za-z0-9_.+-]+)\}")
 _REQUIRE_DEPTH = 4  # an .inc may pull in another; a loop stops here
 
 
@@ -876,6 +933,11 @@ def _read_recipe(path: Path) -> str | None:
         return path.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return None
+
+
+def _recipe_name(recipe: Path) -> str:
+    """``linux-aspeed`` for ``linux-aspeed_git.bb``."""
+    return recipe.name.split("_", 1)[0].removesuffix(".bb")
 
 
 def _recipe_parts(
@@ -891,7 +953,7 @@ def _recipe_parts(
         return []
     if depth >= _REQUIRE_DEPTH:
         return [(recipe, text)]
-    name = name or recipe.name.split("_", 1)[0].removesuffix(".bb")
+    name = name or _recipe_name(recipe)
     out: list[tuple[Path, str]] = []
     pos = 0
     for m in _REQUIRE.finditer(text):
@@ -927,6 +989,25 @@ def _uri_location(uri: str) -> str:
     return loc.removesuffix(".git")
 
 
+def _uri_entries(
+    value: str, parts: list[tuple[Path, str]], seen: frozenset[str] = frozenset()
+) -> list[str]:
+    """The entries of a SRC_URI value; one that is a variable and nothing
+    else is replaced by the entries of the variable's value in the recipe
+    (none when it is not set, or refers to itself)."""
+    entries = []
+    for entry in value.replace("\\", " ").split():
+        variable = _ONE_VARIABLE.fullmatch(entry)
+        if variable is None:
+            entries.append(entry)
+            continue
+        name = variable.group(1)
+        found = None if name in seen else _variable_value(parts, name)
+        if found is not None:
+            entries += _uri_entries(found[0], parts, seen | {name})
+    return entries
+
+
 def _source_names(
     parts: list[tuple[Path, str]],
     repo: str,
@@ -938,7 +1019,7 @@ def _source_names(
     names = []
     for _path, text in parts:
         for value in _SRC_URI.findall(text):
-            for entry in value.replace("\\", " ").split():
+            for entry in _uri_entries(value, parts):
                 if "://" not in entry:
                     continue
                 loc = _uri_location(entry)

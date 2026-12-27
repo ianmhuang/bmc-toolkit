@@ -151,7 +151,10 @@ form with `{version}` (`"v{version}"`, `"{version}"`): `--release` takes
 the version of the recipe named like the entry and checks out that tag.
 `moved_from` lists a repository's earlier URLs, which older releases'
 recipes may still fetch (`ipmitool`, on GitHub up to openbmc 2.14.0);
-the commit is cloned from `url`. Neither key goes with `owner`. An
+the commit is cloned from `url`. `release_recipe` names the recipe, without
+its version, whose commit counts when a release's recipes pin the
+repository at different ones: `linux-aspeed` for `linux`, which `linux-fsp2`
+of meta-ibm pins at an old 4.17. None of the three keys goes with `owner`. An
 unlisted `openbmc/<name>` can still be cloned by name. The SoC vendors'
 forks and SDK repositories (Aspeed's `AspeedTech-BMC`,
 Nuvoton's `Nuvoton-Israel`) carry `owner = "aspeed"` or `"nuvoton"`, and
@@ -160,10 +163,9 @@ unlisted id with a vendor prefix is refused rather than guessed. A
 vendor tree is fetched at the repository's default branch, which each
 vendor points at its newest SDK branch; another SDK branch is `--ref`.
 An entry's optional `ref` replaces the remote's default branch for a
-plain `clone`: `nuvoton-linux` is held at `NPCM-6.18-OpenBMC`, since its
-default `NPCM-6.12-OpenBMC` holds a file named `aux.c`, a reserved device
-name that git on Windows refuses to check out even outside the sparse
-directories. When an entry's `ref` changes, the next plain `clone`
+plain `clone`: `nuvoton-linux` is held at `NPCM-6.18-OpenBMC`, the newer
+of the two branches Nuvoton maintains; its default is `NPCM-6.12-OpenBMC`,
+which `--ref` fetches. When an entry's `ref` changes, the next plain `clone`
 fetches the new branch and marks the tree of the old one superseded, so
 `prune --yes` removes it. A
 vendor tree has no Release: `--release` on one exits 2, and a

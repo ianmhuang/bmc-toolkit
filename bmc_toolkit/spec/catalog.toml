@@ -5454,7 +5454,8 @@ notes = "Date from DMTF's page; the cover reads 2024-06-04."
 # `repos --topic`; "sparse" limits the checkout to the listed directories,
 # or, with glob patterns, to the matching files (openbmc/openbmc is held
 # only for the recipe files of every layer, which pin every component in a
-# release); "release_tag" and "moved_from" are described in catalog.py.
+# release); "release_tag", "moved_from" and "release_recipe" are described in
+# catalog.py.
 
 [[repos]]
 id = "openbmc"
@@ -5467,6 +5468,7 @@ sparse = ["/**/*.bb", "/**/*.inc"]
 [[repos]]
 id = "linux"
 url = "https://github.com/openbmc/linux.git"
+release_recipe = "linux-aspeed"
 topics = ["kernel", "docs", "hwmon", "i2c", "gpio", "peci", "ipmi", "ncsi", "mctp", "spi-nor", "sysfs"]
 sparse = [
     "Documentation",
@@ -5482,7 +5484,8 @@ sparse = [
 ]
 # The OpenBMC kernel: the in-tree documentation (hwmon sysfs, GPIO, I2C,
 # IPMI, MCTP) and the BMC-facing drivers; held sparse, the full tree is
-# several GB
+# several GB. meta-aspeed and meta-nuvoton pin one commit; linux-fsp2 of
+# meta-ibm stays at an old 4.17
 
 [[repos]]
 id = "bmcweb"
@@ -6201,9 +6204,9 @@ sparse = [
     "drivers/soc/nuvoton",
 ]
 # Nuvoton's SDK kernel: NPCM drivers and dts; the full tree is about 6 GB.
-# Held at NPCM-6.18-OpenBMC rather than the default NPCM-6.12-OpenBMC, which
-# git on Windows cannot check out (a nouveau file named aux.c, a reserved
-# device name; checked 2026-09-22); both branches are maintained.
+# Held at NPCM-6.18-OpenBMC, the newer of two maintained branches, rather than
+# the default NPCM-6.12-OpenBMC. Until 2026-12-28 6.12 could not be checked out
+# on Windows (a nouveau file named aux.c, a reserved device name); it can now.
 
 [[repos]]
 id = "nuvoton-u-boot"

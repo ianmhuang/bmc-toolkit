@@ -512,11 +512,18 @@ the top-level `meta-*` ones and the Yocto layers under `upstream-layers/`
 or, up to 2.18.0, `poky/`; about 25 MB at 2.18.0 and 28 MB at `master` in
 2026-11) and the component's `SRCREV` there is the commit checked out. A
 recipe is read with the `.inc` files it `require`s; an entry with
-`name=X` takes `SRCREV_X`. A catalog entry with a hosted URL
+`name=X` takes `SRCREV_X`, and an entry that is one variable (`${KSRC}`,
+how the kernel recipes name their repository) stands for the variable's
+value. A catalog entry with a hosted URL
 (`https://github.com/openbmc/bmcweb.git`) is pinned only by a recipe that
 fetches that host and path, not by another project of the same name. A
 repository no layer's recipe pins has no release commit, and `clone`
-says so; layers that pin it at different commits are listed. An entry's
+says so; layers that pin it at different commits are listed, exit 2,
+unless the entry's `release_recipe` names the recipe that decides
+(`linux-aspeed` for `linux`): its commit is checked out and the recipes
+left out are printed (`note: linux-aspeed decides the commit of linux;
+left out: <recipe> pins <commit12>`; that commit can be cloned with
+`--ref` and its full id). An entry's
 `moved_from` lists the repository's earlier URLs: a recipe that still
 fetches one (`ipmitool` from GitHub up to 2.14.0) pins it too, and the
 commit is fetched from the entry's `url`. A component OpenBMC builds
@@ -541,7 +548,10 @@ paths in place by the next `clone` that reaches it, commit unchanged,
 with `note: <repo> <commit> now holds the catalog's paths (...) instead
 of (...)`; when git cannot (the new paths are fetched from the tree's
 origin), `clone` exits 1, the old paths are put back (the message says
-so when that fails too) and the next `clone` tries again. For the
+so when that fails too) and the next `clone` tries again. A checkout of
+directories uses git's sparse index, so a file name Windows reserves
+(`include/soc/arc/aux.h` in the 6.6 kernel) stops neither the clone nor
+such a change of paths while it lies outside the directories. For the
 `openbmc` repository itself `--release L` is the same as `--ref L`. A
 vendor tree (a catalog entry with an `owner`, see
 [CATALOG.md](CATALOG.md#code-trees)) is never guessed: an unlisted id
