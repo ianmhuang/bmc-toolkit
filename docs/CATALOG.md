@@ -80,7 +80,8 @@ PDR definitions to DSP0251), so reading an earlier version searches it
 alone. A document whose terms other documents define (a white paper) sets
 `notes_when_reading = true`, which needs `notes`: the reading commands then
 print those notes after their output.
-A document also takes a `listing` (`dmtf:<DSP>`, implied for DMTF documents; `nvme:<slug>` of the nvmexpress.org API;
+A document also takes a `listing` (`dmtf:<DSP>`, implied for DMTF documents;
+`nvme:<slug>` of the nvmexpress.org API;
 `ocp:<project page>|<description prefix>`; `rfc:<number>`, the number
 without a leading zero, implied for an `RFCnnnn` document of a family
 whose publisher is IETF) that `check` and `refresh` consult. `refresh` prints
