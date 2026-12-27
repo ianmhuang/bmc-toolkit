@@ -6204,9 +6204,9 @@ sparse = [
     "drivers/soc/nuvoton",
 ]
 # Nuvoton's SDK kernel: NPCM drivers and dts; the full tree is about 6 GB.
-# Held at NPCM-6.18-OpenBMC rather than the default NPCM-6.12-OpenBMC, which
-# git on Windows cannot check out (a nouveau file named aux.c, a reserved
-# device name; checked 2026-09-22); both branches are maintained.
+# Held at NPCM-6.18-OpenBMC, the newer of two maintained branches, rather than
+# the default NPCM-6.12-OpenBMC. Until 2026-12-28 6.12 could not be checked out
+# on Windows (a nouveau file named aux.c, a reserved device name); it can now.
 
 [[repos]]
 id = "nuvoton-u-boot"

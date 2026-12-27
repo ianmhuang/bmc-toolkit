@@ -163,10 +163,9 @@ unlisted id with a vendor prefix is refused rather than guessed. A
 vendor tree is fetched at the repository's default branch, which each
 vendor points at its newest SDK branch; another SDK branch is `--ref`.
 An entry's optional `ref` replaces the remote's default branch for a
-plain `clone`: `nuvoton-linux` is held at `NPCM-6.18-OpenBMC`, since its
-default `NPCM-6.12-OpenBMC` holds a file named `aux.c`, a reserved device
-name that git on Windows refuses to check out even outside the sparse
-directories. When an entry's `ref` changes, the next plain `clone`
+plain `clone`: `nuvoton-linux` is held at `NPCM-6.18-OpenBMC`, the newer
+of the two branches Nuvoton maintains; its default is `NPCM-6.12-OpenBMC`,
+which `--ref` fetches. When an entry's `ref` changes, the next plain `clone`
 fetches the new branch and marks the tree of the old one superseded, so
 `prune --yes` removes it. A
 vendor tree has no Release: `--release` on one exits 2, and a

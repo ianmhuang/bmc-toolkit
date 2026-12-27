@@ -548,7 +548,10 @@ paths in place by the next `clone` that reaches it, commit unchanged,
 with `note: <repo> <commit> now holds the catalog's paths (...) instead
 of (...)`; when git cannot (the new paths are fetched from the tree's
 origin), `clone` exits 1, the old paths are put back (the message says
-so when that fails too) and the next `clone` tries again. For the
+so when that fails too) and the next `clone` tries again. A checkout of
+directories uses git's sparse index, so a file name Windows reserves
+(`include/soc/arc/aux.h` in the 6.6 kernel) stops neither the clone nor
+such a change of paths while it lies outside the directories. For the
 `openbmc` repository itself `--release L` is the same as `--ref L`. A
 vendor tree (a catalog entry with an `owner`, see
 [CATALOG.md](CATALOG.md#code-trees)) is never guessed: an unlisted id

@@ -729,6 +729,7 @@ def _set_sparse(work: Path, sparse: tuple[str, ...]) -> None:
         try:
             _apply_sparse(work, sparse)
         except CodeError as exc:
+            # git's own words: run_git sets LC_ALL=C, so they are English
             if "invalid path" not in str(exc) or _has_patterns(sparse):
                 raise
             _rebuild_sparse(work, sparse)
