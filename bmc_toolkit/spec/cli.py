@@ -2129,11 +2129,24 @@ def cmd_clone(args: argparse.Namespace) -> int:
 def _release_pin(source: code_mod.Tree, repo):
     """(SRCREV, recipe, None) from the recipe that pins the repository, or,
     for an entry with ``release_tag`` that no recipe pins, (None, recipe,
-    (tag, version)) from the version of the recipe named like it."""
+    (tag, version)) from the version of the recipe named like it. Prints a
+    note when the entry's ``release_recipe`` decided between commits."""
+    left_out: list[tuple[str, str]] = []
     try:
         pin, recipe = code_mod.find_pin_recipe(
-            source.path, repo.id, repo.url, repo.moved_from
+            source.path,
+            repo.id,
+            repo.url,
+            repo.moved_from,
+            prefer=repo.release_recipe,
+            left_out=left_out,
         )
+        if left_out:
+            others = "; ".join(f"{path} pins {rev[:12]}" for path, rev in left_out)
+            print(
+                f"note: {repo.release_recipe} decides the commit of {repo.id}; "
+                f"left out: {others}"
+            )
         return pin, recipe, None
     except code_mod.NoRecipe:
         if not repo.release_tag:

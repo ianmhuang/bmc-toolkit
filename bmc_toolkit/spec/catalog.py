@@ -122,6 +122,11 @@ Schema (``schema_version = 1``)::
                                optional: earlier URLs of the repository; a
                                recipe fetching one pins the entry, which is
                                cloned from url. Not with owner
+    release_recipe = "linux-aspeed"
+                               optional: the recipe (its name without the
+                               version) whose commit counts when a Release's
+                               recipes pin the repository at different ones.
+                               Not with owner
 """
 
 import datetime
@@ -270,6 +275,7 @@ class Repo:
     tag_form: str = ""  # "v{version}": the project's release tags
     tag_seen: str = ""  # the newest release tag the maintainer has looked at
     tags_unwatched: str = ""  # why refresh does not look for releases
+    release_recipe: str = ""  # the recipe that decides when a Release's disagree
 
     @property
     def watch_form(self) -> str:
@@ -593,9 +599,14 @@ def _parse_repo(raw: dict, where: str) -> Repo:
             raise CatalogError(
                 f"{where}.moved_from: '{old}' must start with https:// (or file://)"
             )
-    if owner and (release_tag or moved):
+    recipe = _expect(raw, "release_recipe", str, where, default="", required=False)
+    recipe = recipe.strip()
+    if "release_recipe" in raw and not recipe:
+        raise CatalogError(f"{where}.release_recipe: must name a recipe")
+    if owner and (release_tag or moved or recipe):
         raise CatalogError(
-            f"{where}: release_tag and moved_from are for what a Release pins; "
+            f"{where}: release_tag, moved_from and release_recipe are for what a "
+            "Release pins; "
             "a vendor tree (owner) has no Release"
         )
     return Repo(
@@ -608,6 +619,7 @@ def _parse_repo(raw: dict, where: str) -> Repo:
         release_tag,
         tuple(old.strip() for old in moved),
         *_parse_watch(raw, release_tag, where),
+        release_recipe=recipe,
     )
 
 
