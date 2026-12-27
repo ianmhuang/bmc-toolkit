@@ -3,7 +3,8 @@ their entity types DSP0249 defines differently.
 
 AC-1: the notes of DSP2054 say that the paper prints entity type 214 for a
       QSFP module, and that in DSP0249 214 is OSFP and 210 to 213 are the
-      QSFP kinds.
+      QSFP kinds (from 1.1.0 on: 1.0.0, which the catalog lists, reserves
+      them).
 AC-2: the notes of DSP2067 say that the paper prints entity type 144 for the
       DIMM (page 24, Tables 18 and 19, pages 44-45), and that in DSP0249 144
       is a network controller and a memory module is 66, as in the paper's
@@ -175,6 +176,19 @@ def test_ac1_ac2_the_notes_give_the_papers_value_and_what_dsp0249_defines(doc_id
     text = flat(doc.notes)
     assert text.startswith("A DMTF white paper: "), text
     assert text.index("the definitions are in ") < text.index(PRINTED[doc_id])
+
+
+def test_ac1_the_qsfp_kinds_are_said_from_the_version_that_defines_them():
+    """Round 1, F1: the catalog offers DSP0249 1.0.0 too, which the author
+    read and found to reserve 210 to 214. So what the notes say of DSP0249
+    names the version it holds from, and does not read as true of 1.0.0."""
+    versions = [v.version for v in load_catalog().get("DSP0249").versions]
+    assert "1.0.0" in versions and "1.1.0" in versions
+    paper, spec = split_at_dsp0249(PRINTED[NIC], load_catalog().get(NIC).notes)
+    assert re.search(r"\bfrom 1\.1\.0\b", spec), spec
+    assert re.search(r"\b1\.0\.0\b", spec), spec
+    # the paper's side of the sentence names no DSP0249 version
+    assert not re.search(r"\b1\.[01]\.0\b", paper), paper
 
 
 @pytest.mark.parametrize("doc_id", [NIC, CXL])
