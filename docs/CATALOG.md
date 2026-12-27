@@ -145,7 +145,9 @@ Release pins: an upstream OpenBMC repository, or a library from another
 project that an OpenBMC recipe fetches by git commit (`libspdm`,
 `spdm-emu`, `mctp`, `nvme-cli`, `libnvme`, `ipmitool`, at their own
 projects' URLs), or one OpenBMC builds from a release tarball
-(`i2c-tools`, `ethtool`, `tpm2-tss`, `tpm2-tools`). A tarball recipe has
+(`i2c-tools`, `ethtool`, `tpm2-tss`, `tpm2-tools`). `linux-stable` is the
+exception: no Release pins it, it is there for the upstream kernel tags
+`openbmc/linux` does not carry. A tarball recipe has
 no `SRCREV`, so such an entry carries `release_tag`, the project's tag
 form with `{version}` (`"v{version}"`, `"{version}"`): `--release` takes
 the version of the recipe named like the entry and checks out that tag.
@@ -186,7 +188,8 @@ tag the maintainer has looked at. `{version}` stands for numbers joined by
 `.`, `_` or the `q` of a quarter (`npcm-v26q3`), so release candidates and
 the upstream tags a vendor's fork carries do not count. Where the tags say
 nothing useful, `tags_unwatched` gives the reason instead: Nuvoton's
-kernel and U-Boot forks tag upstream versions with a date.
+kernel and U-Boot forks tag upstream versions with a date, and
+`linux-stable` has a new tag about every week.
 
 `refresh` prints `released` for a newer tag, every month until `tag_seen`
 is raised. Read the project's release notes first: what may change here is

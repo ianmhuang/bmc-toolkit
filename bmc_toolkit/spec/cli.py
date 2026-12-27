@@ -248,11 +248,23 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--search", metavar="PATTERN", help="GitHub code search over openbmc via gh"
     )
+    p.add_argument(
+        "--kernels",
+        action="store_true",
+        help="the kernel each platform layer of an OpenBMC release builds",
+    )
+    p.add_argument("--release", help="with --kernels: an OpenBMC release tag or branch")
 
     p = sub.add_parser("clone", help="bring a repository into the Library")
     p.add_argument("repo", help="repository id (see repos)")
     p.add_argument("--ref", help="a branch, tag or commit of the repository")
     p.add_argument("--release", help="an OpenBMC release tag or branch (2.18.0)")
+    p.add_argument(
+        "--path",
+        action="append",
+        default=[],
+        help="check out this directory (or a file's) too; repeatable",
+    )
     p.add_argument("--force", action="store_true", help="resolve a moving name again")
 
     p = sub.add_parser("grep", help="search a held Code Tree with git grep")
@@ -1920,6 +1932,11 @@ def cmd_repos(args: argparse.Namespace) -> int:
     catalog, library, config, code = _code_setup(args)
     if code != EXIT_OK:
         return code
+    if args.kernels:
+        return _kernels(args, catalog, library, config)
+    if args.release:
+        print("--release goes with --kernels")
+        return EXIT_ACTION
     if args.search:
         try:
             hits = code_mod.gh_search(args.search)
@@ -1964,6 +1981,48 @@ def cmd_repos(args: argparse.Namespace) -> int:
             checkout = config.checkouts.get(name.lower())
             mine = f"user checkout: {checkout}" if checkout else "-"
             print(f"{name}\t{held}\t{mine}\t(not in catalog)")
+    return EXIT_OK
+
+
+def _kernels(args, catalog, library, config) -> int:
+    """``repos --kernels``: which repository, branch and commit the kernel
+    of each platform layer is, read from the recipes alone."""
+    if args.topic or args.search:
+        print("give --kernels, --topic or --search, not two of them")
+        return EXIT_ACTION
+    release = args.release or config.release
+    if not release:
+        print("--kernels needs a release: --release L, or a release in config.toml")
+        return EXIT_ACTION
+    try:
+        source = _openbmc_tree(args, catalog, library, release, False)
+        found = code_mod.kernels(source.path)
+    except code_mod.SparseError as exc:
+        print(str(exc))
+        return EXIT_ERROR
+    except code_mod.CodeError as exc:
+        print(str(exc))
+        return EXIT_ACTION
+    except lock_mod.Busy as exc:
+        print(exc)
+        return EXIT_BUSY
+    origin = "" if args.release else " (config.toml)"
+    print(f"release: {release}{origin} -> openbmc {source.short}")
+    if not found:
+        print("no recipe of this release fetches a kernel through KSRC")
+    for kernel in found:
+        known = next(
+            (
+                r.id
+                for r in catalog.repos
+                if code_mod.fetches(kernel.url, r.url, r.moved_from)
+            ),
+            f"{kernel.url} (not in catalog)",
+        )
+        print(
+            f"{kernel.recipe}\t{known}\t{kernel.branch}\t{kernel.commit}\t"
+            f"{kernel.version}"
+        )
     return EXIT_OK
 
 
@@ -2029,6 +2088,14 @@ def cmd_clone(args: argparse.Namespace) -> int:
     repo = _repo_or_message(catalog, library, args.repo, guess=True)
     if repo is None or _vendor_release(repo, args):
         return EXIT_ACTION
+    try:
+        for path in args.path:
+            code_mod.clean_path(path)
+        if args.path and code_mod.has_patterns(repo.sparse):
+            raise code_mod.CodeError(code_mod.patterns_text(repo.id))
+    except code_mod.CodeError as exc:
+        print(str(exc))
+        return EXIT_ACTION
     known = catalog.get_repo(repo.id) is not None
     release = args.release
     if not args.ref and not release and config.release:
@@ -2042,6 +2109,7 @@ def cmd_clone(args: argparse.Namespace) -> int:
     # the trees current when this clone starts: taken inside the lock, so a
     # tree another clone superseded while this one waited is not reported
     current: set[str] = set()
+    paths = _AddedPaths(library, args.path)
     try:
         if release:
             source = _openbmc_tree(args, catalog, library, release, args.force)
@@ -2066,6 +2134,7 @@ def cmd_clone(args: argparse.Namespace) -> int:
                 )
                 if tag is None:
                     fetched, note = landed, named
+                paths.add(tree)
         elif args.ref:
             prov = code_mod.Provenance("ref", args.ref)
             with _clone_lock(args, library, repo.id, args.ref):
@@ -2080,9 +2149,10 @@ def cmd_clone(args: argparse.Namespace) -> int:
                     force=args.force,
                     catalog_known=known,
                 )
+                paths.add(tree)
         else:
-            # the catalog's ref, when it names one, stands in for the
-            # remote's default branch (a default the platform cannot check out)
+            # the catalog's ref, when it names one, is the branch the
+            # maintainer chose over the remote's default
             prov = code_mod.Provenance("default", repo.ref)
             with _clone_lock(args, library, repo.id, "default branch"):
                 current = _current_commits(library, repo.id)
@@ -2096,6 +2166,7 @@ def cmd_clone(args: argparse.Namespace) -> int:
                     force=args.force,
                     catalog_known=known,
                 )
+                paths.add(tree)
     except code_mod.SparseError as exc:
         print(str(exc))
         return EXIT_ERROR
@@ -2123,7 +2194,32 @@ def cmd_clone(args: argparse.Namespace) -> int:
         )
     elif release:
         print(f"pin: {tree.short} from {recipe} of openbmc {source.short}")
-    return EXIT_OK
+    return paths.report()
+
+
+class _AddedPaths:
+    """``clone --path``: added while the clone lock is held, reported after
+    the lines about the tree. A path that cannot be added leaves the tree,
+    which is worth keeping, and decides the exit code."""
+
+    def __init__(self, library, paths: list[str]):
+        self.library, self.paths = library, paths
+        self.text, self.code = "", EXIT_OK
+
+    def add(self, tree: code_mod.Tree) -> None:
+        if not self.paths:
+            return
+        try:
+            self.text = self.library.add_paths(tree, self.paths)
+        except code_mod.SparseError as exc:
+            self.text, self.code = str(exc), EXIT_ERROR
+        except code_mod.CodeError as exc:
+            self.text, self.code = str(exc), EXIT_ACTION
+
+    def report(self) -> int:
+        if self.text:
+            print(self.text)
+        return self.code
 
 
 def _release_pin(source: code_mod.Tree, repo):
@@ -2471,6 +2567,24 @@ def cmd_grep(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _not_checked_out(args, tree: code_mod.Tree, repo) -> str | None:
+    """What to run for a file the commit has and the checkout leaves out;
+    None when that is not why it could not be read."""
+    directory = code_mod.left_out(tree, args.path)
+    if directory is None:
+        return None
+    text = (
+        f"{args.path} is not a file in {tree.label} as held: the commit has it, "
+        f"but it is not checked out"
+    )
+    if code_mod.has_patterns(tree.sparse):
+        return f"{text}: {code_mod.patterns_text(repo.id)}"
+    named = f" --ref {args.ref}" if args.ref else ""
+    if args.release:
+        named = f" --release {args.release}"
+    return f"{text}; run: bmcspec clone {repo.id}{named} --path {directory}"
+
+
 def cmd_code(args: argparse.Namespace) -> int:
     tree, repo, notes, code = _reading_tree(args)
     if tree is None:
@@ -2478,7 +2592,7 @@ def cmd_code(args: argparse.Namespace) -> int:
     try:
         path, lines = code_mod.read_lines(tree, args.path)
     except code_mod.CodeError as exc:
-        print(str(exc))
+        print(_not_checked_out(args, tree, repo) or str(exc))
         return EXIT_ACTION
     if lines and lines[-1] == "":
         lines.pop()  # the file's final newline

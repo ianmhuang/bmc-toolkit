@@ -134,6 +134,7 @@ class Tree:
     default_branch: str | None = None
     also: list[Provenance] = field(default_factory=list)
     sparse: tuple[str, ...] | None = None  # None: not recorded
+    added: tuple[str, ...] = ()  # directories `clone --path` added to them
 
     @property
     def short(self) -> str:
@@ -196,6 +197,8 @@ class Tree:
             meta["catalog_known"] = False
         if self.sparse is not None:
             meta["sparse"] = list(self.sparse)
+        if self.added:
+            meta["added"] = list(self.added)
         return meta
 
 
@@ -356,6 +359,7 @@ class CodeLibrary:
                 if isinstance(name, dict)
             ],
             sparse=_recorded_sparse(meta.get("sparse")),
+            added=_recorded_sparse(meta.get("added")) or (),
         )
 
     def write_tree(self, tree: Tree) -> None:
@@ -363,8 +367,9 @@ class CodeLibrary:
 
     def ensure_sparse(self, tree: Tree, sparse: tuple[str, ...]) -> str | None:
         """Bring a held tree to the catalog's paths in place, keeping its
-        commit; the ``note:`` line to print, or None when the checkout did
-        not change. A tree whose recorded paths match costs no git call.
+        commit and the directories ``add_paths`` gave it; the ``note:``
+        line to print, or None when the checkout did not change. A tree
+        whose recorded paths match costs no git call.
         Paths are compared as sets: git lists cone-mode directories sorted,
         a catalog entry need not be. The caller holds the repository's
         clone lock.
@@ -376,29 +381,69 @@ class CodeLibrary:
         wanted = tuple(sparse)
         if same_paths(tree.sparse, wanted):
             return None
+        if not wanted or has_patterns(wanted):
+            tree.added = ()  # the whole repository, or no directories to add to
+        both = _outermost(wanted + tree.added) if tree.added else wanted
         before = _checked_out_sparse(tree.path)
-        changed = not same_paths(before, wanted)
+        changed = not same_paths(before, both)
         if changed:
-            try:
-                _set_sparse(tree.path, wanted)
-            except CodeError as exc:
-                try:
-                    _set_sparse(tree.path, before)
-                    after = "the tree is as it was"
-                except CodeError as undo:
-                    after = f"putting the old paths back failed too ({undo})"
-                raise SparseError(
-                    f"cannot check out the catalog's paths in {tree.label} "
-                    f"({exc}); {after}; the next command tries again"
-                ) from exc
+            self._check_out(tree, before, both, "the catalog's paths")
         tree.sparse = wanted
         self.write_tree(tree)
         if not changed:
             return None  # an unrecorded tree that already had them
+        old = tuple(path for path in before if path not in tree.added)
         return (
             f"note: {tree.label} now holds the catalog's paths "
-            f"({_paths_text(wanted)}) instead of ({_paths_text(before)})"
+            f"({_paths_text(wanted)}) instead of ({_paths_text(old)})"
         )
+
+    def _check_out(self, tree: Tree, before, wanted, what: str) -> None:
+        """The tree's paths from ``before`` to ``wanted``; SparseError, with
+        the old paths put back, when git cannot."""
+        try:
+            _set_sparse(tree.path, wanted)
+        except CodeError as exc:
+            try:
+                _set_sparse(tree.path, before)
+                after = "the tree is as it was"
+            except CodeError as undo:
+                after = f"putting the old paths back failed too ({undo})"
+            raise SparseError(
+                f"cannot check out {what} in {tree.label} "
+                f"({exc}); {after}; the next command tries again"
+            ) from exc
+
+    def add_paths(self, tree: Tree, paths: list[str]) -> str:
+        """Check out more directories of the held commit in place, besides
+        the catalog's; a file stands for its directory. The ``note:`` line
+        to print. CodeError, with nothing changed, for a path the commit does
+        not have, or a tree held by file patterns; SparseError as
+        ``ensure_sparse``. The caller holds the repository's clone lock and
+        has brought the tree to the catalog's paths."""
+        if tree.sparse and has_patterns(tree.sparse):
+            raise CodeError(patterns_text(tree.repo))
+        wanted = []
+        for given in paths:
+            clean = str(clean_path(given))
+            kind = _kind_in_commit(tree, clean)
+            if kind is None:
+                raise CodeError(f"{given} is not in {tree.label}")
+            wanted.append(clean if kind == "tree" else clean.rpartition("/")[0])
+        if not tree.sparse:
+            return f"note: {tree.label} holds the whole repository; nothing to add"
+        have = tree.sparse + tree.added
+        # "" is the top directory, whose files are always there
+        new = [
+            path for path in dict.fromkeys(wanted) if path and not _under(path, have)
+        ]
+        if not new:
+            return f"note: {tree.label} already holds {', '.join(paths)}"
+        both = _outermost((*have, *new))
+        self._check_out(tree, _checked_out_sparse(tree.path), both, ", ".join(new))
+        tree.added = _outermost((*tree.added, *new))
+        self.write_tree(tree)
+        return f"note: {tree.label} now also holds {', '.join(new)}"
 
     def held(self, repo: str, commit: str) -> Tree | None:
         for t in self.trees(repo):
@@ -701,7 +746,7 @@ def _clone_args(sparse: tuple[str, ...]) -> list[str]:
     return args
 
 
-def _has_patterns(sparse: tuple[str, ...]) -> bool:
+def has_patterns(sparse: tuple[str, ...]) -> bool:
     return any(ch in entry for entry in sparse for ch in "*?[")
 
 
@@ -716,7 +761,7 @@ def _apply_sparse(work: Path, sparse: tuple[str, ...]) -> None:
     if not sparse:
         return
     args = ["sparse-checkout", "set"]
-    if _has_patterns(sparse):
+    if has_patterns(sparse):
         args.append("--no-cone")
     else:
         run_git(["config", "index.sparse", "true"], cwd=work)
@@ -730,7 +775,7 @@ def _set_sparse(work: Path, sparse: tuple[str, ...]) -> None:
             _apply_sparse(work, sparse)
         except CodeError as exc:
             # git's own words: run_git sets LC_ALL=C, so they are English
-            if "invalid path" not in str(exc) or _has_patterns(sparse):
+            if "invalid path" not in str(exc) or has_patterns(sparse):
                 raise
             _rebuild_sparse(work, sparse)
     elif _checked_out_sparse(work):
@@ -772,6 +817,68 @@ def same_paths(held: tuple[str, ...] | None, wanted: tuple[str, ...]) -> bool:
     """Whether a tree's paths (None: not recorded) are the catalog's, in
     any order."""
     return held is not None and sorted(held) == sorted(wanted)
+
+
+def _under(path: str, directories) -> bool:
+    return any(path == d or path.startswith(f"{d}/") for d in directories)
+
+
+def _outermost(directories: tuple[str, ...]) -> tuple[str, ...]:
+    """Without repeats and without a directory another one contains, as
+    git lists them."""
+    once = tuple(dict.fromkeys(directories))
+    return tuple(
+        path for path in once if not _under(path, [d for d in once if d != path])
+    )
+
+
+def patterns_text(repo: str) -> str:
+    return (
+        f"{repo} is held by file patterns, not by directories; --path cannot add to it"
+    )
+
+
+def clean_path(given: str) -> PurePosixPath:
+    """A path inside a repository, normalised; CodeError for one that is
+    absolute, climbs out, names nothing or holds a glob."""
+    clean = PurePosixPath(given.strip().replace("\\", "/"))
+    if (
+        not clean.parts
+        or clean.is_absolute()
+        or ".." in clean.parts
+        or any(ch in given for ch in ":*?[")
+    ):
+        raise CodeError(
+            f"{given or 'an empty path'} is not a directory or file of the "
+            f"repository; --path takes one path inside it, without a glob"
+        )
+    return clean
+
+
+def _kind_in_commit(tree: Tree, path: str) -> str | None:
+    """``tree`` or ``blob`` for a path of the tree's commit, checked out or
+    not; None when the commit does not have it."""
+    listed = run_git(["ls-tree", "-z", "HEAD", "--", path], cwd=tree.path, check=False)
+    for entry in listed.stdout.split("\0"):
+        head, _tab, name = entry.partition("\t")
+        if name == path and head.count(" ") == 2:
+            kind = head.split(" ")[1]
+            return kind if kind in ("tree", "blob") else None
+    return None
+
+
+def left_out(tree: Tree, rel: str) -> str | None:
+    """The directory of a file that the commit has and the checkout leaves
+    out; None for any other path."""
+    if not tree.sparse:
+        return None
+    try:
+        clean = str(clean_path(rel))
+        if _kind_in_commit(tree, clean) != "blob":
+            return None
+    except CodeError:
+        return None
+    return clean.rpartition("/")[0]
 
 
 def _recorded_sparse(value) -> tuple[str, ...] | None:
@@ -1076,6 +1183,72 @@ def _variable_value(
             else:
                 weakest = found
     return value if value is not None else weakest
+
+
+@dataclass(frozen=True)
+class Kernel:
+    """What a kernel recipe of a release builds."""
+
+    recipe: str
+    url: str
+    branch: str
+    commit: str
+    version: str
+
+
+def _expanded(text: str, parts: list[tuple[Path, str]]) -> str:
+    """``${NAME}`` replaced by the recipe's value, one level deep; a name
+    the recipe does not set stays as it is."""
+
+    def value(m: re.Match) -> str:
+        found = _variable_value(parts, m.group(1))
+        return found[0] if found else m.group(0)
+
+    return _ONE_VARIABLE.sub(value, text)
+
+
+def kernels(openbmc_tree: Path) -> list[Kernel]:
+    """The kernel of every recipe that fetches one through ``KSRC``, the
+    way OpenBMC's platform layers do, by recipe path. A value the recipe
+    does not set is ``-``."""
+    out = []
+    for path in sorted(openbmc_tree.rglob("*.bb")):
+        if ".git" in path.parts or not path.is_file():
+            continue
+        parts = _recipe_parts(openbmc_tree, path, set())
+        if not any(
+            "${KSRC}" in value.split()
+            for _path, text in parts
+            for value in _SRC_URI.findall(text)
+        ):
+            continue
+        version = _variable_value(parts, "LINUX_VERSION")
+        for entry in _uri_entries("${KSRC}", parts):
+            if "://" not in entry:
+                continue
+            address, *options = _expanded(entry, parts).split(";")
+            given = dict(o.split("=", 1) for o in options if "=" in o)
+            scheme, _sep, rest = address.partition("://")
+            commit = _last_srcrev(parts, [given.get("name", "")])
+            out.append(
+                Kernel(
+                    path.relative_to(openbmc_tree).as_posix(),
+                    f"{given.get('protocol', scheme)}://{rest}",
+                    given.get("branch", "-"),
+                    commit[0] if commit and commit[0] else "-",
+                    version[0] if version and version[0] else "-",
+                )
+            )
+    return out
+
+
+def fetches(url: str, repo_url: str, moved_from=()) -> bool:
+    """Whether a recipe's URL is the repository's, or one of its earlier
+    ones; for a ``file://`` repository the last path segment decides."""
+    loc = _uri_location(url)
+    if repo_url.startswith("file:"):
+        return loc.rsplit("/", 1)[-1] == _uri_location(repo_url).rsplit("/", 1)[-1]
+    return loc in {_uri_location(known) for known in (repo_url, *moved_from)}
 
 
 def find_recipe_version(openbmc_tree: Path, repo: str) -> tuple[str, str]:

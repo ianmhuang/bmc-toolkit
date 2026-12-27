@@ -128,9 +128,9 @@ def test_shipped_catalog_lists_the_ten_vendor_trees(shipped):
         assert repo.owner in repo.topics
     assert shipped.owners == {"aspeed", "nuvoton"}
     # T76.2: the six external libraries a Release pins have their own URLs;
-    # T76.3: so do the four built from tarballs
+    # T76.3: so do the four built from tarballs; T117.2: and linux-stable
     external = {"libspdm", "spdm-emu", "mctp", "nvme-cli", "libnvme", "ipmitool"}
-    external |= {"i2c-tools", "ethtool", "tpm2-tss", "tpm2-tools"}
+    external |= {"i2c-tools", "ethtool", "tpm2-tss", "tpm2-tools", "linux-stable"}
     for repo in shipped.repos:
         if not repo.owner and repo.id not in external:
             assert repo.url.startswith("https://github.com/openbmc/"), repo.id
