@@ -17,13 +17,15 @@ import tomllib
 
 import pytest
 
+from bmc_toolkit.spec import cli
 from bmc_toolkit.spec.catalog import CatalogError, load_catalog, parse_catalog
 from bmc_toolkit.spec.cli import main
 from tests import pdfgen
 from tests.conftest import ok
 
-pytest.importorskip("pypdfium2")
-pytest.importorskip("pdfplumber")
+# The after-output Freshness Check as shipped, taken at import time:
+# conftest's autouse fixture replaces it with a no-op for every test.
+REAL_CHECK = cli._check_when_due
 
 PAPER = "WP9001"  # carries the key
 SPEC = "SP9002"  # carries notes, not the key
@@ -119,7 +121,11 @@ def grid(x, top, widths, heights, cells):
 
 
 def synthetic_pdf(tmp_path):
-    """Page 1: a heading and a captioned ruled table. Page 2: prose only."""
+    """Page 1: a heading and a captioned ruled table. Page 2: prose only.
+    Skips the test on an interpreter without the PDF packages; the tests
+    that read no PDF run there."""
+    pytest.importorskip("pypdfium2")
+    pytest.importorskip("pdfplumber")
     page1 = [
         (72, 760, "Spec Title"),
         (300, 40, "Page 1"),
@@ -374,6 +380,33 @@ def test_ac3_an_answer_served_from_a_stored_note_ends_with_the_notes(
         assert lines[-1] == NOTE
         assert end < len(lines) - 1
         assert out.count(NOTES) == 1
+
+
+def test_ac3_the_notes_come_before_the_line_of_a_due_freshness_check(
+    library, scripted, tmp_path, monkeypatch, capsys
+):
+    """The document names a publisher listing and was never checked, so the
+    check is due; the scripted client has no route to the listing, so the
+    check ends in one `note: unreachable` line. The notes belong to the
+    output of the command and come first."""
+    path = write_catalog(
+        tmp_path, HEAD + document(PAPER, FLAGGED + 'listing = "dmtf:DSP9001"\n')
+    )
+    scripted.responses[url_of(PAPER, "1.0")] = ok(synthetic_pdf(tmp_path))
+    code, out = run(capsys, path, "fetch", PAPER)
+    assert code == 0, out
+    monkeypatch.setattr(cli, "_check_when_due", REAL_CHECK)
+    code, out = run(capsys, path, "section", PAPER, "Codes")
+    assert code == 0, out
+    lines = out.splitlines()
+    assert out.count(NOTES) == 1
+    at = lines.index(NOTE)
+    assert any("5 Codes" in ln for ln in lines[:at]), out
+    after = lines[at + 1 :]
+    assert after, "the due check printed nothing: the order was not seen"
+    assert all(ln.startswith("note: ") for ln in after), out
+    assert any(ln.startswith(f"note: unreachable {PAPER}:") for ln in after), out
+    assert not any(ln.startswith("note: unreachable") for ln in lines[:at]), out
 
 
 # ------------------------------------------------------------------ AC-5
