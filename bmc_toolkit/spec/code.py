@@ -697,7 +697,7 @@ def _clone_args(sparse: tuple[str, ...]) -> list[str]:
     args = ["--depth", "1", "--quiet"]
     if sparse:
         # no checkout yet: the paths, and the sparse index, are set first
-        args += ["--filter=blob:none", "--no-checkout"]
+        args += ["--filter=blob:none", "--sparse", "--no-checkout"]
     return args
 
 
