@@ -19,11 +19,13 @@ Schema (``schema_version = 1``)::
     fetch = "direct"           direct | wayback | manual
     notes = "..."              optional, free text; `catalog DOC` prints it
     notes_when_reading = false optional, default false; true: find, section,
-                               page and table on this document end with a
-                               `note:` line holding its notes. For what the
-                               reader of an answer must know (a white paper
-                               whose terms other documents define), not for
-                               where the file came from; needs notes
+                               page and table on this document print its
+                               notes on a `note:` line after their output
+                               (a due Freshness Check may add its own line
+                               after that). For what the reader of an
+                               answer must know (a white paper whose terms
+                               other documents define), not for where the
+                               file came from; needs notes
     limits = "..."             optional: Known Limits of the document itself
                                (image tables, unruled tables, a defective
                                text layer); shown in the Support Level table

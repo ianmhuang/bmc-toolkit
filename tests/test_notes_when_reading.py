@@ -13,8 +13,6 @@ from bmc_toolkit.spec.cli import main
 from tests import pdfgen
 from tests.conftest import ok
 
-pytest.importorskip("pypdfium2")
-
 NOTES = "A white paper; the definitions are in SPEC."
 NOTE = f"note: PAPER: {NOTES}"
 FLAG = "notes_when_reading = true\n"
@@ -70,6 +68,8 @@ def table_page():
 @pytest.fixture
 def held(cat, library, scripted, tmp_path, capsys):
     """PAPER and SPEC 1.1 Ready, with the same pages."""
+    pytest.importorskip("pypdfium2")
+    pytest.importorskip("pdfplumber")
     pages = [pdfgen.plain_page(["1 Scope", "the entity type of a NIC"]), table_page()]
     pdf = pdfgen.write_pdf(tmp_path / "doc.pdf", pages, [(0, "1 Scope", 0)])
     for doc_id in ("PAPER", "SPEC"):
@@ -165,7 +165,9 @@ def test_a_command_that_fails_prints_no_notes(held, cat, capsys, argv):
 
 
 def test_an_answer_served_from_a_note_ends_with_the_notes(held, cat, capsys):
-    (held.root / "config.toml").write_text("[library]\nnotes = true\n", "utf-8")
+    (held.root / "config.toml").write_text(
+        "[library]\nnotes = true\n", encoding="utf-8", newline=""
+    )
     cite = (
         "cite: pldm | PAPER 1.1 | 1 Scope | PDF page 1 | lines 1-2 | "
         "https://example.test/PAPER_1.1.pdf | /lib"
