@@ -5395,7 +5395,7 @@ family = "pldm"
 title = "PLDM NIC Modeling"
 access = "open"
 fetch = "direct"
-notes = "A DMTF white paper: it explains and gives examples; the definitions are in DSP0248 (PDRs, sensors) and DSP0249 (entity types and state sets), whatever the word Normative on its cover suggests."
+notes = "A DMTF white paper: it explains and gives examples; the definitions are in DSP0248 (PDRs, sensors) and DSP0249 (entity types and state sets), whatever the word Normative on its cover suggests. It prints entity type 214 for a QSFP module; in DSP0249 214 is OSFP and the QSFP kinds are 210 to 213 (from 1.1.0 on; 1.0.0 reserves these values)."
 notes_when_reading = true
 limits = "PDR diagrams drawn as several boxes (pages 19-21, 32, 36, 38, 41, 42, 44, 45, 47-50, 52 and 53) print as one table per box, without the box that holds the title and mostly without a caption. A table under another figure can print that figure's caption: on page 43 the Port #2 table is Figure 23 but prints Figure 22, and the first boxes of Figures 4, 21, 25 and 31 (pages 21, 42, 44 and 47) print the caption above them. Read these pages with page or render. The turned column heads of Table 4 (page 25) print scrambled; its rows are right."
 
@@ -5434,7 +5434,7 @@ family = "pldm"
 title = "PLDM CXL Memory Modeling"
 access = "open"
 fetch = "direct"
-notes = "A DMTF white paper: it explains and gives examples; the definitions are in DSP0248 (PDRs, sensors) and DSP0249 (entity types and state sets)."
+notes = "A DMTF white paper: it explains and gives examples; the definitions are in DSP0248 (PDRs, sensors) and DSP0249 (entity types and state sets). It prints entity type 144 for the DIMM on page 24 and in Tables 18 and 19 (pages 44-45); in DSP0249 144 is a network controller and a memory module is 66, as in the paper's own Table 2."
 notes_when_reading = true
 limits = "Figure 7 (page 24, the enumeration scheme) is not read as a table: page prints it. Figure 6 (page 22) prints as two tables, the first with the sentence above it as its caption. Table 18 (page 44) prints its caption as -."
 
