@@ -3,6 +3,7 @@
 so, and the reading commands print the notes. Shipped files and synthetic
 PDFs, no network."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -19,7 +20,8 @@ GOLDEN = ROOT / "docs" / "golden-questions.md"
 SAID = {
     "DSP2054": (
         "prints entity type 214 for a QSFP module",
-        "in DSP0249 214 is OSFP and the QSFP kinds are 210 to 213",
+        "in DSP0249 214 is OSFP and the QSFP kinds are 210 to 213 "
+        "(from 1.1.0 on; 1.0.0 reserves these values)",
     ),
     "DSP2067": (
         "prints entity type 144 for the DIMM on page 24 and in Tables 18 and 19 "
@@ -37,10 +39,10 @@ def test_the_notes_say_which_entity_type_differs(doc_id):
         assert words in notes
 
 
-@pytest.mark.parametrize("doc_id", ["DSP2015", "DSP2037", "DSP2061"])
-def test_the_other_papers_name_no_entity_type(doc_id):
-    assert "entity type 1" not in load_catalog().get(doc_id).notes
-    assert "entity type 2" not in load_catalog().get(doc_id).notes
+def test_no_other_document_names_an_entity_type():
+    documents = load_catalog().documents
+    named = {d.id for d in documents if re.search(r"entity type \d", d.notes)}
+    assert named == set(SAID)
 
 
 @pytest.mark.parametrize("doc_id", list(SAID))

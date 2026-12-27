@@ -117,7 +117,8 @@ a version the catalog lists before that one is searched alone, with
 `notes_when_reading` (the DMTF white papers), `find`, `section`, `page` and
 `table` print `note: DOC: <its notes>` after their output, before the line a
 due Freshness Check may add. It says that the definitions are in the
-specifications; a command that fails does not print it.
+specifications, and for DSP2054 and DSP2067 which entity type of the paper
+DSP0249 defines otherwise; a command that fails does not print it.
 `catalog DOC` prints the document's notes whether or not the entry sets it,
 and a version's own notes on a `notes:` line under that version.
 `page` prints at most 10 pages per call (`--max-pages`).
