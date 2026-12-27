@@ -89,6 +89,12 @@ def test_ac1_entry_is_the_last_document_after_dsp8013(shipped):
         # T94 (2026-12-03)
         "OBMF-ICP",
         "OBMF-ICP-USB",
+        # T113 (2026-12-27)
+        "DSP2015",
+        "DSP2037",
+        "DSP2054",
+        "DSP2061",
+        "DSP2067",
     ]
     assert ids.count("DSP0251") == 1
 

@@ -215,6 +215,10 @@ def test_ac1_catalog_document_names_the_release_as_latest(capsys, shipped, doc_i
 def test_ac1_nothing_else_came_or_left(shipped):
     assert FAMILY in shipped.families, sorted(shipped.families)
     docs = shipped.documents
+    # T113 (2026-12-27) five DMTF white papers, set aside here
+    papers = {"DSP2015", "DSP2037", "DSP2054", "DSP2061", "DSP2067"}
+    assert papers <= {d.id for d in docs}
+    docs = [d for d in docs if d.id not in papers]
     others = [d for d in docs if d.family != FAMILY]
     # the catalog before this change: 145 documents, 125 open, 37 families
     assert len(others) == 145

@@ -74,7 +74,7 @@ def test_the_five_left_not_taken_and_dsp2016_stays_with_its_reason():
         assert dsp not in comment, dsp
     assert "DSP2016" in cat.dmtf_not_taken
     assert cat.get("DSP2016") is None
-    assert "DSP2016, a 2007 overview of what DSP0236 now specifies" in comment
+    assert "DSP2016, of 2007, which the MCTP base specification covers" in comment
 
 
 @pytest.mark.parametrize("dsp", list(VERSIONS))

@@ -183,7 +183,7 @@ publisher = "Nuvoton"
 # and DSP5xxx policies. The ids are CIM, WBEM, WS-Management, CMDBf,
 # OVF, CADF and CIMI documents, white papers and XML schemas, and
 # documents near the BMC families not taken (the MCTP overview white paper
-# DSP2016, a 2007 overview of what DSP0236 now specifies) or not taken yet
+# DSP2016, of 2007, which the MCTP base specification covers) or not yet
 # (the SPDM post-quantum white paper DSP2072 and the Redfish white papers,
 # guides and mockup bundle DSP2043, DSP2044, DSP2045, DSP2047, DSP2048,
 # DSP2050, DSP2051, DSP2052, DSP2055, DSP2056, DSP2059, DSP2060, DSP2062,
