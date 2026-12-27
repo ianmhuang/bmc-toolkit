@@ -62,7 +62,9 @@ def test_the_two_end_the_documents_with_their_versions():
     cat = load_catalog()
     ids = [d.id for d in cat.documents]
     at = ids.index("RFC6143")
-    assert ids[at + 1 :] == ["OBMF-ICP", "OBMF-ICP-USB"]
+    assert ids[at + 1 :][:2] == ["OBMF-ICP", "OBMF-ICP-USB"]
+    # T113 (2026-12-27) five DMTF white papers last
+    assert ids[at + 3 :] == ["DSP2015", "DSP2037", "DSP2054", "DSP2061", "DSP2067"]
     titles = {"OBMF-ICP": ICP_TITLE, "OBMF-ICP-USB": USB_TITLE}
     for doc_id, versions in VERSIONS.items():
         doc = cat.get(doc_id)
@@ -165,6 +167,7 @@ def test_readme_counts_the_catalog():
     open_docs = sum(d.access == "open" for d in docs)
     families = len({d.family for d in docs})
     # T94 (2026-12-03) two OBMF documents in a new family
-    assert (total, open_docs, families) == (147, 127, 38)
+    # T113 (2026-12-27) five DMTF white papers
+    assert (total, open_docs, families) == (152, 132, 38)
     assert f"lists {total} documents in {families} families" in readme
     assert f"The {open_docs} open ones" in readme

@@ -233,8 +233,9 @@ def test_ac5_g103_sits_under_its_own_group_after_the_redfish_bundles():
     numbers = sorted(int(qid[1:]) for qid, _, _ in rows)
     assert numbers == list(range(1, len(numbers) + 1))
     # and T63's G109-G110 follow those, then T72's G111-G113 and
-    # T78's G114-G117, then T81.2's G118-G134, then T94's G135-G136
-    assert numbers[-1] == 136
+    # T78's G114-G117, then T81.2's G118-G134, then T94's G135-G136,
+    # then T113's G137-G141
+    assert numbers[-1] == 141
     later = [qid for qid, _, _ in rows if int(qid[1:]) > 24]
     assert later[later.index("G103") + 1 :] == [
         "G104",
@@ -251,7 +252,7 @@ def test_ac5_g103_sits_under_its_own_group_after_the_redfish_bundles():
         "G115",
         "G116",
         "G117",
-        *[f"G{n}" for n in range(118, 137)],
+        *[f"G{n}" for n in range(118, 142)],
     ]
     # the answer names a page and a section or table, and every command on
     # the document names DSP0251 (the AC-4 rules of M8)
@@ -338,9 +339,9 @@ def test_ac7_counts_grew_by_exactly_the_new_entry(shipped):
     # T61 added five open documents (119 and 99), T63 two more (121 and
     # 101), T72 three more: 124 and 104; T78 four in a new family: 128
     # and 108; T81.2 seventeen in a new family: 145 and 125; T94 two
-    # in a new family: 147 and 127
-    assert len(docs) == 147
-    assert len(open_docs) == 127
+    # in a new family: 147 and 127; T113 five white papers: 152 and 132
+    assert len(docs) == 152
+    assert len(open_docs) == 132
     assert len(docs) - len(open_docs) == 20
     assert len({d.family for d in docs}) == 38
     assert len({d.id.lower() for d in docs}) == len(docs)

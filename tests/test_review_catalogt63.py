@@ -46,7 +46,8 @@ HEADING = "## Catalog additions of 2026-11-08"
 PREVIOUS_HEADING = "## Catalog additions of 2026-10-21"
 # the candidates the request left for later: still not taken
 # T72 (2026-11-09) took DSP0220, DSP0244 and DSP0280; white papers are left
-LEFT = ("DSP2015", "DSP2054", "DSP2072")
+# T113 (2026-12-27) took DSP2015 and DSP2054
+LEFT = ("DSP2016", "DSP2043", "DSP2072")
 VERBS = ("find", "page", "table", "section", "extract", "fetch", "registry")
 
 
@@ -161,7 +162,8 @@ def test_ac2_the_two_are_listed_and_left_not_taken(shipped):
         assert listed.get(dsp) == dsp, dsp
         assert dsp not in shipped.dmtf_not_taken, dsp
         assert not shipped.dmtf_not_taken_covers(dsp), dsp
-    assert len(shipped.dmtf_not_taken) == 130
+    # T113 (2026-12-27) took five more
+    assert len(shipped.dmtf_not_taken) == 125
     for dsp in LEFT:
         assert shipped.dmtf_not_taken_covers(dsp), dsp
         assert dsp not in listed, dsp
@@ -215,7 +217,8 @@ def test_ac5_the_group_follows_the_previous_batch_and_ids_stay_gap_free():
     numbers = [int(cells[0][1:]) for cells in _rows(text)]
     # T72 (2026-11-09) added G111-G113, T78 (2026-11-17) G114-G117,
     # T81.2 (2026-11-17) G118-G134, T94 (2026-12-03) G135-G136
-    assert sorted(numbers) == list(range(1, 137))
+    # T113 (2026-12-27) G137-G141
+    assert sorted(numbers) == list(range(1, 142))
     assert numbers[numbers.index(108) + 1 :][:2] == [109, 110]
 
 
@@ -300,8 +303,9 @@ def test_ac7_counts_grew_by_exactly_the_two_open_entries(shipped):
     # four in a new family
     # T81.2 (2026-11-17) seventeen RFCs in a new family
     # T94 (2026-12-03) two OBMF documents in a new family
-    assert len(docs) == 147
-    assert len(open_docs) == 127
+    # T113 (2026-12-27) five DMTF white papers
+    assert len(docs) == 152
+    assert len(open_docs) == 132
     assert len(docs) - len(open_docs) == 20
     families = len({d.family for d in docs})
     assert families == 38

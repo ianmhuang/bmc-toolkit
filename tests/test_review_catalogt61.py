@@ -79,14 +79,16 @@ def test_ac1_the_five_follow_dsp0251_in_order(shipped):
     # T63 (2026-11-08) added DSP0285 and DSP0294 after the five
     assert ids[ids.index("DSP0251") + 1 :][:5] == list(BATCH)
     # and T72 (2026-11-09) DSP0220, DSP0244 and DSP0280 after those
-    assert ids[-33:-28] == list(BATCH)
-    assert ids[-28:-23] == ["DSP0285", "DSP0294", "DSP0220", "DSP0244", "DSP0280"]
+    assert ids[-38:-33] == list(BATCH)
+    assert ids[-33:-28] == ["DSP0285", "DSP0294", "DSP0220", "DSP0244", "DSP0280"]
     # and T78 (2026-11-17) the four OData documents
-    assert ids[-23:-19] == ["ODATA-PROTOCOL", "ODATA-URL", "ODATA-CSDL", "ODATA-JSON"]
+    assert ids[-28:-24] == ["ODATA-PROTOCOL", "ODATA-URL", "ODATA-CSDL", "ODATA-JSON"]
     # and T81.2 (2026-11-17) the seventeen RFCs
-    assert ids[-19:-2] == [f"RFC{n}" for n in (9846, 5246, 9110, 9112, 7617, 4251, 4252, 4253, 4254, 3414, 3416, 5424, 5905, 2131, 9915, 6455, 6143)]
-    # and T94 (2026-12-03) the two OBMF documents last
-    assert ids[-2:] == ["OBMF-ICP", "OBMF-ICP-USB"]
+    assert ids[-24:-7] == [f"RFC{n}" for n in (9846, 5246, 9110, 9112, 7617, 4251, 4252, 4253, 4254, 3414, 3416, 5424, 5905, 2131, 9915, 6455, 6143)]
+    # and T94 (2026-12-03) the two OBMF documents
+    assert ids[-7:-5] == ["OBMF-ICP", "OBMF-ICP-USB"]
+    # and T113 (2026-12-27) the five DMTF white papers last
+    assert ids[-5:] == ["DSP2015", "DSP2037", "DSP2054", "DSP2061", "DSP2067"]
     assert len(ids) == len({i.lower() for i in ids})
 
 
@@ -159,9 +161,10 @@ def test_ac2_the_dmtf_ids_are_listed_and_left_not_taken(shipped):
         assert not shipped.dmtf_not_taken_covers(dsp), dsp
     # four entries left here, two more when T63 (2026-11-08) took DSP0285
     # and DSP0294, three when T72 (2026-11-09) took DSP0220, DSP0244 and
-    # DSP0280; the white papers the review named are still there
-    assert len(shipped.dmtf_not_taken) == 130
-    for dsp in ("DSP2015", "DSP2054", "DSP2072"):
+    # DSP0280, five when T113 (2026-12-27) took the PMCI and PLDM
+    # modeling white papers; the others the review named are still there
+    assert len(shipped.dmtf_not_taken) == 125
+    for dsp in ("DSP2016", "DSP2043", "DSP2072"):
         assert shipped.dmtf_not_taken_covers(dsp), dsp
         assert dsp not in listed, dsp
 
@@ -170,7 +173,8 @@ def test_ac2_the_dmtf_ids_are_listed_and_left_not_taken(shipped):
 # (round 2: DSP2058, the SPDM Architecture White Paper, is taken, so the
 # ones not taken are named by id); each is in the list and no document
 # lists it, so the comment and the list agree
-@pytest.mark.parametrize("dsp", ["DSP2015", "DSP2016", "DSP2037", "DSP2072"])
+# T113 (2026-12-27) took DSP2015 and DSP2037
+@pytest.mark.parametrize("dsp", ["DSP2016", "DSP2043", "DSP2072", "DSP2090"])
 def test_ac2_the_white_papers_named_as_left_out_are_in_the_list(shipped, dsp):
     assert dsp in shipped.dmtf_not_taken, dsp
     assert shipped.dmtf_not_taken_covers(dsp), dsp
@@ -254,7 +258,8 @@ def test_ac5_the_group_follows_the_pdr_group_and_ids_stay_gap_free():
     # T63 (2026-11-08) added G109 and G110, T72 (2026-11-09) G111-G113,
     # T78 (2026-11-17) G114-G117, T81.2 (2026-11-17) G118-G134,
     # T94 (2026-12-03) G135-G136
-    assert sorted(numbers) == list(range(1, 137))
+    # T113 (2026-12-27) G137-G141
+    assert sorted(numbers) == list(range(1, 142))
     assert numbers[numbers.index(103) + 1 :][:5] == [104, 105, 106, 107, 108]
 
 
@@ -332,12 +337,13 @@ def test_ac7_counts_grew_by_exactly_the_five_open_entries(shipped):
     # T63 (2026-11-08) added two open documents, T72 (2026-11-09) three:
     # 124 and 104; T78 (2026-11-17) four in a new family: 128 and 108;
     # T81.2 (2026-11-17) seventeen in a new family: 145 and 125;
-    # T94 (2026-12-03) two in a new family: 147 and 127
-    assert len(docs) == 147
-    assert len(open_docs) == 127
+    # T94 (2026-12-03) two in a new family: 147 and 127;
+    # T113 (2026-12-27) five DMTF white papers: 152 and 132
+    assert len(docs) == 152
+    assert len(open_docs) == 132
     assert len(docs) - len(open_docs) == 20
     assert len({d.family for d in docs}) == 38
     # the README status line states the same numbers
     readme = " ".join(README.read_text(encoding="utf-8").split())
-    assert "lists 147 documents in 38 families" in readme
-    assert "The 127 open ones" in readme
+    assert "lists 152 documents in 38 families" in readme
+    assert "The 132 open ones" in readme

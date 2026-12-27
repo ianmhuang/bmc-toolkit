@@ -114,7 +114,8 @@ def test_ac1_the_family_is_declared_after_ocp_nic(shipped):
 
 def test_ac1_the_two_end_the_documents_after_rfc6143(shipped):
     ids = [d.id for d in shipped.documents]
-    assert ids[-3:] == ["RFC6143", *DOCS]
+    # T113 (2026-12-27) put five DMTF white papers after them
+    assert ids[-8:-5] == ["RFC6143", *DOCS]
     assert len(ids) == len({i.lower() for i in ids})
 
 
@@ -479,11 +480,12 @@ def test_ac6_the_full_table_names_each_question_on_the_release(capsys):
         assert verified == f"{qid} ({LATEST[doc_id]})"
 
 
-def test_ac6_readme_states_147_documents_38_families_127_open(shipped):
+def test_ac6_readme_states_the_documents_families_and_open_ones(shipped):
     docs = shipped.documents
     open_docs = [d for d in docs if d.access == "open"]
     families = {d.family for d in docs}
-    assert (len(docs), len(families), len(open_docs)) == (147, 38, 127)
+    # T113 (2026-12-27) five DMTF white papers
+    assert (len(docs), len(families), len(open_docs)) == (152, 38, 132)
     # the gated, member and NDA documents are untouched
     assert len(docs) - len(open_docs) == 20
     text = README.read_text(encoding="utf-8")
@@ -492,5 +494,5 @@ def test_ac6_readme_states_147_documents_38_families_127_open(shipped):
     listed = re.search(r"lists (\d+) documents in (\d+) families", readme)
     opened = re.search(r"The (\d+) open ones", readme)
     assert listed and opened, "the status line no longer states the counts"
-    assert (int(listed.group(1)), int(listed.group(2))) == (147, 38)
-    assert int(opened.group(1)) == 127
+    assert (int(listed.group(1)), int(listed.group(2))) == (152, 38)
+    assert int(opened.group(1)) == 132
