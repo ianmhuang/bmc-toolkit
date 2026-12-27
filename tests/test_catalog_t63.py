@@ -57,15 +57,15 @@ def test_they_left_not_taken():
     for dsp in NEW:
         assert dsp in cat.dmtf_listed()
         assert not cat.dmtf_not_taken_covers(dsp), dsp
-    # T72 (2026-11-09) took three more
-    assert len(cat.dmtf_not_taken) == 130
+    # T72 (2026-11-09) took three more, T113 (2026-12-27) five
+    assert len(cat.dmtf_not_taken) == 125
     text = CATALOG.read_text("utf-8")
     comment = text[text.index("DMTF left out") : text.index("[listings.dmtf]")]
     for dsp in NEW:
         assert dsp not in comment, dsp
     assert "RedPath" not in comment
     flat = " ".join(comment.replace("#", " ").split())
-    assert "PMCI white papers DSP2015, DSP2016 and DSP2037" in flat
+    assert "MCTP overview white paper DSP2016" in flat
 
 
 @pytest.mark.parametrize("dsp", list(NEW))
@@ -125,6 +125,7 @@ def test_readme_counts_the_catalog():
     # in a new family
     # T81.2 (2026-11-17) seventeen RFCs in a new family
     # T94 (2026-12-03) two OBMF documents in a new family
-    assert (total, open_docs, families) == (147, 127, 38)
+    # T113 (2026-12-27) five DMTF white papers
+    assert (total, open_docs, families) == (152, 132, 38)
     assert f"lists {total} documents in {families} families" in readme
     assert f"The {open_docs} open ones" in readme

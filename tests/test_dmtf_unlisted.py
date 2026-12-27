@@ -386,10 +386,11 @@ def test_the_shipped_catalog_carries_the_reviewed_list():
     # the ranges with nothing BMC-related, and candidates not taken yet
     for dsp in ("DSP0801", "DSP1001", "DSP4015", "DSP5001", "DSP-IS0501"):
         assert cat.dmtf_not_taken_covers(dsp), dsp
-    for dsp in ("DSP2054", "DSP2072", "DSP2015", "DSP2090"):
+    for dsp in ("DSP2043", "DSP2072", "DSP2016", "DSP2090"):
         assert cat.dmtf_not_taken_covers(dsp), dsp
-    # taken since (T61, T63, T72): listed, so no longer in the list
+    # taken since (T61, T63, T72, T113): listed, so no longer in the list
     taken = ("DSP0282", "DSP0288", "DSP0293", "DSP2058", "DSP0285", "DSP0294")
+    taken += ("DSP2015", "DSP2037", "DSP2054", "DSP2061", "DSP2067")
     for dsp in taken + ("DSP0220", "DSP0244", "DSP0280"):
         assert dsp in listed and not cat.dmtf_not_taken_covers(dsp), dsp
 

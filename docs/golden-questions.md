@@ -288,6 +288,16 @@ version is the one on the cover of the archived file.
 | G135 | The OBMF-ICP message header: its fields, who the OBMF-ICP Host is, and the generic status codes | OBMF-ICP 1.0.0 | OBMF-ICP 1.0.0, section 4.2, page 17: the OBMF-ICP Host is always the BMC, the OBMF-ICP Device a component it manages (host SoC, bridge, NIC, GPU); section 5.1, Table 3, page 26: byte 0 the OBMF-ICP Channel number (channel zero is reserved for discovery, section 5.15); byte 1 bits [6:0] Status, the response status code when RqResp = 1 and reserved 0 in a request; byte 1 bit [7] RqResp, 0 request, 1 response; bytes 3:2 Size, the payload size in bytes; bytes N:4 Payload, whose size is set by the transport layer message; section 5.2, Table 4, page 26: 0x00-0x3F generic and 0x40-0x7F channel-specific codes; 0x00 Success, 0x01 Invalid command or parameter for this channel, 0x02 Request timeout, 0x03 Channel not ready / busy, 0x04 Channel permanent error, 0x05 Unknown OBMF-ICP Channel / Channel not supported, 0x06 Request size not supported, 0x07-0x3F Reserved | `section OBMF-ICP 4.2`, `table OBMF-ICP --page 26`, `page OBMF-ICP 17` |
 | G136 | The USB interface descriptor of an OBMF-ICP device: class, subclass, protocol and endpoints | OBMF-ICP-USB 1.0 | OBMF-ICP-USB 1.0, section 5, page 9: OBMF-ICP over USB MUST use bInterfaceClass 0xEF (Miscellaneous) with bInterfaceSubClass 0x09, assigned by USB-IF; section 5.1, pages 9-10 (a table with no number): bLength 0x09, bDescriptorType 0x04 (INTERFACE), bAlternateSetting 0x00, bNumEndpoints 0x02, 0x03 or 0x04 (Bulk IN and Bulk OUT mandatory, Interrupt IN and Interrupt OUT optional), bInterfaceClass 0xEF, bInterfaceSubClass 0x09, bInterfaceProtocol 0x01 (this specification, version 1.x), iInterface the index of the string descriptor "OCP OBMF" | `section OBMF-ICP-USB 5.1`, `table OBMF-ICP-USB --page 9`, `page OBMF-ICP-USB 9` |
 
+## Catalog additions of 2026-12-27
+
+| # | Question | Document | Where the answer is | Commands |
+|---|---|---|---|---|
+| G137 | Which DMTF specifications make up PLDM, and which papers model a device in it | DSP2015 2.3.0 | DSP2015 2.3.0, section 10.2.1, pages 24-25: PLDM Base DSP0240, over MCTP DSP0241, IDs and Codes DSP0245, State Set DSP0249, FRU Data DSP0257, SMBIOS Data Transfer DSP0246, BIOS Control and Configuration DSP0247, Platform Monitoring and Control DSP0248, Firmware Update DSP0267, Redfish Device Enablement DSP0218, File Transfer DSP0242; modeling: NIC DSP2054, Accelerator DSP2061, CXL Memory DSP2067, Host SoC DSP2070 (not on DMTF's published page on 2026-12-22) | `section DSP2015 10.2.1`, `page DSP2015 24 --to 25` |
+| G138 | The bytes of a Get Endpoint UUID request over SMBus and of its response | DSP2037 1.0.0 | DSP2037 1.0.0, section 4.1.2.1, Table 19, page 21: destination slave address 0x92, command code 0x0F, byte count 8, source slave address 0x21; destination EID 0x0A, source EID 0x08, SOM 1, EOM 1, packet sequence 3, TO 1, message tag 3; message type 0 (MCTP Control); Rq 1, D 0, instance ID 25, command code 03 (Get Endpoint UUID); PEC 0x89; section 4.1.2.2, Table 20, page 22: 0x20, 0x0F, byte count 25, 0x93; destination EID 0x08, source EID 0x0A, sequence 0, TO 0, tag 3; Rq 0, instance ID 25, command code 03, completion code 00, then the 16 UUID bytes 07 75 C0 52 19 D4 E0 11 4D BC 00 A0 C9 00 00 00; PEC 0xC7. An example: DSP0236 defines the command, DSP0237 the binding | `section DSP2037 4.1.2`, `table DSP2037 --page 21`, `table DSP2037 --page 22`, `render DSP2037 --page 21`, `render DSP2037 --page 22` (the Byte n labels and the Rq, D and R bits) |
+| G139 | Which PLDM entity type a NIC and its parts take | DSP2054 1.0.0 | DSP2054 1.0.0, section 6.4, Table 2, page 22: communication channel 6, NIC 68 (62 when it is a LOM, note 1), network controller 144, connector 185, cable 187, QSFP module 214, Ethernet port 300; notes 2 to 5: the port type follows the network in use and the module type the module fitted, Ethernet and QSFP being examples; the values are DSP0249's | `section DSP2054 6.4`, `table DSP2054 --page 22`, `page DSP2054 22` |
+| G140 | Which PLDM entity type an accelerator card, its accelerator and its memory take | DSP2061 1.0.1 | DSP2061 1.0.1, section 5.5, Table 1, page 19: accelerator card 68, accelerator 149, memory module 66, chosen from DSP0249 | `section DSP2061 5.5`, `table DSP2061 --page 19` |
+| G141 | Which PLDM entity types model a CXL memory device | DSP2067 1.0.0 | DSP2067 1.0.0, section 7.4, Table 2, page 22: CMB 65 (memory board), CMM 66 (memory module), CXL memory controller 143, PMIC 124 (DC-DC converter), memory slot 186, memory module such as a DIMM 66, memory media such as a DRAM die 142 (memory chip), memory unit such as a rank 11; the paper is not consistent about the DIMM: its example PDRs (Tables 18 and 19, pages 44-45) print 144 | `section DSP2067 7.4`, `table DSP2067 --page 22`, `table DSP2067 --page 44` |
+
 ## OpenBMC
 
 | # | Question | Document | Where the answer is | Commands |
@@ -431,3 +441,16 @@ entries, 9 and 16, 18 and 30 bookmark entries); `table` finds all 87
 numbered tables of OBMF-ICP 1.0.0, and G135 and G136 verify the 1.0
 releases. The USB binding's tables carry no number, which its limits
 record. `check` reports both as having no publisher listing.
+
+On 2026-12-27 five DMTF white papers left `not_taken`: DSP2015 (PMCI
+architecture, 1.0.0 to 2.3.0), DSP2037 (MCTP packets and NC-SI over
+MCTP) and the PLDM modeling papers DSP2054 (NIC), DSP2061 (accelerator,
+1.0.0 and 1.0.1) and DSP2067 (CXL memory). Their notes say that the
+specifications hold the definitions. DSP2016, a 2007 overview of MCTP,
+stays out: DSP0236 covers it. All ten versions fetch via direct, print
+their version on the cover (DSP2015 1.0.0 prints 1.0.0a) and extract with
+an Outline (the newest ones: 29 pages and 32 entries, 41 and 78, 54 and
+67, 39 and 70, 46 and 79).
+`table` was run over every page of the newest versions and compared with
+the pages; the limits name what it reads wrongly, mostly PDR diagrams
+drawn as boxes. G137 to G141 verify the newest versions.

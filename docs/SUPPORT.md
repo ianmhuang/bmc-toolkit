@@ -69,6 +69,8 @@ python skills/bmc-spec/scripts/bmcspec.py catalog --table --by-family --golden d
 | `DSP0291` PCIe® Management Interface (PCIe-MI®) over MCTP Binding Specification | open | 1.0.0 | PASS | - |
 | `DSP0282` Memory-Mapped Buffer Interface (MMBI) Specification | open | 1.1.0 | PASS | Rows of Table 1 that a page break cuts (bytes 6 and 24) print without their byte number, the PDF drawing no left rule for those parts. Read them with page (pages 15-17). |
 | `DSP0280` PMCI Test Tools Interface and Design Specification | open | 1.1.0 | PASS | - |
+| `DSP2015` Platform Management Communications Infrastructure (PMCI) Architecture White Paper | open | 2.3.0 | PASS | In 2.3.0 the stack diagrams (Figures 1 to 7, pages 16 and 19-22) are drawings: table finds nothing there; look at them with render. |
+| `DSP2037` MCTP Packets and NC-SI over MCTP Overview | open | 1.0.0 | PASS | The packet tables (Tables 13, 14, 16 and 19 to 32) print without the Byte n labels, which stand left of the boxes, and the Rq, D and R bits of Tables 19 to 26 print in one cell: look at them with render. In sections 1.3 and 1.4 (pages 10-11) the term and its definition print as one column. |
 
 ## Platform Level Data Model
 
@@ -88,6 +90,9 @@ python skills/bmc-spec/scripts/bmcspec.py catalog --table --by-family --golden d
 | `DSP0251` Platform Level Data Model (PLDM) Platform Descriptor Record (PDR) Specification | open | 1.0.0 | PASS | - |
 | `DSP0293` Standards Body and Vendor Header Registry | open | 1.0.0 | PASS | - |
 | `DSP0220` Field Replaceable Unit (FRU) Data Specification | open | 1.0.1 | PASS | Table 1 (page 13): the first column, Component, is a cell spanning several rows and is not read; table prints the other three columns without the header row and the FRU File(s) row. |
+| `DSP2054` PLDM NIC Modeling | open | 1.0.0 | PASS | PDR diagrams drawn as several boxes (pages 19-21, 32, 36, 38, 41, 42, 44, 45, 47-50, 52 and 53) print as one table per box, without the box that holds the title and mostly without a caption. A table under another figure can print that figure's caption: on page 43 the Port #2 table is Figure 23 but prints Figure 22, and the first boxes of Figures 4, 21, 25 and 31 (pages 21, 42, 44 and 47) print the caption above them. Read these pages with page or render. The turned column heads of Table 4 (page 25) print scrambled; its rows are right. |
+| `DSP2061` PLDM Accelerator Modeling | open | 1.0.1 | PASS | In 1.0.1, PDR diagrams drawn as several boxes (pages 27, 31, 32, 34, 36 and 37) print as one table per box, mostly without a caption; the first boxes of Figures 18 and 28 (pages 32 and 37) print the caption of the figure above them. Figure 5 (page 19) prints its two PDRs side by side with their rows mixed. Read these pages with page or render. The turned column heads of Table 3 (page 21) print scrambled; its rows are right. |
+| `DSP2067` PLDM CXL Memory Modeling | open | 1.0.0 | PASS | Figure 7 (page 24, the enumeration scheme) is not read as a table: page prints it. Figure 6 (page 22) prints as two tables, the first with the sentence above it as its caption. Table 18 (page 44) prints its caption as -. |
 
 ## Security Protocol and Data Model
 
