@@ -113,9 +113,16 @@ every line about that as a `note:`, and one that cannot be read is left
 out; `--only` skips them. When the entry also names `searched_with_from`,
 a version the catalog lists before that one is searched alone, with
 `note: <companion> not searched: it goes with <document> from <version>`
-(DSP0248 1.3.1 and DSP0251). `page` prints at most 10 pages per call
-(`--max-pages`). Each printed page and each rendered page comes with a
-`cite:` line: family, document and version, the sections the page spans
+(DSP0248 1.3.1 and DSP0251). On a document whose catalog entry sets
+`notes_when_reading` (the DMTF white papers), `find`, `section`, `page` and
+`table` print `note: DOC: <its notes>` after their output, before the line a
+due Freshness Check may add. It says that the definitions are in the
+specifications; a command that fails does not print it.
+`catalog DOC` prints the document's notes whether or not the entry sets it,
+and a version's own notes on a `notes:` line under that version.
+`page` prints at most 10 pages per call (`--max-pages`).
+Each printed page and each rendered page comes with a `cite:` line:
+family, document and version, the sections the page spans
 (the one in force at its top, then every one whose heading is on the
 page, joined by `; `; `page --section X` prints the same line for each
 page it reads as `page N` would), PDF page, the printed line range as

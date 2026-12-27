@@ -77,8 +77,11 @@ may name companions in `searched_with` (errata, specification updates)
 that `find` searches together with it; `searched_with_from` names the first
 of its versions they go with (DSP0248: `1.4.0`, the version that moved the
 PDR definitions to DSP0251), so reading an earlier version searches it
-alone. It also takes a `listing` (`dmtf:<DSP>`, implied for DMTF
-documents; `nvme:<slug>` of the nvmexpress.org API;
+alone. A document whose terms other documents define (a white paper) sets
+`notes_when_reading = true`, which needs `notes`: the reading commands then
+print those notes after their output.
+A document also takes a `listing` (`dmtf:<DSP>`, implied for DMTF documents;
+`nvme:<slug>` of the nvmexpress.org API;
 `ocp:<project page>|<description prefix>`; `rfc:<number>`, the number
 without a leading zero, implied for an `RFCnnnn` document of a family
 whose publisher is IETF) that `check` and `refresh` consult. `refresh` prints

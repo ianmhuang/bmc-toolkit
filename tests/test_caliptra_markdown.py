@@ -51,7 +51,8 @@ def test_caliptra_2_1_is_a_wip_markdown_version_pinned_to_a_commit(shipped):
 def test_catalog_lists_2_1_first_as_md_and_wip(capsys):
     code, out = run(capsys, "catalog", "CALIPTRA")
     assert code == 0
-    rows = out.split("versions:\n", 1)[1].splitlines()
+    body = out.split("versions:\n", 1)[1].splitlines()
+    rows = [ln for ln in body if ln.startswith("\t")]  # not a version's notes
     assert rows[0].split("\t")[1:5] == ["2.1", "2026-09-17", "md", "wip"]
     assert rows[1].split("\t")[1:5] == ["2.0", "2025-07-31", "pdf", "published"]
 

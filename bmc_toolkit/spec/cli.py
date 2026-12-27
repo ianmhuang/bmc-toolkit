@@ -415,6 +415,9 @@ def cmd_catalog(args: argparse.Namespace) -> int:
                 f"\t{v.version}\t{v.published}\t{v.type}\t{flag}\t{v.url or '-'}"
                 f"\t{v.access}"
             )
+            if v.notes:
+                # spaces: a line that starts with a tab is a version's row
+                print(f"    notes: {v.notes}")
         return EXIT_OK
     docs = catalog.documents
     if args.family is not None:
@@ -1604,7 +1607,8 @@ def _open_version(
     except (search_mod.SearchError, md_mod.MarkdownError) as exc:
         print(f"cannot read {holding.document} {holding.version}: {exc}")
         return None, doc, EXIT_ERROR
-    args.fresh_doc = doc  # main() runs the Freshness Check after the output
+    # main() prints its notes and runs the Freshness Check after the output
+    args.fresh_doc = doc
     args.answered = [version]  # the Notes are served by it
     return version, doc, EXIT_OK
 
@@ -2885,6 +2889,16 @@ def _pldm_tree(args: argparse.Namespace) -> tuple[code_mod.Tree, str]:
 COMMANDS["invocation"] = lambda args: invocation_mod.cmd_invocation(args, _pldm_tree)
 
 
+def _notes_when_reading(args: argparse.Namespace) -> None:
+    """After the output of a command that quotes a document: the document's
+    notes, when its catalog entry says the reader must see them."""
+    doc = getattr(args, "fresh_doc", None)
+    if args.command not in ("find", "section", "page", "table") or doc is None:
+        return
+    if doc.notes_when_reading:
+        print(f"note: {doc.id}: {doc.notes}")
+
+
 def _check_when_due(args: argparse.Namespace) -> None:
     """After a reading command's output: the Freshness Check of the document
     it answered from, when the last one is older than ``freshness_days``,
@@ -2938,6 +2952,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         code = notes_mod.run(COMMANDS[args.command], args)
         if code == EXIT_OK:
+            _notes_when_reading(args)
             _check_when_due(args)
         return code
     except CatalogError as exc:
