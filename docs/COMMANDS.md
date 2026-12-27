@@ -561,10 +561,10 @@ such a change of paths while it lies outside the directories.
 works on a held tree in place and needs the network only for the files it
 adds: `note: <repo> <commit7> now also holds P`, or `already holds P`. The
 tree keeps them when it is cloned again or the entry's paths change; a tree
-of another commit starts with the entry's paths. An older version
-of the tool that does not know the `added` list drops it when it rewrites
-the file. A path that is absolute, holds `..` or a glob, or is not in the commit exits
-2 and leaves the tree as it was, as does any path for an entry whose
+of another commit starts with the entry's paths. An older version of the
+tool that does not know the `added` list drops it when it rewrites the
+file. A path that is absolute, holds `..` or a glob, or is not in the commit
+exits 2 and leaves the tree as it was, as does any path for an entry whose
 `sparse` are patterns (`openbmc`). A repository held whole prints `holds the
 whole repository; nothing to add`. `code` asks git (`git ls-tree`) about a
 file it does not find, and prints this `clone` command when the commit has
