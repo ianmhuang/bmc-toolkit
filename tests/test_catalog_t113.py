@@ -83,7 +83,8 @@ def test_a_not_taken_entry_naming_one_is_refused(tmp_path, dsp):
     path = tmp_path / "catalog.toml"
     bad = text.replace('"DSP2016",', f'"DSP2016", "{dsp}",', 1)
     path.write_text(bad, "utf-8")
-    with pytest.raises(CatalogError, match=dsp):
+    refusal = f"'{dsp}' is the listing of {dsp}, which the catalog takes"
+    with pytest.raises(CatalogError, match=refusal):
         load_catalog(path)
 
 

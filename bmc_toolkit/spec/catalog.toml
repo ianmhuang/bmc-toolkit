@@ -5329,7 +5329,7 @@ type = "pdf"
 published = "2026-04-10"
 
 # DMTF white papers on PMCI and on modelling devices in PLDM; every URL
-# fetched and its cover read 2026-12-22.
+# fetched and its cover read 2026-12-27.
 
 [[documents]]
 id = "DSP2015"
