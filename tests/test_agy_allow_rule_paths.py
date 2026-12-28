@@ -111,7 +111,7 @@ def test_main_refuses_a_unc_path_with_a_message(module, capsys):
     assert "local" in err
 
 
-@pytest.mark.parametrize("prefix", ["\\\\?\\", "\\\\.\\", "//?/"])
+@pytest.mark.parametrize("prefix", ["\\\\?\\", "//?/"])
 def test_a_long_form_local_path_is_not_called_a_network_path(module, prefix):
     """PR #159 F1: ``\\\\?\\C:\\...`` is refused like a UNC path, but the
     message says what it is."""

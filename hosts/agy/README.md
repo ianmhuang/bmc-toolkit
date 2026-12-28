@@ -56,8 +56,9 @@ The rule allows one call of the installed launcher by its absolute path and
 nothing else: a command that adds `;`, `&&`, `|`, a line break, a
 redirection, `$(...)`, a backtick, or a backslash before a quote outside
 quotes is refused, and so is a `bmcspec.py` anywhere else. A launcher path
-with a space or a backslash is allowed only in quotes. `rules/AGENTS.md` tells the model to
-write its calls that way. Run `allow_rule.py` again if your home folder
+with a space or a backslash is allowed only in quotes, and so is an argument
+with a character such as `,` or `@`, which PowerShell reads in its own way.
+`rules/AGENTS.md` tells the model to write its calls that way. Run `allow_rule.py` again if your home folder
 moves. What counts as one command depends on the shell agy runs it in; the
 rule was checked with agy on Windows and in bash on Linux. cmd.exe, which
 does not treat single quotes as quotes, was not tried.
@@ -65,8 +66,9 @@ does not treat single quotes as quotes, was not tried.
 Some install paths get no rule, because a shell would read the quoted path
 as another file. On Windows that is a path starting with two separators: a
 network (UNC) path such as `\\server\share\...` (a home folder on a mapped
-network drive may resolve to one) or a path past 260 characters, which
-Python may give in its long `\\?\C:\...` form. On any system it is a path
+network drive may resolve to one), a path past 260 characters, which
+Python may give in its long `\\?\C:\...` form, or a device path
+(`\\.\...`, `\\?\Volume{...}\...`). On any system it is a path
 holding `$`, a backtick, `"`, a typographic quote (U+2018 to U+201E) or a
 control character, and on Linux and macOS also a backslash. For those
 `allow_rule.py` says why on stderr, prints no rule and exits with 1.
@@ -74,7 +76,10 @@ control character, and on Linux and macOS also a backslash. For those
 happens when the home folder's own path is one of these, for example a home
 folder redirected to a share or a user name holding `$`. agy then asks
 before each helper call, and `agy -p` refuses the calls; with a home folder
-on a local drive at a plain path, the rule works.
+on a local drive at a plain path, the rule works. agy takes the home folder
+from the environment, so it can be given such a one: set `HOME` and
+`USERPROFILE` to it both for `agy plugin install` and for agy itself, which
+then keeps its settings there. Our measurements on Windows run that way.
 
 In agy's default `agentMode` every command outside the sandbox also waits
 for a model review, about 20 s per helper call in our measurement, allow
