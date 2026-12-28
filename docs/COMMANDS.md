@@ -46,6 +46,8 @@ bmcspec schema DSP8013 RedfishInteroperabilityProfile --definition ReadRequireme
 bmcspec repos --topic redfish                # repositories and held Code Trees
 bmcspec clone bmcweb                         # default branch, shallow
 bmcspec clone pldm --release 2.18.0          # the commit OpenBMC 2.18.0 ships
+bmcspec clone linux-stable --ref v7.3.4 --path drivers/usb/gadget   # one more directory
+bmcspec repos --kernels --release 2.18.0     # the kernel each platform layer builds
 bmcspec grep bmcweb CurrentPowerState --context 2
 bmcspec code bmcweb redfish-core/lib/chassis.hpp --lines 160-175
 bmcspec prune                # list superseded Code Trees; --yes removes them
@@ -503,7 +505,8 @@ entry, or any `openbmc/<name>` when the catalog does not list it), a
 shallow checkout at one commit under `code/<repo>/<commit>/` with a
 `.bmc-tree.json` recording the URL, the commit, how it was reached (the
 default branch, a `--ref` branch/tag/commit, or a `--release`), the paths
-checked out (`sparse`, `[]` for the whole repository) and when. The
+checked out (`sparse`, `[]` for the whole repository; `added`, what
+`--path` added) and when. The
 catalog also lists libraries OpenBMC recipes fetch from other projects
 (`libspdm`, `ipmitool`, ...); `--release` pins them like the rest.
 `--release L` resolves an OpenBMC release: `openbmc/openbmc` is fetched at
@@ -551,7 +554,32 @@ origin), `clone` exits 1, the old paths are put back (the message says
 so when that fails too) and the next `clone` tries again. A checkout of
 directories uses git's sparse index, so a file name Windows reserves
 (`include/soc/arc/aux.h` in the 6.6 kernel) stops neither the clone nor
-such a change of paths while it lies outside the directories. For the
+such a change of paths while it lies outside the directories.
+
+`--path P`, repeatable, checks out more directories of the commit the
+`clone` reaches, besides the entry's; a file stands for its directory. It
+works on a held tree in place and needs the network only for the files it
+adds: `note: <repo> <commit7> now also holds P`, or `already holds P`. The
+tree keeps them when it is cloned again or the entry's paths change; a tree
+of another commit starts with the entry's paths. An older version of the
+tool that does not know the `added` list drops it when it rewrites the
+file. A path that is absolute, holds `..` or a glob, or is not in the commit
+exits 2 and leaves the tree as it was, as does any path for an entry whose
+`sparse` are patterns (`openbmc`). A repository held whole prints `holds the
+whole repository; nothing to add`. `code` asks git (`git ls-tree`) about a
+file it does not find, and prints this `clone` command when the commit has
+it.
+
+`repos --kernels --release L` (or the `config.toml` default Release) reads
+the recipes of release L, without cloning a kernel, and prints one line for
+each that fetches its kernel through the `KSRC` variable, as OpenBMC's
+platform layers do: recipe, repository id or `URL (not in catalog)`,
+branch, full commit, `LINUX_VERSION`, separated by tabs, `-` for a value
+the recipe does not set. `KSRC` recipes only: meta-raspberrypi and
+`linux-yocto` name theirs otherwise. On `repos`, `--release` goes only with
+`--kernels`, and `--kernels` not with `--topic` or `--search`; either exits 2.
+
+For the
 `openbmc` repository itself `--release L` is the same as `--ref L`. A
 vendor tree (a catalog entry with an `owner`, see
 [CATALOG.md](CATALOG.md#code-trees)) is never guessed: an unlisted id
@@ -900,3 +928,9 @@ temporary files (see above).
 - Runs `git` as a subprocess for `clone` (shallow, one commit; `--filter=blob:none --sparse` for the `openbmc` repository and for `linux`, which is held only for `Documentation/` and the BMC-facing driver directories), `grep` (`git grep`), `git rev-parse HEAD` in a user checkout for `grep`, `code` and `invocation --subcommand` (the commit their cite names; on a Library tree `code` reads the files only), and `git ls-remote --tags` on the `openbmc` repository for `check`; `gh search code` for `repos --search`. The plugin's `SessionStart` hook runs `pip install` of `requirements.txt` from PyPI into the plugin's data directory, once, and again only when the content of `requirements.txt` changes. Nothing else is executed, and nothing is re-uploaded or redistributed. `BMC_TOOLKIT_DATA`, when set, replaces the plugin's data directory for any Host: the hook installs into its `site-packages` and the launcher looks there. In agy the adapter's hook installs into `~/.bmc-toolkit/agy/<platform>-py<version>` unless it is set ([hosts/agy/README.md](../hosts/agy/README.md)). `repos --search` searches the openbmc organisation only, not the external libraries the catalog lists (`libspdm`, `ipmitool`, ...). `clone` fetches from the URL of the catalog entry: GitHub, but Codeberg for `ipmitool` and git.kernel.org for `i2c-tools` and `ethtool`. `refresh` over the whole catalog runs `git ls-remote --tags` on the URL of each entry with `tag_seen`, which downloads no tree. For an entry with `release_tag`, `clone --release` also runs `git ls-remote --tags` on that URL when fetching the tag fails, to say whether the tag is missing. The vendor kernels `aspeed-linux` and `nuvoton-linux` are cloned sparse like `linux` (its directories plus the vendor's arch, dts and soc ones), and the vendor SDK layers `aspeed-openbmc` and `nuvoton-openbmc` hold only `meta-<vendor>*` and `meta-evb`. `nuvoton-igps` holds only its text files (scripts, XML layouts, notes), not the prebuilt images beside them. `libspdm` holds `include/`, `library/`, `os_stub/`, `doc/` and `cmake/` (toolchain files, from 4.0.0 on), not `unit_test/` (about 7.5 MB instead of 60 MB at `main` in 2026-11).
 - `clone` writes only under the Library's `code/` directory: `code/<repo>/<commit>/` plus a temporary `.tmp-<pid>-<token>` directory that is removed on failure, and `code/<repo>/.lock` while it runs. A user checkout named in `config.toml` is only read. `prune --yes` removes superseded trees, `.tmp-*` and `.part` leftovers, `.lock.takeover` files older than five minutes (a take-over creates one) and stale `.lock` files under `code/` and `specs/` and at the Library root, nothing else.
 - `check` writes `freshness.json` at the Library root, and so does a reading command that ran the due check; `fetch` and `status` stamp the reminder there (`reminded_at`) when they print the note. `refresh --write` is the one command that writes outside the Library: it inserts version entries into the catalog file it was given (`--catalog`, or the shipped `bmc_toolkit/spec/catalog.toml`).
+
+The `git` calls include two of `--path`: `clone --path` fetches the files of
+the directories it adds from the tree's origin, and `code` runs `git
+ls-tree` on the held commit, without the network, for a file it does not
+find in a Library tree. `repos --kernels` fetches the `openbmc` recipes as
+`clone --release` does.

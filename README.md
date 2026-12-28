@@ -167,8 +167,8 @@ Exit codes, `--wait` (several conversations can share one Library), flags, outpu
   unless `config.toml` says `[library] notes = true`, then keeps the answer in
   `notes.jsonl` and serves it again, unverified and marked as such
   ([docs/COMMANDS.md](docs/COMMANDS.md#notes)).
-- Runs `git` as a subprocess for `clone`, `grep`, and with a user checkout
-  `code` and `invocation --subcommand` (reading its `HEAD`); for `check`,
+- Runs `git` as a subprocess for `clone`, `grep`, `code` on a file it does not find, and with
+  a user checkout `code` and `invocation --subcommand` (reading its `HEAD`); for `check`,
   `git ls-remote --tags` on openbmc when `config.toml` pins a `release`, and for `refresh` on the external repositories;
   `gh search code` for `repos --search`; `clone` writes only under the Library's
   `code/` directory. The `SessionStart` hook runs `pip install` of `requirements.txt`
