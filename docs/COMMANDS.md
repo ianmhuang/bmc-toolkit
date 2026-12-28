@@ -576,7 +576,8 @@ each that fetches its kernel through the `KSRC` variable, as OpenBMC's
 platform layers do: recipe, repository id or `URL (not in catalog)`,
 branch, full commit, `LINUX_VERSION`, separated by tabs, `-` for a value
 the recipe does not set. `KSRC` recipes only: meta-raspberrypi and
-`linux-yocto` name theirs otherwise.
+`linux-yocto` name theirs otherwise. On `repos`, `--release` goes only with
+`--kernels`, and `--kernels` not with `--topic` or `--search`; either exits 2.
 
 For the
 `openbmc` repository itself `--release L` is the same as `--ref L`. A

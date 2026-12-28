@@ -4,10 +4,12 @@ the kernel of each platform layer of a Release. ``file://`` remotes only.
 """
 
 import json
+from types import SimpleNamespace
 
 import pytest
 
 from bmc_toolkit.spec import catalog as catalog_mod
+from bmc_toolkit.spec import cli
 from bmc_toolkit.spec import code as code_mod
 from bmc_toolkit.spec.cli import main
 from tests.conftest import MINI_CATALOG
@@ -178,6 +180,13 @@ def test_added_paths_survive_later_clones_and_a_changed_catalog(world):
     assert world.meta(sha)["added"] == ["drivers/usb/gadget"]
 
 
+def test_the_note_names_the_catalogs_old_path_inside_an_added_one(world):
+    world.run("clone", "linux", "--path", "net")
+    code, out = world.run("clone", "linux", sparse='["drivers/i2c"]')
+    assert code == 0
+    assert "the catalog's paths (drivers/i2c) instead of (net/mctp)" in out
+
+
 def test_a_catalog_that_wants_everything_drops_the_added_paths(world):
     sha = world.commits[1]
     world.run("clone", "linux", "--path", "drivers/usb/gadget")
@@ -262,6 +271,54 @@ def test_code_names_the_clone_that_fetches_the_file(world, how):
     assert world.run(*command)[0] == 0
     code, out = world.run(*argv)
     assert code == 0 and "int gadget;" in out
+
+
+@pytest.mark.parametrize("how", ["--ref v1", "--release 1.0"])
+def test_code_without_a_flag_names_the_tree_it_read(world, how):
+    world.run("clone", "linux", *how.split())
+    argv = ["code", "linux", "drivers/usb/gadget/composite.c"]
+    command = world.run(*argv)[1].strip().rpartition("run: bmcspec ")[2].split()
+    assert command == ["clone", "linux", *how.split(), "--path", "drivers/usb/gadget"]
+    assert world.run(*command)[0] == 0
+    code, out = world.run(*argv)
+    assert code == 0 and f"linux {world.commits[0][:7]}" in out
+    assert [t.commit for t in code_mod.CodeLibrary(world.root).trees("linux")] == [
+        world.commits[0]
+    ]
+
+
+def test_code_names_a_superseded_tree_by_its_commit(world):
+    world.run("clone", "linux", "--ref", "v1")
+    library = code_mod.CodeLibrary(world.root)
+    tree = library.trees("linux")[0]
+    tree.superseded_by = "f" * 40
+    library.write_tree(tree)
+    argv = ["code", "linux", "drivers/usb/gadget/composite.c"]
+    command = world.run(*argv)[1].strip().rpartition("run: bmcspec ")[2].split()
+    assert command[2:4] == ["--ref", world.commits[0]]
+    assert world.run(*command)[0] == 0
+    assert world.run(*argv)[0] == 0
+
+
+@pytest.mark.parametrize("path", ["README", "net/mctp/route.c"])
+def test_code_names_no_clone_for_a_file_missing_from_a_held_directory(world, path):
+    world.run("clone", "linux")
+    (world.tree(world.commits[1]) / path).unlink()
+    code, out = world.run("code", "linux", path)
+    assert code == 2 and "run:" not in out and "is not a file in" in out
+
+
+def test_code_quotes_a_directory_with_a_space(world):
+    class Args:
+        path = "a b/c.c"
+        ref, release = "v1", None
+
+    name = code_mod.Provenance("ref", "v1")
+    tree = code_mod.Tree("linux", "", "a" * 40, world.root, name, sparse=("net/mctp",))
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(code_mod, "left_out", lambda tree, path: "a b")
+        said = cli._not_checked_out(Args, tree, SimpleNamespace(id="linux"))
+    assert said.endswith('--ref v1 --path "a b"')
 
 
 @pytest.mark.parametrize("path", ["drivers/usb/none.c", "drivers/usb", "net/mctp"])

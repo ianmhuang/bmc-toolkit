@@ -381,6 +381,7 @@ class CodeLibrary:
         wanted = tuple(sparse)
         if same_paths(tree.sparse, wanted):
             return None
+        recorded = tree.sparse if tree.added else None
         if not wanted or has_patterns(wanted):
             tree.added = ()  # the whole repository, or no directories to add to
         both = _outermost(wanted + tree.added) if tree.added else wanted
@@ -392,7 +393,9 @@ class CodeLibrary:
         self.write_tree(tree)
         if not changed:
             return None  # an unrecorded tree that already had them
-        old = tuple(path for path in before if path not in tree.added)
+        # an added directory may hold one of the catalog's old paths, and git
+        # then lists only the outer one
+        old = before if recorded is None else recorded
         return (
             f"note: {tree.label} now holds the catalog's paths "
             f"({_paths_text(wanted)}) instead of ({_paths_text(old)})"
@@ -869,7 +872,8 @@ def _kind_in_commit(tree: Tree, path: str) -> str | None:
 
 def left_out(tree: Tree, rel: str) -> str | None:
     """The directory of a file that the commit has and the checkout leaves
-    out; None for any other path."""
+    out; None for any other path, a file missing from a directory that is
+    checked out included."""
     if not tree.sparse:
         return None
     try:
@@ -878,7 +882,10 @@ def left_out(tree: Tree, rel: str) -> str | None:
             return None
     except CodeError:
         return None
-    return clean.rpartition("/")[0]
+    directory = clean.rpartition("/")[0]
+    if not directory or _under(directory, tree.sparse + tree.added):
+        return None  # every checkout holds the files at the top
+    return directory
 
 
 def _recorded_sparse(value) -> tuple[str, ...] | None:

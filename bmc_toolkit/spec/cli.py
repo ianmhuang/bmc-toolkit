@@ -2579,10 +2579,25 @@ def _not_checked_out(args, tree: code_mod.Tree, repo) -> str | None:
     )
     if code_mod.has_patterns(tree.sparse):
         return f"{text}: {code_mod.patterns_text(repo.id)}"
-    named = f" --ref {args.ref}" if args.ref else ""
-    if args.release:
-        named = f" --release {args.release}"
+    if " " in directory:
+        directory = f'"{directory}"'
+    named = _clone_name(args, tree)
     return f"{text}; run: bmcspec clone {repo.id}{named} --path {directory}"
+
+
+def _clone_name(args, tree: code_mod.Tree) -> str:
+    """The flag that makes ``clone`` reach the tree a command read. Without
+    a flag a command may have read a tree held only under a ref or a
+    release, which a plain ``clone`` would not find."""
+    if args.ref:
+        return f" --ref {args.ref}"
+    if args.release:
+        return f" --release {args.release}"
+    if tree.superseded:
+        return f" --ref {tree.commit}"  # its name reaches a newer tree
+    if tree.provenance.kind in ("ref", "release"):
+        return f" --{tree.provenance.kind} {tree.provenance.name}"
+    return ""
 
 
 def cmd_code(args: argparse.Namespace) -> int:
