@@ -93,6 +93,26 @@ def test_without_a_copy_it_says_where_to_get_it_and_which_file(lib, capsys, argv
     assert not lib.exists()
 
 
+@pytest.mark.parametrize("argv", READING, ids=lambda a: a[0])
+def test_an_offline_library_gets_the_same_instruction(lib, capsys, argv):
+    lib.mkdir()
+    (lib / "config.toml").write_text("[library]\noffline = true\n", "utf-8")
+    code, out = _run(capsys, *argv)
+    assert code == 2
+    assert f"Open in a browser: {PAGE}" in out
+    assert out.splitlines()[-1] == f"Then run: {ADD}"
+    assert "bmcspec fetch" not in out
+
+
+def test_an_offline_library_says_the_same_of_a_gated_version(lib, capsys):
+    lib.mkdir()
+    (lib / "config.toml").write_text("[library]\noffline = true\n", "utf-8")
+    code, out = _run(capsys, "page", "PMBUS-II", "1")
+    assert code == 2
+    assert out.startswith("PMBUS-II 1.5 is gated: the tool does not download it.")
+    assert "config.toml: offline" not in out
+
+
 def test_a_registered_copy_is_skipped_not_refused(lib, capsys, tmp_path, monkeypatch):
     monkeypatch.setattr("bmc_toolkit.spec.cli.CLIENT_FACTORY", lambda: None)
     pdf = tmp_path / "usb_20.pdf"

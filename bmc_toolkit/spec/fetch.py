@@ -141,12 +141,17 @@ class Outcome:
     attempts: tuple[str, ...] = ()
 
 
+def shell_quote(value: str) -> str:
+    """A version as a printed command takes it: quoted when it has a space."""
+    return f'"{value}"' if " " in value else value
+
+
 def manual_instruction(library: Library, doc: Document, ver: Version) -> str:
     if doc.fetch == "manual" and ver.open and ver.url:
         # Free, but the publisher's download is not the document itself (a
         # ZIP around it): the version's notes say which file to take, and
         # saving the download under the Library's own name would be wrong.
-        version = f'"{ver.version}"' if " " in ver.version else ver.version
+        version = shell_quote(ver.version)
         lines = [f"Open in a browser: {ver.url}"]
         if ver.notes:
             lines.append(ver.notes)

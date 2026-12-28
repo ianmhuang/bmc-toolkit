@@ -483,15 +483,11 @@ def _by_hand_message(library: Library, doc: Document, ver) -> str:
     if newest is not None:
         lines.append(
             f"newest open version: {newest.version}; fetch it with "
-            f"--version {_shell_quote(newest.version)}"
+            f"--version {fetch_mod.shell_quote(newest.version)}"
         )
     else:
         lines.append("no open version is listed")
     return "\n".join(lines)
-
-
-def _shell_quote(value: str) -> str:
-    return f'"{value}"' if " " in value else value
 
 
 def _held(library: Library, doc: Document, ver, force: bool) -> bool:
@@ -1376,12 +1372,12 @@ def _not_ready(holding, state: str) -> int:
 
 
 def _fetch_hint(name: str, version: str | None) -> str:
-    flag = f" --version {_shell_quote(version)}" if version else ""
+    flag = f" --version {fetch_mod.shell_quote(version)}" if version else ""
     return f"run: bmcspec fetch {name}{flag}"
 
 
 def _extract_hint(name: str, version: str | None) -> str:
-    flag = f" --version {_shell_quote(version)}" if version else ""
+    flag = f" --version {fetch_mod.shell_quote(version)}" if version else ""
     return f"run: bmcspec extract {name}{flag}"
 
 
@@ -1531,6 +1527,11 @@ def _ready_holding(
             )
         )
         return None, doc, EXIT_ACTION
+    # Said before the Library's offline setting is: how to register a version
+    # the tool never downloads needs no network, and `fetch` would only say it.
+    if _by_hand(doc, ver) and (fallback is None or not offline):
+        print(_by_hand_message(library, doc, ver))
+        return None, doc, EXIT_ACTION
     if offline:
         if fallback is not None:
             print(
@@ -1542,9 +1543,6 @@ def _ready_holding(
             f"{name} {ver.version} is not in the Library (config.toml: offline); "
             + _fetch_hint(name, requested)
         )
-        return None, doc, EXIT_ACTION
-    if _by_hand(doc, ver):
-        print(_by_hand_message(library, doc, ver))
         return None, doc, EXIT_ACTION
     _announce_library(library)
     outcome = _fetch_locked(args, library, doc, ver, CLIENT_FACTORY(), force=False)

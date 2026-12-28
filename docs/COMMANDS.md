@@ -90,8 +90,9 @@ document without versions exit 2 with the `add` instruction, and another
 Session downloading or extracting the same version exit 3 (`--wait`
 applies). `[library] offline = true` in `config.toml` keeps the reading
 commands off the network: a missing version is then exit 2 with the
-`fetch` command to run (or, without `--version` and with an older
-version held, a note and the answer from that one); extraction still
+`fetch` command to run, or with the instruction above when the tool never
+downloads it (or, without `--version` and with an older version held, a
+note and the answer from that one); extraction still
 happens, it is local work. After its output a reading command runs the
 Freshness Check when it is due, see below.
 
