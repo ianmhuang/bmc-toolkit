@@ -142,15 +142,19 @@ class Outcome:
     attempts: tuple[str, ...] = ()
 
 
-# Characters every shell and a Host's permission rule take outside quotes.
-# Not `,`, `@` or `#`: PowerShell splits `a,b` and reads the others its way.
+# The characters a Host's permission rule takes outside quotes. Not `,`, `@`
+# or `#`: PowerShell splits `a,b` and reads the others its way. A shell would
+# expand some that are here (`*`, `?`, `[`, `~`, `!`); git refuses most of
+# them in a ref, and `--path` takes no glob.
 _BARE_WORD = re.compile(r"[!*+\-./0-9:=?A-Z\[\]^_a-z~]*")
 
 
 def shell_quote(value: str) -> str:
     """A value as a printed command takes it: in quotes when it holds a
     space or another character that has to be quoted, single quotes for one
-    that a shell reads inside double quotes."""
+    that a shell reads inside double quotes. A value that also holds a
+    single quote has no form every shell takes: it is printed in double
+    quotes and is not safe to run as it stands."""
     if _BARE_WORD.fullmatch(value):
         return value
     if re.search(r'[$`"\\]', value) and "'" not in value:

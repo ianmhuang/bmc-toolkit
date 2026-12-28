@@ -570,7 +570,8 @@ exits 2 and leaves the tree as it was, as does any path for an entry whose
 `sparse` are patterns (`openbmc`). A repository held whole prints `holds the
 whole repository; nothing to add`. `code` asks git (`git ls-tree`) about a
 file it does not find, and prints this `clone` command when the commit has
-it.
+it; for an entry whose `sparse` are patterns it says so instead, for a file
+at the top of the repository too.
 
 `repos --kernels --release L` (or the `config.toml` default Release) reads
 the recipes of release L, without cloning a kernel, and prints one line for

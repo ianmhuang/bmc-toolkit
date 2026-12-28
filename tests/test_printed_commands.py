@@ -10,7 +10,7 @@ import pytest
 from bmc_toolkit.spec import cli
 from bmc_toolkit.spec import code as code_mod
 from bmc_toolkit.spec import fetch as fetch_mod
-from tests.test_code import make_repo, push
+from tests.test_code import make_repo, make_scenario
 from tests.test_kernel_paths import world  # noqa: F401  (a fixture)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,11 +47,14 @@ def test_a_tree_not_held_names_the_clone_with_quotes(world, flag):  # noqa: F811
 # ------------------------------------------------------------------- AC-3
 
 
+def _build_layers(root):
+    files = {"meta-x/a.bb": "A\n", "README.md": "R\n"}
+    return make_repo(root, "openbmc", files)[2]
+
+
 def test_a_top_level_file_of_a_pattern_tree_is_not_checked_out(world):  # noqa: F811
-    distro, _bare, url = make_repo(
-        world.root.parent / "p", "openbmc", {"meta-x/a.bb": "A\n", "README.md": "R\n"}
-    )
-    push(distro)
+    layers = world.root.parent / "p"
+    url = make_scenario(layers, "printed-commands-layers", _build_layers)
     code_mod.CodeLibrary(world.root).clone(
         "openbmc", url, code_mod.Provenance("default", ""), sparse=("/**/*.bb",)
     )
