@@ -7,11 +7,12 @@ one table per family, generated from `bmc_toolkit/spec/catalog.toml` and
 
 - **Document**: the catalog id (what you pass to `fetch`, `find`, `page`
   and the other commands) and the document's title.
-- **Access**: `open` (the tool downloads it), `gated` (free registration or
-  a request to the publisher), `member`, `confidential` (NDA). `open
-  (latest gated)` means the newest version sits behind a registration:
-  `fetch DOC` refuses it and names the newest open one (`--version X`);
-  `fetch --all` takes that one.
+- **Access**: `open` (the tool downloads it; for `USB-2.0`, whose PDF comes
+  in a ZIP, `fetch` says where to get it instead), `gated` (free
+  registration or a request to the publisher), `member`, `confidential`
+  (NDA). `open (latest gated)` means the newest version sits behind a
+  registration: `fetch DOC` refuses it and names the newest open one
+  (`--version X`); `fetch --all` takes that one.
 - **Latest**: the newest published version the catalog lists; `-` when a
   manual document lists none.
 - **Verified**: `PASS` when the document has been checked against the
@@ -343,6 +344,12 @@ python skills/bmc-spec/scripts/bmcspec.py catalog --table --by-family --golden d
 | Document | Access | Latest | Verified | Known limit |
 |---|---|---|---|---|
 | `CXL` Compute Express Link (CXL) Specification | member | - | - | - |
+
+## Universal Serial Bus
+
+| Document | Access | Latest | Verified | Known limit |
+|---|---|---|---|---|
+| `USB-2.0` Universal Serial Bus Specification | open | 2.0 | PASS | The text of April 2000: the errata and ECNs in the publisher's ZIP (Interface Association Descriptor, Link Power Management, VBUS maximum, suspend current and others) are separate PDFs and are not merged into it. Every numbered table is read; the request layouts of chapters 9 and 11 carry no number, so table prints - as their caption. In Table 8-1 (page 224) the descriptions of one PID type print as one run, not line by line with the PIDs: read them with page. Mechanical drawings (chapter 6) and timing diagrams (chapter 7, Appendix A) print as small false tables: look at them with render. |
 
 ## Intel platform interfaces under NDA (PECI, PFR, ASD, SPI)
 

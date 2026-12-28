@@ -265,7 +265,10 @@ def test_ac3_manual_entries_carry_tier_reason_and_no_url(shipped, doc_id):
 
 
 def test_ac3_no_manual_document_of_the_shipped_catalog_carries_a_url(shipped):
-    manual = [d for d in shipped.documents if d.fetch == "manual"]
+    # but for USB-2.0 (T118, 2026-12-28): free to download, inside a ZIP
+    manual = [
+        d for d in shipped.documents if d.fetch == "manual" and d.id != "USB-2.0"
+    ]
     assert {d.id for d in manual} >= set(MANUAL)
     for doc in manual:
         assert doc.access != "open", doc.id

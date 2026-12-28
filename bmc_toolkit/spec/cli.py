@@ -461,8 +461,20 @@ def _catalog_table(catalog: Catalog, golden: Path | None, by_family: bool) -> in
     return EXIT_OK
 
 
-def _gated_message(library: Library, doc: Document, ver) -> str:
+def _by_hand(doc: Document, ver) -> bool:
+    """True when the tool never downloads this version: it is not open, or
+    the document is ``manual`` (an open one whose download is a ZIP around
+    the PDF, say)."""
+    return doc.fetch == "manual" or not ver.open
+
+
+def _by_hand_message(library: Library, doc: Document, ver) -> str:
     """Why ``fetch`` will not download this version, and what to do."""
+    if ver.open:
+        return (
+            f"{doc.id} {ver.version} is free, but the tool does not download it.\n"
+            + fetch_mod.manual_instruction(library, doc, ver)
+        )
     lines = [
         f"{doc.id} {ver.version} is {ver.access}: the tool does not download it.",
         fetch_mod.manual_instruction(library, doc, ver),
@@ -483,9 +495,10 @@ def _shell_quote(value: str) -> str:
 
 
 def _held(library: Library, doc: Document, ver, force: bool) -> bool:
-    """True when the version is already in the Library (a Drop-in, for a
-    gated one) and ``fetch`` will report it skipped rather than refuse it;
-    ``--force`` asks for a download, which a gated version cannot have."""
+    """True when the version is already in the Library (a Drop-in, for one
+    the tool never downloads) and ``fetch`` will report it skipped rather
+    than refuse it; ``--force`` asks for a download, which such a version
+    cannot have."""
     return not force and library.find(doc.id, ver.version) is not None
 
 
@@ -547,8 +560,8 @@ def cmd_fetch(args: argparse.Namespace) -> int:
         if ver is None:
             print(problem)
             return EXIT_ACTION
-        if not ver.open and not _held(library, doc, ver, args.force):
-            print(_gated_message(library, doc, ver))
+        if _by_hand(doc, ver) and not _held(library, doc, ver, args.force):
+            print(_by_hand_message(library, doc, ver))
             return EXIT_ACTION
         _announce_library(library)
         client = CLIENT_FACTORY()
@@ -1530,8 +1543,8 @@ def _ready_holding(
             + _fetch_hint(name, requested)
         )
         return None, doc, EXIT_ACTION
-    if not ver.open:
-        print(_gated_message(library, doc, ver))
+    if _by_hand(doc, ver):
+        print(_by_hand_message(library, doc, ver))
         return None, doc, EXIT_ACTION
     _announce_library(library)
     outcome = _fetch_locked(args, library, doc, ver, CLIENT_FACTORY(), force=False)

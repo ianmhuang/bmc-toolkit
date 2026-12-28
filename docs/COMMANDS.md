@@ -84,13 +84,14 @@ the Citation names W; a held WIP version is used only when no released one
 is held); with `--version`, or with nothing held, it is exit 2 with the
 browser URL and the save path, as `fetch` prints. A
 gated, member or confidential version is exit 2 with the Drop-in
-instruction, a manual document without versions exit 2 with the `add`
-instruction, and another Session downloading or extracting the same
-version exit 3 (`--wait` applies). `[library] offline = true` in
-`config.toml` keeps the reading commands off the network: a missing
-version is then exit 2 with the `fetch` command to run (or, without
-`--version` and with an older version held, a note and the answer from
-that one); extraction still
+instruction, an open version of a manual document (`USB-2.0`) exit 2 with
+the publisher's page, the file to take and the `add` command, a manual
+document without versions exit 2 with the `add` instruction, and another
+Session downloading or extracting the same version exit 3 (`--wait`
+applies). `[library] offline = true` in `config.toml` keeps the reading
+commands off the network: a missing version is then exit 2 with the
+`fetch` command to run (or, without `--version` and with an older
+version held, a note and the answer from that one); extraction still
 happens, it is local work. After its output a reading command runs the
 Freshness Check when it is due, see below.
 

@@ -298,6 +298,12 @@ version is the one on the cover of the archived file.
 | G140 | Which PLDM entity type an accelerator card, its accelerator and its memory take | DSP2061 1.0.1 | DSP2061 1.0.1, section 5.5, Table 1, page 19: accelerator card 68, accelerator 149, memory module 66, chosen from DSP0249 | `section DSP2061 5.5`, `table DSP2061 --page 19` |
 | G141 | Which PLDM entity types model a CXL memory device | DSP2067 1.0.0 | DSP2067 1.0.0, section 7.4, Table 2, page 22: CMB 65 (memory board), CMM 66 (memory module), CXL memory controller 143, PMIC 124 (DC-DC converter), memory slot 186, memory module such as a DIMM 66, memory media such as a DRAM die 142 (memory chip), memory unit such as a rank 11; the paper is not consistent about the DIMM: its example PDRs (Tables 18 and 19, pages 44-45) print 144, which in DSP0249 1.4.0 (pages 32 and 34) is a network controller, a memory module being 66 | `section DSP2067 7.4`, `table DSP2067 --page 22`, `table DSP2067 --page 44` |
 
+## Catalog additions of 2026-12-28
+
+| # | Question | Document | Where the answer is | Commands |
+|---|---|---|---|---|
+| G142 | The maximum packet size of a USB bulk endpoint at each speed | USB-2.0 2.0 | USB-2.0 2.0, section 5.8.3, page 81: 8, 16, 32 or 64 bytes at full speed, 512 bytes at high speed, and no bulk endpoints at low speed; the size counts the data field of the packet only; a transfer ends when the expected amount has arrived, or with a packet shorter than wMaxPacketSize or of zero length | `section USB-2.0 5.8.3`, `page USB-2.0 81` |
+
 ## OpenBMC
 
 | # | Question | Document | Where the answer is | Commands |
@@ -454,3 +460,12 @@ an Outline (the newest ones: 29 pages and 32 entries, 41 and 78, 54 and
 `table` was run over every page of the newest versions and compared with
 the pages; the limits name what it reads wrongly, mostly PDR diagrams
 drawn as boxes. G137 to G141 verify the newest versions.
+
+On 2026-12-28 the USB 2.0 specification was added in a new family, as the
+one open document the tool does not download: usb.org offers it inside a
+ZIP. The PDF from that ZIP, registered with `add`, extracts with an
+Outline (650 pages, 624 entries); `table` was run over every page and
+finds all 83 numbered tables, and the limits name what it reads wrongly.
+The errata and ECNs in the same ZIP are separate PDFs and are not in the
+catalog. G142 verifies it. `check` lists it as unchecked, like the other
+manual documents.

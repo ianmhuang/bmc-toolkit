@@ -100,6 +100,8 @@ def test_ac1_the_two_follow_nvme_nvm(shipped):
         "DSP2054",
         "DSP2061",
         "DSP2067",
+        # T118 (2026-12-28)
+        "USB-2.0",
     ]
     assert len(ids) == len({i.lower() for i in ids})
 
@@ -223,8 +225,8 @@ def test_ac5_the_group_follows_the_previous_batch_and_ids_stay_gap_free():
     numbers = [int(cells[0][1:]) for cells in _rows(text)]
     # T72 (2026-11-09) added G111-G113, T78 (2026-11-17) G114-G117,
     # T81.2 (2026-11-17) G118-G134, T94 (2026-12-03) G135-G136
-    # T113 (2026-12-27) G137-G141
-    assert sorted(numbers) == list(range(1, 142))
+    # T113 (2026-12-27) G137-G141, T118 (2026-12-28) G142
+    assert sorted(numbers) == list(range(1, 143))
     assert numbers[numbers.index(108) + 1 :][:2] == [109, 110]
 
 
@@ -310,11 +312,12 @@ def test_ac7_counts_grew_by_exactly_the_two_open_entries(shipped):
     # T81.2 (2026-11-17) seventeen RFCs in a new family
     # T94 (2026-12-03) two OBMF documents in a new family
     # T113 (2026-12-27) five DMTF white papers
-    assert len(docs) == 152
-    assert len(open_docs) == 132
+    # T118 (2026-12-28) the USB 2.0 specification in a new family
+    assert len(docs) == 153
+    assert len(open_docs) == 133
     assert len(docs) - len(open_docs) == 20
     families = len({d.family for d in docs})
-    assert families == 38
+    assert families == 39
     # the README status line states the catalog's own numbers
     readme = " ".join(README.read_text(encoding="utf-8").split())
     assert f"lists {len(docs)} documents in {families} families" in readme

@@ -71,7 +71,9 @@ Schema (``schema_version = 1``)::
     access = "gated"           optional: this version's tier when it differs
                                from the document's (newer versions gated)
     notes = "..."              optional; `catalog DOC` prints it under the
-                               version
+                               version, and `fetch` under the URL of an open
+                               version of a manual document (which file of
+                               the publisher's download to take)
 
     [listings.dmtf]            optional
     not_taken = ["DSP08"]      DMTF documents reviewed and left out of the

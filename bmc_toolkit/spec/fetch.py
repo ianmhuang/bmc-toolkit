@@ -142,6 +142,18 @@ class Outcome:
 
 
 def manual_instruction(library: Library, doc: Document, ver: Version) -> str:
+    if doc.fetch == "manual" and ver.open and ver.url:
+        # Free, but the publisher's download is not the document itself (a
+        # ZIP around it): the version's notes say which file to take, and
+        # saving the download under the Library's own name would be wrong.
+        version = f'"{ver.version}"' if " " in ver.version else ver.version
+        lines = [f"Open in a browser: {ver.url}"]
+        if ver.notes:
+            lines.append(ver.notes)
+        lines.append(
+            f"Then run: bmcspec add FILE --document {doc.id} --version {version}"
+        )
+        return "\n".join(lines)
     target = library.version_dir(doc.family, doc.id, ver.version)
     lines = []
     if ver.url and ver.access != "confidential":

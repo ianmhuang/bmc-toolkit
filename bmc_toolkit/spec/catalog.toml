@@ -159,6 +159,10 @@ publisher = "PICMG"
 title = "Compute Express Link"
 publisher = "CXL Consortium"
 
+[families.usb]
+title = "Universal Serial Bus"
+publisher = "USB Implementers Forum"
+
 [families.intel-platform]
 title = "Intel platform interfaces under NDA (PECI, PFR, ASD, SPI)"
 publisher = "Intel"
@@ -5444,6 +5448,29 @@ url = "https://www.dmtf.org/sites/default/files/standards/documents/DSP2067_1.0.
 type = "pdf"
 published = "2024-06-24"
 notes = "Date from DMTF's page; the cover reads 2024-06-04."
+
+# --------------------------------------------------------------------- USB
+# The one open document the tool does not download: usb.org offers it, with
+# no registration, only inside a ZIP (usb_20_20250603.zip on 2026-12-28). The
+# URL is the publisher's page, not the ZIP, whose name carries its date. The
+# version's notes are what `fetch` prints under the URL. Cover and date read,
+# and table run over all 650 pages, 2026-12-28.
+
+[[documents]]
+id = "USB-2.0"
+family = "usb"
+title = "Universal Serial Bus Specification"
+access = "open"
+fetch = "manual"
+notes = "What the USB bindings build on (DSP0283 for MCTP, DSP0296 for NC-SI, OBMF-ICP-USB): transfer types and packet sizes (chapter 5), packets and PIDs (chapter 8), standard requests and descriptors (chapter 9), hubs (chapter 11)."
+limits = "The text of April 2000: the errata and ECNs in the publisher's ZIP (Interface Association Descriptor, Link Power Management, VBUS maximum, suspend current and others) are separate PDFs and are not merged into it. Every numbered table is read; the request layouts of chapters 9 and 11 carry no number, so table prints - as their caption. In Table 8-1 (page 224) the descriptions of one PID type print as one run, not line by line with the PIDs: read them with page. Mechanical drawings (chapter 6) and timing diagrams (chapter 7, Appendix A) print as small false tables: look at them with render."
+
+[[documents.versions]]
+version = "2.0"
+url = "https://www.usb.org/document-library/usb-20-specification"
+type = "pdf"
+published = "2000-04-27"
+notes = "The page offers one ZIP; the specification is usb_20.pdf inside it: take that file out and register it with add."
 
 # ------------------------------------------------------------------ repos
 #

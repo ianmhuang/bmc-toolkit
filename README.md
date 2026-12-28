@@ -20,11 +20,11 @@ asked about (the latest published version unless you name another). What you can
 - How OpenBMC, Aspeed or Nuvoton source implements something, cited to
   repository, commit and line: "Where does bmcweb set PowerState?"
 
-**Status: 1.12.0.** The Source Catalog lists 152 documents in
-38 families. The 132 open ones are downloaded by the tool and every one of
-them has been checked against the acceptance questions in
-`docs/golden-questions.md`; the 20 gated, member and NDA documents are
-listed with their tier and registered from your own copy. Which documents,
+**Status: 1.12.0.** The Source Catalog lists 153 documents in
+39 families. The 133 open ones are downloaded by the tool (`USB-2.0` by you: it
+comes in a ZIP) and every one of them has been checked against the acceptance
+questions in `docs/golden-questions.md`; the 20 gated, member and NDA documents
+are listed with their tier and registered from your own copy. Which documents,
 their limits and whether each is verified: [docs/SUPPORT.md](docs/SUPPORT.md);
 how the catalog is kept: [docs/CATALOG.md](docs/CATALOG.md).
 

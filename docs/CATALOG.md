@@ -40,6 +40,10 @@ checked on (`G13, G15 (<version>)`); `--by-family` prints the reader's form
 kept in `docs/SUPPORT.md`: a heading and a table per family, without the
 Fetch column, Verified reduced to `PASS` or `-`, and documents marked
 `unlisted = true` in the catalog left out (the BMC SoC datasheets are).
+`USB-2.0` is the one open document that is `manual`: usb.org offers it
+without registration but inside a ZIP, which the tool does not open, so
+`fetch` prints the publisher's page, the version's `notes` (which file of
+the ZIP it is) and the `add` command.
 A version's `type` is `pdf`, `zip` (a Redfish bundle), `md` or `txt`.
 `txt` is a plain-text document in the IETF layout, read by its line
 numbers like `md` but with no pin. Each RFC is one document with id

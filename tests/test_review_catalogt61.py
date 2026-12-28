@@ -79,16 +79,18 @@ def test_ac1_the_five_follow_dsp0251_in_order(shipped):
     # T63 (2026-11-08) added DSP0285 and DSP0294 after the five
     assert ids[ids.index("DSP0251") + 1 :][:5] == list(BATCH)
     # and T72 (2026-11-09) DSP0220, DSP0244 and DSP0280 after those
-    assert ids[-38:-33] == list(BATCH)
-    assert ids[-33:-28] == ["DSP0285", "DSP0294", "DSP0220", "DSP0244", "DSP0280"]
+    assert ids[-39:-34] == list(BATCH)
+    assert ids[-34:-29] == ["DSP0285", "DSP0294", "DSP0220", "DSP0244", "DSP0280"]
     # and T78 (2026-11-17) the four OData documents
-    assert ids[-28:-24] == ["ODATA-PROTOCOL", "ODATA-URL", "ODATA-CSDL", "ODATA-JSON"]
+    assert ids[-29:-25] == ["ODATA-PROTOCOL", "ODATA-URL", "ODATA-CSDL", "ODATA-JSON"]
     # and T81.2 (2026-11-17) the seventeen RFCs
-    assert ids[-24:-7] == [f"RFC{n}" for n in (9846, 5246, 9110, 9112, 7617, 4251, 4252, 4253, 4254, 3414, 3416, 5424, 5905, 2131, 9915, 6455, 6143)]
+    assert ids[-25:-8] == [f"RFC{n}" for n in (9846, 5246, 9110, 9112, 7617, 4251, 4252, 4253, 4254, 3414, 3416, 5424, 5905, 2131, 9915, 6455, 6143)]
     # and T94 (2026-12-03) the two OBMF documents
-    assert ids[-7:-5] == ["OBMF-ICP", "OBMF-ICP-USB"]
-    # and T113 (2026-12-27) the five DMTF white papers last
-    assert ids[-5:] == ["DSP2015", "DSP2037", "DSP2054", "DSP2061", "DSP2067"]
+    assert ids[-8:-6] == ["OBMF-ICP", "OBMF-ICP-USB"]
+    # and T113 (2026-12-27) the five DMTF white papers
+    assert ids[-6:-1] == ["DSP2015", "DSP2037", "DSP2054", "DSP2061", "DSP2067"]
+    # and T118 (2026-12-28) the USB 2.0 specification last
+    assert ids[-1] == "USB-2.0"
     assert len(ids) == len({i.lower() for i in ids})
 
 
@@ -258,8 +260,8 @@ def test_ac5_the_group_follows_the_pdr_group_and_ids_stay_gap_free():
     # T63 (2026-11-08) added G109 and G110, T72 (2026-11-09) G111-G113,
     # T78 (2026-11-17) G114-G117, T81.2 (2026-11-17) G118-G134,
     # T94 (2026-12-03) G135-G136
-    # T113 (2026-12-27) G137-G141
-    assert sorted(numbers) == list(range(1, 142))
+    # T113 (2026-12-27) G137-G141, T118 (2026-12-28) G142
+    assert sorted(numbers) == list(range(1, 143))
     assert numbers[numbers.index(103) + 1 :][:5] == [104, 105, 106, 107, 108]
 
 
@@ -338,12 +340,13 @@ def test_ac7_counts_grew_by_exactly_the_five_open_entries(shipped):
     # 124 and 104; T78 (2026-11-17) four in a new family: 128 and 108;
     # T81.2 (2026-11-17) seventeen in a new family: 145 and 125;
     # T94 (2026-12-03) two in a new family: 147 and 127;
-    # T113 (2026-12-27) five DMTF white papers: 152 and 132
-    assert len(docs) == 152
-    assert len(open_docs) == 132
+    # T113 (2026-12-27) five DMTF white papers: 152 and 132;
+    # T118 (2026-12-28) USB 2.0 in a new family: 153 and 133
+    assert len(docs) == 153
+    assert len(open_docs) == 133
     assert len(docs) - len(open_docs) == 20
-    assert len({d.family for d in docs}) == 38
+    assert len({d.family for d in docs}) == 39
     # the README status line states the same numbers
     readme = " ".join(README.read_text(encoding="utf-8").split())
-    assert "lists 152 documents in 38 families" in readme
-    assert "The 132 open ones" in readme
+    assert "lists 153 documents in 39 families" in readme
+    assert "The 133 open ones" in readme
