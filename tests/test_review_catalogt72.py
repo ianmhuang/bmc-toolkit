@@ -289,8 +289,8 @@ def test_ac6_the_group_follows_the_previous_batch_and_ids_stay_gap_free():
     numbers = [int(cells[0][1:]) for cells in _rows(text)]
     # T78 (2026-11-17) added G114-G117, T81.2 (2026-11-17) G118-G134,
     # T94 (2026-12-03) G135-G136
-    # T113 (2026-12-27) G137-G141
-    assert sorted(numbers) == list(range(1, 142))
+    # T113 (2026-12-27) G137-G141, T118 (2026-12-28) G142
+    assert sorted(numbers) == list(range(1, 143))
     assert len(numbers) == len(set(numbers))
     assert numbers[numbers.index(110) + 1 :][:3] == [111, 112, 113]
 
@@ -384,7 +384,8 @@ def test_ac7_readme_states_the_catalogs_own_counts(shipped):
     # T81.2 (2026-11-17) seventeen RFCs in a new family
     # T94 (2026-12-03) two OBMF documents in a new family
     # T113 (2026-12-27) five DMTF white papers
-    assert (len(docs), len(families), len(open_docs)) == (152, 38, 132)
+    # T118 (2026-12-28) the USB 2.0 specification in a new family
+    assert (len(docs), len(families), len(open_docs)) == (153, 39, 133)
 
 
 # ------------------------------------------------------------------ AC-8
@@ -397,15 +398,16 @@ def test_ac8_counts_grew_by_exactly_the_three_open_entries(shipped):
     # T81.2 (2026-11-17) seventeen RFCs in a new family
     # T94 (2026-12-03) two OBMF documents in a new family
     # T113 (2026-12-27) five DMTF white papers
-    assert len(docs) == 152
-    assert len(open_docs) == 132
+    # T118 (2026-12-28) the USB 2.0 specification in a new family
+    assert len(docs) == 153
+    assert len(open_docs) == 133
     # the gated, member and NDA documents are untouched
     assert len(docs) - len(open_docs) == 20
-    assert len({d.family for d in docs}) == 38
+    assert len({d.family for d in docs}) == 39
     assert set(shipped.families) >= {BATCH[d][0] for d in BATCH}
     # the Golden rows grew by one per new document
     numbers = [int(c[0][1:]) for c in _rows(GOLDEN.read_text(encoding="utf-8"))]
     # T78 (2026-11-17) added G114-G117, T81.2 (2026-11-17) G118-G134,
     # T94 (2026-12-03) G135-G136
-    # T113 (2026-12-27) G137-G141
-    assert max(numbers) == 141
+    # T113 (2026-12-27) G137-G141, T118 (2026-12-28) G142
+    assert max(numbers) == 142

@@ -461,8 +461,20 @@ def _catalog_table(catalog: Catalog, golden: Path | None, by_family: bool) -> in
     return EXIT_OK
 
 
-def _gated_message(library: Library, doc: Document, ver) -> str:
+def _by_hand(doc: Document, ver) -> bool:
+    """True when the tool never downloads this version: it is not open, or
+    the document is ``manual`` (an open one whose download is a ZIP around
+    the PDF, say)."""
+    return doc.fetch == "manual" or not ver.open
+
+
+def _by_hand_message(library: Library, doc: Document, ver) -> str:
     """Why ``fetch`` will not download this version, and what to do."""
+    if ver.open:
+        return (
+            f"{doc.id} {ver.version} is free, but the tool does not download it.\n"
+            + fetch_mod.manual_instruction(library, doc, ver)
+        )
     lines = [
         f"{doc.id} {ver.version} is {ver.access}: the tool does not download it.",
         fetch_mod.manual_instruction(library, doc, ver),
@@ -471,21 +483,18 @@ def _gated_message(library: Library, doc: Document, ver) -> str:
     if newest is not None:
         lines.append(
             f"newest open version: {newest.version}; fetch it with "
-            f"--version {_shell_quote(newest.version)}"
+            f"--version {fetch_mod.shell_quote(newest.version)}"
         )
     else:
         lines.append("no open version is listed")
     return "\n".join(lines)
 
 
-def _shell_quote(value: str) -> str:
-    return f'"{value}"' if " " in value else value
-
-
 def _held(library: Library, doc: Document, ver, force: bool) -> bool:
-    """True when the version is already in the Library (a Drop-in, for a
-    gated one) and ``fetch`` will report it skipped rather than refuse it;
-    ``--force`` asks for a download, which a gated version cannot have."""
+    """True when the version is already in the Library (a Drop-in, for one
+    the tool never downloads) and ``fetch`` will report it skipped rather
+    than refuse it; ``--force`` asks for a download, which such a version
+    cannot have."""
     return not force and library.find(doc.id, ver.version) is not None
 
 
@@ -547,8 +556,8 @@ def cmd_fetch(args: argparse.Namespace) -> int:
         if ver is None:
             print(problem)
             return EXIT_ACTION
-        if not ver.open and not _held(library, doc, ver, args.force):
-            print(_gated_message(library, doc, ver))
+        if _by_hand(doc, ver) and not _held(library, doc, ver, args.force):
+            print(_by_hand_message(library, doc, ver))
             return EXIT_ACTION
         _announce_library(library)
         client = CLIENT_FACTORY()
@@ -1363,12 +1372,12 @@ def _not_ready(holding, state: str) -> int:
 
 
 def _fetch_hint(name: str, version: str | None) -> str:
-    flag = f" --version {_shell_quote(version)}" if version else ""
+    flag = f" --version {fetch_mod.shell_quote(version)}" if version else ""
     return f"run: bmcspec fetch {name}{flag}"
 
 
 def _extract_hint(name: str, version: str | None) -> str:
-    flag = f" --version {_shell_quote(version)}" if version else ""
+    flag = f" --version {fetch_mod.shell_quote(version)}" if version else ""
     return f"run: bmcspec extract {name}{flag}"
 
 
@@ -1518,6 +1527,11 @@ def _ready_holding(
             )
         )
         return None, doc, EXIT_ACTION
+    # Said before the Library's offline setting is: how to register a version
+    # the tool never downloads needs no network, and `fetch` would only say it.
+    if _by_hand(doc, ver) and (fallback is None or not offline):
+        print(_by_hand_message(library, doc, ver))
+        return None, doc, EXIT_ACTION
     if offline:
         if fallback is not None:
             print(
@@ -1529,9 +1543,6 @@ def _ready_holding(
             f"{name} {ver.version} is not in the Library (config.toml: offline); "
             + _fetch_hint(name, requested)
         )
-        return None, doc, EXIT_ACTION
-    if not ver.open:
-        print(_gated_message(library, doc, ver))
         return None, doc, EXIT_ACTION
     _announce_library(library)
     outcome = _fetch_locked(args, library, doc, ver, CLIENT_FACTORY(), force=False)

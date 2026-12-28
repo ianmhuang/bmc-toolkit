@@ -114,8 +114,9 @@ def test_ac1_the_family_is_declared_after_ocp_nic(shipped):
 
 def test_ac1_the_two_end_the_documents_after_rfc6143(shipped):
     ids = [d.id for d in shipped.documents]
-    # T113 (2026-12-27) put five DMTF white papers after them
-    assert ids[-8:-5] == ["RFC6143", *DOCS]
+    # T113 (2026-12-27) put five DMTF white papers after them, T118
+    # (2026-12-28) the USB 2.0 specification
+    assert ids[-9:-6] == ["RFC6143", *DOCS]
     assert len(ids) == len({i.lower() for i in ids})
 
 
@@ -215,10 +216,11 @@ def test_ac1_catalog_document_names_the_release_as_latest(capsys, shipped, doc_i
 def test_ac1_nothing_else_came_or_left(shipped):
     assert FAMILY in shipped.families, sorted(shipped.families)
     docs = shipped.documents
-    # T113 (2026-12-27) five DMTF white papers, set aside here
-    papers = {"DSP2015", "DSP2037", "DSP2054", "DSP2061", "DSP2067"}
-    assert papers <= {d.id for d in docs}
-    docs = [d for d in docs if d.id not in papers]
+    # T113 (2026-12-27) five DMTF white papers and T118 (2026-12-28) the
+    # USB 2.0 specification, set aside here
+    later = {"DSP2015", "DSP2037", "DSP2054", "DSP2061", "DSP2067", "USB-2.0"}
+    assert later <= {d.id for d in docs}
+    docs = [d for d in docs if d.id not in later]
     others = [d for d in docs if d.family != FAMILY]
     # the catalog before this change: 145 documents, 125 open, 37 families
     assert len(others) == 145
@@ -489,7 +491,8 @@ def test_ac6_readme_states_the_documents_families_and_open_ones(shipped):
     open_docs = [d for d in docs if d.access == "open"]
     families = {d.family for d in docs}
     # T113 (2026-12-27) five DMTF white papers
-    assert (len(docs), len(families), len(open_docs)) == (152, 38, 132)
+    # T118 (2026-12-28) the USB 2.0 specification in a new family
+    assert (len(docs), len(families), len(open_docs)) == (153, 39, 133)
     # the gated, member and NDA documents are untouched
     assert len(docs) - len(open_docs) == 20
     text = README.read_text(encoding="utf-8")
@@ -498,5 +501,5 @@ def test_ac6_readme_states_the_documents_families_and_open_ones(shipped):
     listed = re.search(r"lists (\d+) documents in (\d+) families", readme)
     opened = re.search(r"The (\d+) open ones", readme)
     assert listed and opened, "the status line no longer states the counts"
-    assert (int(listed.group(1)), int(listed.group(2))) == (152, 38)
-    assert int(opened.group(1)) == 132
+    assert (int(listed.group(1)), int(listed.group(2))) == (153, 39)
+    assert int(opened.group(1)) == 133
