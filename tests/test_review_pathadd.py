@@ -200,6 +200,24 @@ def test_ac2_added_paths_stay_when_the_catalogs_paths_change(lib):
     assert lib.meta(sha)["added"] == ["drivers/usb/gadget"]
 
 
+def test_ac2_the_note_of_a_changed_catalog_names_the_catalogs_old_paths(lib):
+    """AC-2 (round 1, F4): the added paths are kept apart from the catalog's,
+    so when an added directory contains the catalog's old one, the note about
+    the catalog's change still names the catalog's old path, and the added
+    directory stays."""
+    sha = lib.second
+    assert lib.run("clone", "linux", "--path", "net")[0] == 0
+    assert lib.meta(sha)["sparse"] == ["net/mctp"]
+    assert lib.meta(sha)["added"] == ["net"]
+    code, out = lib.run("clone", "linux", sparse='["drivers/spi"]')
+    assert code == 0, out
+    notes = [line for line in out.splitlines() if line.startswith("note:")]
+    assert any("(drivers/spi) instead of (net/mctp)" in note for note in notes), out
+    assert lib.files(sha) == {"Makefile", "net/mctp/af_mctp.c"} | SPI
+    assert lib.meta(sha)["sparse"] == ["drivers/spi"]
+    assert lib.meta(sha)["added"] == ["net"]
+
+
 def test_ac2_a_tree_written_before_the_change_reads_as_having_none(lib):
     """AC-2: a `.bmc-tree.json` without the added paths (what the version
     before wrote) reads as none added, and still takes a path."""
@@ -311,3 +329,45 @@ def test_ac5_code_prints_the_clone_that_fetches_the_file(lib, how):
     assert out.strip() == (
         f"drivers/usb/gadget/absent.c is not a file in linux {sha[:7]}"
     )
+
+
+@pytest.mark.parametrize("how", HOW[1:], ids=HOW_IDS[1:])
+def test_ac5_the_command_reaches_the_tree_code_read_without_a_flag(lib, how):
+    """AC-5 (round 1, F1): the repository is held only under a --ref or a
+    --release, and `code` without a flag reads that tree. The command it
+    prints adds the path to the tree it read: no second tree appears, and
+    the same `code` then cites the file at the same commit."""
+    sha = lib.first
+    assert lib.run("clone", "linux", *how)[0] == 0
+    assert lib.trees() == [sha]
+    argv = ["code", "linux", "drivers/usb/gadget/composite.c"]
+    code, out = lib.run(*argv)
+    assert code == 2, out
+    assert "not checked out" in out
+    line = next(line for line in out.splitlines() if "clone linux" in line)
+    command = line[line.index("clone linux") :].split()
+    assert "--path" in command
+    code, out = lib.run(*command)
+    assert code == 0, out
+    assert lib.trees() == [sha]
+    assert lib.files(sha) == BASE | GADGET
+    code, out = lib.run(*argv)
+    assert code == 0, out
+    cite = next(line for line in out.splitlines() if line.startswith("cite: "))
+    assert f"linux {sha[:7]}" in cite
+    assert "int usb_composite;" in out
+
+
+@pytest.mark.parametrize("path", ["Makefile", "net/mctp/af_mctp.c"])
+def test_ac5_no_clone_command_for_a_file_of_a_directory_that_is_held(lib, path):
+    """AC-5 (round 1, F2): the command is for a file outside the checkout.
+    A file gone from a directory that is checked out (or from the top, which
+    every checkout of directories holds) gets no `clone ... --path`: that
+    command would add nothing."""
+    sha = lib.second
+    assert lib.run("clone", "linux")[0] == 0
+    (lib.tree(sha) / path).unlink()
+    code, out = lib.run("code", "linux", path)
+    assert code == 2, out
+    assert path in out
+    assert "--path" not in out and "bmcspec clone" not in out
