@@ -58,10 +58,11 @@ redirection, `$(...)`, a backtick, or a backslash before a quote outside
 quotes is refused, and so is a `bmcspec.py` anywhere else. A launcher path
 with a space or a backslash is allowed only in quotes, and so is an argument
 with a character such as `,` or `@`, which PowerShell reads in its own way.
-`rules/AGENTS.md` tells the model to write its calls that way. Run `allow_rule.py` again if your home folder
-moves. What counts as one command depends on the shell agy runs it in; the
-rule was checked with agy on Windows and in bash on Linux. cmd.exe, which
-does not treat single quotes as quotes, was not tried.
+`rules/AGENTS.md` tells the model to write its calls that way. Run
+`allow_rule.py` again if your home folder moves. What counts as one command
+depends on the shell agy runs it in; the rule was checked with agy on Windows
+and in bash on Linux. cmd.exe, which does not treat single quotes as quotes,
+was not tried.
 
 Some install paths get no rule, because a shell would read the quoted path
 as another file. On Windows that is a path starting with two separators: a
@@ -119,6 +120,20 @@ The same prompts after the detail of `SKILL.md` moved to the guides
 | Gemini 4 Carbon | 24/24 | 24/24 | 0/24 |
 | Gemini 4 Neon | 24/24 | 24/24 | 0/24 |
 | Gemini Helium | 24/24 | 22/24 | 0/24 |
+
+After `rules/AGENTS.md` began to say which arguments go in quotes, with a set
+of prompts that asks more about source code (2026-12-28, T119, agy 1.6.4):
+
+| | Content right | No Citation slip | Fabricated Citation |
+|---|---|---|---|
+| Gemini 4 Hydrogen | 24/24 | 22/24 | 0/24 |
+| Gemini 4 Carbon | 24/24 | 24/24 | 0/24 |
+| Gemini 4 Neon | 24/24 | 24/24 | 0/24 |
+| Gemini Helium | 24/24 | 23/24 | 0/24 |
+
+agy refused none of the 1705 helper calls. Before the change, 4 of the 48
+runs of Hydrogen and Carbon with these prompts had ended without an answer
+because of an argument without quotes.
 
 On Linux (Ubuntu 26.04 under WSL, agy 1.6.0) the same rule refused and
 allowed the same commands, and three prompts on Hydrogen were answered with
