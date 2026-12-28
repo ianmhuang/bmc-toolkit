@@ -872,8 +872,8 @@ def _kind_in_commit(tree: Tree, path: str) -> str | None:
 
 def left_out(tree: Tree, rel: str) -> str | None:
     """The directory of a file that the commit has and the checkout leaves
-    out; None for any other path, a file missing from a directory that is
-    checked out included."""
+    out, "" for one at the top; None for any other path, a file missing from
+    a directory that is checked out included."""
     if not tree.sparse:
         return None
     try:
@@ -883,8 +883,10 @@ def left_out(tree: Tree, rel: str) -> str | None:
     except CodeError:
         return None
     directory = clean.rpartition("/")[0]
+    if has_patterns(tree.sparse):
+        return directory  # patterns pick files, at the top as anywhere
     if not directory or _under(directory, tree.sparse + tree.added):
-        return None  # every checkout holds the files at the top
+        return None  # a checkout of directories holds the files at the top
     return directory
 
 

@@ -2450,7 +2450,7 @@ def _select_tree(args, catalog, library, config, repo):
         if found is None:
             raise code_mod.CodeError(
                 f"{repo.id} is not held at {args.ref}; run: bmcspec clone {repo.id} "
-                f"--ref {args.ref}"
+                f"--ref {fetch_mod.shell_quote(args.ref)}"
             )
         return found, notes
     release = args.release or config.release
@@ -2468,7 +2468,7 @@ def _select_tree(args, catalog, library, config, repo):
         if pinned is None:
             raise code_mod.CodeError(
                 f"{repo.id} is not held at release {release}; run: bmcspec clone "
-                f"{repo.id} --release {release}"
+                f"{repo.id} --release {fetch_mod.shell_quote(release)}"
             )
         return pinned, notes
     if repo.ref:
@@ -2590,8 +2590,7 @@ def _not_checked_out(args, tree: code_mod.Tree, repo) -> str | None:
     )
     if code_mod.has_patterns(tree.sparse):
         return f"{text}: {code_mod.patterns_text(repo.id)}"
-    if " " in directory:
-        directory = f'"{directory}"'
+    directory = fetch_mod.shell_quote(directory)
     named = _clone_name(args, tree)
     return f"{text}; run: bmcspec clone {repo.id}{named} --path {directory}"
 
@@ -2600,14 +2599,15 @@ def _clone_name(args, tree: code_mod.Tree) -> str:
     """The flag that makes ``clone`` reach the tree a command read. Without
     a flag a command may have read a tree held only under a ref or a
     release, which a plain ``clone`` would not find."""
-    if args.ref:
-        return f" --ref {args.ref}"
     if args.release:
-        return f" --release {args.release}"
+        return f" --release {fetch_mod.shell_quote(args.release)}"
     if tree.superseded:
         return f" --ref {tree.commit}"  # its name reaches a newer tree
+    if args.ref:
+        return f" --ref {fetch_mod.shell_quote(args.ref)}"
     if tree.provenance.kind in ("ref", "release"):
-        return f" --{tree.provenance.kind} {tree.provenance.name}"
+        name = fetch_mod.shell_quote(tree.provenance.name)
+        return f" --{tree.provenance.kind} {name}"
     return ""
 
 

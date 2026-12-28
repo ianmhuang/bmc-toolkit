@@ -294,7 +294,9 @@ printed line says to run it.
   request to the publisher), `member`, `confidential` (NDA). A document has
   one; a version may have its own when the newest revisions are gated
   (PMBus 1.4 and 1.5). Only open versions are fetched; the rest are
-  Drop-ins. A `manual` document may list no versions at all: the gated,
+  Drop-ins, and so is an open document listed as `manual` (`USB-2.0`):
+  `fetch` prints where to get the file and the `add` command that registers
+  it. A `manual` document may list no versions at all: the gated,
   member and NDA specifications (JEDEC, MIPI, PCI-SIG, PICMG, CXL, IEEE,
   T10, the BMC SoC datasheets, Intel's and AMD's NDA interfaces) are
   listed that way so you can tell the user why the tool has no copy.

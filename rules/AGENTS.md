@@ -17,6 +17,11 @@ These rules apply only when you use the `bmc-spec` skill.
   output: the user's permission rule covers a single helper call, and a
   command that holds more is refused, which can end the session without an
   answer. For several lookups, send several terminal commands.
+- Put an argument in quotes when it holds `,`, `@` or anything else than
+  letters, digits and `.` `_` `-` `/` `:` `=`: the permission rule refuses
+  many of these outside quotes. Compatible strings, device tree bindings and
+  systemd template units hold them, as in
+  `grep aspeed-linux "aspeed,ast2600-espi"`.
 - Inside a double-quoted argument write no `\"`, `$` or backtick: the
   permission rule refuses them too. When a pattern needs a double quote or
   `$`, put that argument in single quotes instead, as in
