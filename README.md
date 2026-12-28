@@ -20,11 +20,11 @@ asked about (the latest published version unless you name another). What you can
 - How OpenBMC, Aspeed or Nuvoton source implements something, cited to
   repository, commit and line: "Where does bmcweb set PowerState?"
 
-**Status: 1.12.0.** The Source Catalog lists 147 documents in
-38 families. The 127 open ones are downloaded by the tool and every one of
-them has been checked against the acceptance questions in
-`docs/golden-questions.md`; the 20 gated, member and NDA documents are
-listed with their tier and registered from your own copy. Which documents,
+**Status: 1.13.0.** The Source Catalog lists 153 documents in
+39 families. The 133 open ones are downloaded by the tool (`USB-2.0` by you: it
+comes in a ZIP) and every one of them has been checked against the acceptance
+questions in `docs/golden-questions.md`; the 20 gated, member and NDA documents
+are listed with their tier and registered from your own copy. Which documents,
 their limits and whether each is verified: [docs/SUPPORT.md](docs/SUPPORT.md);
 how the catalog is kept: [docs/CATALOG.md](docs/CATALOG.md).
 
@@ -167,8 +167,8 @@ Exit codes, `--wait` (several conversations can share one Library), flags, outpu
   unless `config.toml` says `[library] notes = true`, then keeps the answer in
   `notes.jsonl` and serves it again, unverified and marked as such
   ([docs/COMMANDS.md](docs/COMMANDS.md#notes)).
-- Runs `git` as a subprocess for `clone`, `grep`, and with a user checkout
-  `code` and `invocation --subcommand` (reading its `HEAD`); for `check`,
+- Runs `git` as a subprocess for `clone`, `grep`, `code` on a file it does not find, and with
+  a user checkout `code` and `invocation --subcommand` (reading its `HEAD`); for `check`,
   `git ls-remote --tags` on openbmc when `config.toml` pins a `release`, and for `refresh` on the external repositories;
   `gh search code` for `repos --search`; `clone` writes only under the Library's
   `code/` directory. The `SessionStart` hook runs `pip install` of `requirements.txt`

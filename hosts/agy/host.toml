@@ -14,5 +14,6 @@ files = [
     "hosts/agy/paths.py",
     "hosts/agy/session_start.py",
     "tests/test_agy_allow_rule_paths.py",
+    "tests/test_agy_quoting.py",
     "tests/test_host_agy.py",
 ]

@@ -9,6 +9,7 @@ so tests can substitute a fake; the default client prefers ``curl_cffi``
 """
 
 import json
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -141,7 +142,39 @@ class Outcome:
     attempts: tuple[str, ...] = ()
 
 
+# The characters a Host's permission rule takes outside quotes. Not `,`, `@`
+# or `#`: PowerShell splits `a,b` and reads the others its way. A shell would
+# expand some that are here (`*`, `?`, `[`, `~`, `!`); git refuses most of
+# them in a ref, and `--path` takes no glob.
+_BARE_WORD = re.compile(r"[!*+\-./0-9:=?A-Z\[\]^_a-z~]*")
+
+
+def shell_quote(value: str) -> str:
+    """A value as a printed command takes it: in quotes when it holds a
+    space or another character that has to be quoted, single quotes for one
+    that a shell reads inside double quotes. A value that also holds a
+    single quote has no form every shell takes: it is printed in double
+    quotes and is not safe to run as it stands."""
+    if _BARE_WORD.fullmatch(value):
+        return value
+    if re.search(r'[$`"\\]', value) and "'" not in value:
+        return f"'{value}'"
+    return f'"{value}"'
+
+
 def manual_instruction(library: Library, doc: Document, ver: Version) -> str:
+    if doc.fetch == "manual" and ver.open and ver.url:
+        # Free, but the publisher's download is not the document itself (a
+        # ZIP around it): the version's notes say which file to take, and
+        # saving the download under the Library's own name would be wrong.
+        version = shell_quote(ver.version)
+        lines = [f"Open in a browser: {ver.url}"]
+        if ver.notes:
+            lines.append(ver.notes)
+        lines.append(
+            f"Then run: bmcspec add FILE --document {doc.id} --version {version}"
+        )
+        return "\n".join(lines)
     target = library.version_dir(doc.family, doc.id, ver.version)
     lines = []
     if ver.url and ver.access != "confidential":

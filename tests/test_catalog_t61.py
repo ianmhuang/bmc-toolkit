@@ -16,7 +16,11 @@ NEW = {
     "DSP0293": ("pldm", ["1.0.0"]),
     "DSP0288": ("redfish", ["1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0"]),
     "DSP2058": ("spdm", ["1.0.0", "1.1.0", "1.2.0", "1.3.0"]),
-    "NVME-NVM": ("nvme", ["1.3"]),
+    # T112 (2026-12-22) added the versions before 1.3
+    "NVME-NVM": (
+        "nvme",
+        ["1.0", "1.0a", "1.0b", "1.0c", "1.0d", "1.0e", "1.1", "1.2", "1.3"],
+    ),
 }
 QUESTIONS = {
     "G104": "DSP0282 1.1.0",
@@ -107,6 +111,8 @@ def test_readme_counts_the_catalog():
     # T78 (2026-11-17) four in a new family
     # T81.2 (2026-11-17) seventeen RFCs in a new family
     # T94 (2026-12-03) two OBMF documents in a new family
-    assert (total, open_docs, families) == (147, 127, 38)
+    # T113 (2026-12-27) five DMTF white papers
+    # T118 (2026-12-28) the USB 2.0 specification in a new family
+    assert (total, open_docs, families) == (153, 133, 39)
     assert f"lists {total} documents in {families} families" in readme
     assert f"The {open_docs} open ones" in readme

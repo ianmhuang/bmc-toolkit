@@ -225,12 +225,20 @@ def test_ac3_catalog_document_shows_version_type_and_url(capsys):
 def test_ac3_the_totals_are_145_documents_37_families_125_open(shipped):
     docs = shipped.documents
     # T94 (2026-12-03) two OBMF documents in a new family
-    assert len(docs) == 147
-    assert len({d.family for d in docs}) == 38
-    assert sum(d.access == "open" for d in docs) == 127
+    # T113 (2026-12-27) five DMTF white papers
+    # T118 (2026-12-28) the USB 2.0 specification in a new family
+    assert len(docs) == 153
+    assert len({d.family for d in docs}) == 39
+    assert sum(d.access == "open" for d in docs) == 133
     # the seventeen are the whole difference: nothing else left or came
-    # (T94's two OBMF documents aside)
-    others = [d for d in docs if d.family not in ("ietf", "ocp-obmf")]
+    # (T94's two OBMF documents, T113's five white papers and T118's USB
+    # 2.0 aside)
+    papers = {"DSP2015", "DSP2037", "DSP2054", "DSP2061", "DSP2067"}
+    others = [
+        d
+        for d in docs
+        if d.family not in ("ietf", "ocp-obmf", "usb") and d.id not in papers
+    ]
     assert len(others) == 128
 
 
@@ -253,10 +261,11 @@ def test_ac8_one_question_per_rfc_in_catalog_order(shipped):
         version = the_version(shipped.get(doc_id)).version
         assert row[2] == f"{doc_id} {version}", row[0]
     # the ids are used once in the whole file; T94 (2026-12-03) added
-    # G135-G136 after G134
+    # G135-G136 after G134, T113 (2026-12-27) G137-G141, T118
+    # (2026-12-28) G142
     numbers = [int(r[0][1:]) for r in golden_rows(golden_text())]
     assert len(numbers) == len(set(numbers))
-    assert max(numbers) == 136
+    assert max(numbers) == 142
 
 
 def test_ac8_each_answer_cites_a_section_and_lines_of_the_text(shipped):
@@ -400,7 +409,13 @@ def test_ac13_the_ietf_block_follows_odata_and_precedes_the_first_repository():
     # the seventeen are the last documents before the first repository,
     # in the order AC-1 gives, and the OData documents come right before
     # T94 (2026-12-03) put the two OBMF documents after them
+    # and T113 (2026-12-27) the five DMTF white papers after those,
+    # and T118 (2026-12-28) the USB 2.0 specification last
     before = [name for _, name, _ in tables[:first_repo]]
+    assert before.pop() == "USB-2.0"
+    papers = ["DSP2015", "DSP2037", "DSP2054", "DSP2061", "DSP2067"]
+    assert before[-len(papers) :] == papers
+    before = before[: -len(papers)]
     obmf = ["OBMF-ICP", "OBMF-ICP-USB"]
     assert before[-len(obmf) :] == obmf
     before = before[: -len(obmf)]

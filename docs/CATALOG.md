@@ -7,6 +7,9 @@ their full version history, kept current by `refresh`; NVM Express
 documents carry the versions the nvmexpress.org API lists (the current
 ones, also kept current by `refresh`) and older ones added by hand, not
 the full history.
+The NVM Command Set (`NVME-NVM`) and the PCIe Transport (`NVME-PCIE`)
+do go back to 1.0, their first version; the Base Specification
+(`NVME-BASE`) starts at 1.3d.
 Intel, OCP, SNIA SFF, TCG, NIST, Arm and the other publishers carry the
 current version, plus older ones only where the catalog records them by
 hand. UEFI Forum documents (UEFI, ACPI, PI) and TCG documents come from
@@ -37,6 +40,10 @@ checked on (`G13, G15 (<version>)`); `--by-family` prints the reader's form
 kept in `docs/SUPPORT.md`: a heading and a table per family, without the
 Fetch column, Verified reduced to `PASS` or `-`, and documents marked
 `unlisted = true` in the catalog left out (the BMC SoC datasheets are).
+`USB-2.0` is the one open document that is `manual`: usb.org offers it
+without registration but inside a ZIP, which the tool does not open, so
+`fetch` prints the publisher's page, the version's `notes` (which file of
+the ZIP it is) and the `add` command.
 A version's `type` is `pdf`, `zip` (a Redfish bundle), `md` or `txt`.
 `txt` is a plain-text document in the IETF layout, read by its line
 numbers like `md` but with no pin. Each RFC is one document with id
@@ -74,8 +81,11 @@ may name companions in `searched_with` (errata, specification updates)
 that `find` searches together with it; `searched_with_from` names the first
 of its versions they go with (DSP0248: `1.4.0`, the version that moved the
 PDR definitions to DSP0251), so reading an earlier version searches it
-alone. It also takes a `listing` (`dmtf:<DSP>`, implied for DMTF
-documents; `nvme:<slug>` of the nvmexpress.org API;
+alone. A document whose terms other documents define (a white paper) sets
+`notes_when_reading = true`, which needs `notes`: `find`, `section`, `page`
+and `table` then print those notes after their output.
+A document also takes a `listing` (`dmtf:<DSP>`, implied for DMTF documents;
+`nvme:<slug>` of the nvmexpress.org API;
 `ocp:<project page>|<description prefix>`; `rfc:<number>`, the number
 without a leading zero, implied for an `RFCnnnn` document of a family
 whose publisher is IETF) that `check` and `refresh` consult. `refresh` prints
@@ -139,13 +149,18 @@ Release pins: an upstream OpenBMC repository, or a library from another
 project that an OpenBMC recipe fetches by git commit (`libspdm`,
 `spdm-emu`, `mctp`, `nvme-cli`, `libnvme`, `ipmitool`, at their own
 projects' URLs), or one OpenBMC builds from a release tarball
-(`i2c-tools`, `ethtool`, `tpm2-tss`, `tpm2-tools`). A tarball recipe has
+(`i2c-tools`, `ethtool`, `tpm2-tss`, `tpm2-tools`). `linux-stable` is the
+exception: no Release pins it, it is there for the upstream kernel tags
+`openbmc/linux` does not carry. A tarball recipe has
 no `SRCREV`, so such an entry carries `release_tag`, the project's tag
 form with `{version}` (`"v{version}"`, `"{version}"`): `--release` takes
 the version of the recipe named like the entry and checks out that tag.
 `moved_from` lists a repository's earlier URLs, which older releases'
 recipes may still fetch (`ipmitool`, on GitHub up to openbmc 2.14.0);
-the commit is cloned from `url`. Neither key goes with `owner`. An
+the commit is cloned from `url`. `release_recipe` names the recipe, without
+its version, whose commit counts when a release's recipes pin the
+repository at different ones: `linux-aspeed` for `linux`, which `linux-fsp2`
+of meta-ibm pins at an old 4.17. None of the three keys goes with `owner`. An
 unlisted `openbmc/<name>` can still be cloned by name. The SoC vendors'
 forks and SDK repositories (Aspeed's `AspeedTech-BMC`,
 Nuvoton's `Nuvoton-Israel`) carry `owner = "aspeed"` or `"nuvoton"`, and
@@ -154,10 +169,9 @@ unlisted id with a vendor prefix is refused rather than guessed. A
 vendor tree is fetched at the repository's default branch, which each
 vendor points at its newest SDK branch; another SDK branch is `--ref`.
 An entry's optional `ref` replaces the remote's default branch for a
-plain `clone`: `nuvoton-linux` is held at `NPCM-6.18-OpenBMC`, since its
-default `NPCM-6.12-OpenBMC` holds a file named `aux.c`, a reserved device
-name that git on Windows refuses to check out even outside the sparse
-directories. When an entry's `ref` changes, the next plain `clone`
+plain `clone`: `nuvoton-linux` is held at `NPCM-6.18-OpenBMC`, the newer
+of the two branches Nuvoton maintains; its default is `NPCM-6.12-OpenBMC`,
+which `--ref` fetches. When an entry's `ref` changes, the next plain `clone`
 fetches the new branch and marks the tree of the old one superseded, so
 `prune --yes` removes it. A
 vendor tree has no Release: `--release` on one exits 2, and a
@@ -178,7 +192,8 @@ tag the maintainer has looked at. `{version}` stands for numbers joined by
 `.`, `_` or the `q` of a quarter (`npcm-v26q3`), so release candidates and
 the upstream tags a vendor's fork carries do not count. Where the tags say
 nothing useful, `tags_unwatched` gives the reason instead: Nuvoton's
-kernel and U-Boot forks tag upstream versions with a date.
+kernel and U-Boot forks tag upstream versions with a date, and
+`linux-stable` has a new tag about every week.
 
 `refresh` prints `released` for a newer tag, every month until `tag_seen`
 is raised. Read the project's release notes first: what may change here is

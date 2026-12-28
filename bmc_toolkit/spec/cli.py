@@ -248,11 +248,23 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--search", metavar="PATTERN", help="GitHub code search over openbmc via gh"
     )
+    p.add_argument(
+        "--kernels",
+        action="store_true",
+        help="the kernel each platform layer of an OpenBMC release builds",
+    )
+    p.add_argument("--release", help="with --kernels: an OpenBMC release tag or branch")
 
     p = sub.add_parser("clone", help="bring a repository into the Library")
     p.add_argument("repo", help="repository id (see repos)")
     p.add_argument("--ref", help="a branch, tag or commit of the repository")
     p.add_argument("--release", help="an OpenBMC release tag or branch (2.18.0)")
+    p.add_argument(
+        "--path",
+        action="append",
+        default=[],
+        help="check out this directory (or a file's) too; repeatable",
+    )
     p.add_argument("--force", action="store_true", help="resolve a moving name again")
 
     p = sub.add_parser("grep", help="search a held Code Tree with git grep")
@@ -415,6 +427,9 @@ def cmd_catalog(args: argparse.Namespace) -> int:
                 f"\t{v.version}\t{v.published}\t{v.type}\t{flag}\t{v.url or '-'}"
                 f"\t{v.access}"
             )
+            if v.notes:
+                # spaces: a line that starts with a tab is a version's row
+                print(f"    notes: {v.notes}")
         return EXIT_OK
     docs = catalog.documents
     if args.family is not None:
@@ -446,8 +461,20 @@ def _catalog_table(catalog: Catalog, golden: Path | None, by_family: bool) -> in
     return EXIT_OK
 
 
-def _gated_message(library: Library, doc: Document, ver) -> str:
+def _by_hand(doc: Document, ver) -> bool:
+    """True when the tool never downloads this version: it is not open, or
+    the document is ``manual`` (an open one whose download is a ZIP around
+    the PDF, say)."""
+    return doc.fetch == "manual" or not ver.open
+
+
+def _by_hand_message(library: Library, doc: Document, ver) -> str:
     """Why ``fetch`` will not download this version, and what to do."""
+    if ver.open:
+        return (
+            f"{doc.id} {ver.version} is free, but the tool does not download it.\n"
+            + fetch_mod.manual_instruction(library, doc, ver)
+        )
     lines = [
         f"{doc.id} {ver.version} is {ver.access}: the tool does not download it.",
         fetch_mod.manual_instruction(library, doc, ver),
@@ -456,21 +483,18 @@ def _gated_message(library: Library, doc: Document, ver) -> str:
     if newest is not None:
         lines.append(
             f"newest open version: {newest.version}; fetch it with "
-            f"--version {_shell_quote(newest.version)}"
+            f"--version {fetch_mod.shell_quote(newest.version)}"
         )
     else:
         lines.append("no open version is listed")
     return "\n".join(lines)
 
 
-def _shell_quote(value: str) -> str:
-    return f'"{value}"' if " " in value else value
-
-
 def _held(library: Library, doc: Document, ver, force: bool) -> bool:
-    """True when the version is already in the Library (a Drop-in, for a
-    gated one) and ``fetch`` will report it skipped rather than refuse it;
-    ``--force`` asks for a download, which a gated version cannot have."""
+    """True when the version is already in the Library (a Drop-in, for one
+    the tool never downloads) and ``fetch`` will report it skipped rather
+    than refuse it; ``--force`` asks for a download, which such a version
+    cannot have."""
     return not force and library.find(doc.id, ver.version) is not None
 
 
@@ -532,8 +556,8 @@ def cmd_fetch(args: argparse.Namespace) -> int:
         if ver is None:
             print(problem)
             return EXIT_ACTION
-        if not ver.open and not _held(library, doc, ver, args.force):
-            print(_gated_message(library, doc, ver))
+        if _by_hand(doc, ver) and not _held(library, doc, ver, args.force):
+            print(_by_hand_message(library, doc, ver))
             return EXIT_ACTION
         _announce_library(library)
         client = CLIENT_FACTORY()
@@ -1348,12 +1372,12 @@ def _not_ready(holding, state: str) -> int:
 
 
 def _fetch_hint(name: str, version: str | None) -> str:
-    flag = f" --version {_shell_quote(version)}" if version else ""
+    flag = f" --version {fetch_mod.shell_quote(version)}" if version else ""
     return f"run: bmcspec fetch {name}{flag}"
 
 
 def _extract_hint(name: str, version: str | None) -> str:
-    flag = f" --version {_shell_quote(version)}" if version else ""
+    flag = f" --version {fetch_mod.shell_quote(version)}" if version else ""
     return f"run: bmcspec extract {name}{flag}"
 
 
@@ -1503,6 +1527,11 @@ def _ready_holding(
             )
         )
         return None, doc, EXIT_ACTION
+    # Said before the Library's offline setting is: how to register a version
+    # the tool never downloads needs no network, and `fetch` would only say it.
+    if _by_hand(doc, ver) and (fallback is None or not offline):
+        print(_by_hand_message(library, doc, ver))
+        return None, doc, EXIT_ACTION
     if offline:
         if fallback is not None:
             print(
@@ -1514,9 +1543,6 @@ def _ready_holding(
             f"{name} {ver.version} is not in the Library (config.toml: offline); "
             + _fetch_hint(name, requested)
         )
-        return None, doc, EXIT_ACTION
-    if not ver.open:
-        print(_gated_message(library, doc, ver))
         return None, doc, EXIT_ACTION
     _announce_library(library)
     outcome = _fetch_locked(args, library, doc, ver, CLIENT_FACTORY(), force=False)
@@ -1604,7 +1630,8 @@ def _open_version(
     except (search_mod.SearchError, md_mod.MarkdownError) as exc:
         print(f"cannot read {holding.document} {holding.version}: {exc}")
         return None, doc, EXIT_ERROR
-    args.fresh_doc = doc  # main() runs the Freshness Check after the output
+    # main() prints its notes and runs the Freshness Check after the output
+    args.fresh_doc = doc
     args.answered = [version]  # the Notes are served by it
     return version, doc, EXIT_OK
 
@@ -1916,6 +1943,11 @@ def cmd_repos(args: argparse.Namespace) -> int:
     catalog, library, config, code = _code_setup(args)
     if code != EXIT_OK:
         return code
+    if args.kernels:
+        return _kernels(args, catalog, library, config)
+    if args.release:
+        print("--release goes with --kernels")
+        return EXIT_ACTION
     if args.search:
         try:
             hits = code_mod.gh_search(args.search)
@@ -1960,6 +1992,48 @@ def cmd_repos(args: argparse.Namespace) -> int:
             checkout = config.checkouts.get(name.lower())
             mine = f"user checkout: {checkout}" if checkout else "-"
             print(f"{name}\t{held}\t{mine}\t(not in catalog)")
+    return EXIT_OK
+
+
+def _kernels(args, catalog, library, config) -> int:
+    """``repos --kernels``: which repository, branch and commit the kernel
+    of each platform layer is, read from the recipes alone."""
+    if args.topic or args.search:
+        print("give --kernels, --topic or --search, not two of them")
+        return EXIT_ACTION
+    release = args.release or config.release
+    if not release:
+        print("--kernels needs a release: --release L, or a release in config.toml")
+        return EXIT_ACTION
+    try:
+        source = _openbmc_tree(args, catalog, library, release, False)
+        found = code_mod.kernels(source.path)
+    except code_mod.SparseError as exc:
+        print(str(exc))
+        return EXIT_ERROR
+    except code_mod.CodeError as exc:
+        print(str(exc))
+        return EXIT_ACTION
+    except lock_mod.Busy as exc:
+        print(exc)
+        return EXIT_BUSY
+    origin = "" if args.release else " (config.toml)"
+    print(f"release: {release}{origin} -> openbmc {source.short}")
+    if not found:
+        print("no recipe of this release fetches a kernel through KSRC")
+    for kernel in found:
+        known = next(
+            (
+                r.id
+                for r in catalog.repos
+                if code_mod.fetches(kernel.url, r.url, r.moved_from)
+            ),
+            f"{kernel.url} (not in catalog)",
+        )
+        print(
+            f"{kernel.recipe}\t{known}\t{kernel.branch}\t{kernel.commit}\t"
+            f"{kernel.version}"
+        )
     return EXIT_OK
 
 
@@ -2025,6 +2099,14 @@ def cmd_clone(args: argparse.Namespace) -> int:
     repo = _repo_or_message(catalog, library, args.repo, guess=True)
     if repo is None or _vendor_release(repo, args):
         return EXIT_ACTION
+    try:
+        for path in args.path:
+            code_mod.clean_path(path)
+        if args.path and code_mod.has_patterns(repo.sparse):
+            raise code_mod.CodeError(code_mod.patterns_text(repo.id))
+    except code_mod.CodeError as exc:
+        print(str(exc))
+        return EXIT_ACTION
     known = catalog.get_repo(repo.id) is not None
     release = args.release
     if not args.ref and not release and config.release:
@@ -2038,6 +2120,7 @@ def cmd_clone(args: argparse.Namespace) -> int:
     # the trees current when this clone starts: taken inside the lock, so a
     # tree another clone superseded while this one waited is not reported
     current: set[str] = set()
+    paths = _AddedPaths(library, args.path)
     try:
         if release:
             source = _openbmc_tree(args, catalog, library, release, args.force)
@@ -2062,6 +2145,7 @@ def cmd_clone(args: argparse.Namespace) -> int:
                 )
                 if tag is None:
                     fetched, note = landed, named
+                paths.add(tree)
         elif args.ref:
             prov = code_mod.Provenance("ref", args.ref)
             with _clone_lock(args, library, repo.id, args.ref):
@@ -2076,9 +2160,10 @@ def cmd_clone(args: argparse.Namespace) -> int:
                     force=args.force,
                     catalog_known=known,
                 )
+                paths.add(tree)
         else:
-            # the catalog's ref, when it names one, stands in for the
-            # remote's default branch (a default the platform cannot check out)
+            # the catalog's ref, when it names one, is the branch the
+            # maintainer chose over the remote's default
             prov = code_mod.Provenance("default", repo.ref)
             with _clone_lock(args, library, repo.id, "default branch"):
                 current = _current_commits(library, repo.id)
@@ -2092,6 +2177,7 @@ def cmd_clone(args: argparse.Namespace) -> int:
                     force=args.force,
                     catalog_known=known,
                 )
+                paths.add(tree)
     except code_mod.SparseError as exc:
         print(str(exc))
         return EXIT_ERROR
@@ -2119,17 +2205,55 @@ def cmd_clone(args: argparse.Namespace) -> int:
         )
     elif release:
         print(f"pin: {tree.short} from {recipe} of openbmc {source.short}")
-    return EXIT_OK
+    return paths.report()
+
+
+class _AddedPaths:
+    """``clone --path``: added while the clone lock is held, reported after
+    the lines about the tree. A path that cannot be added leaves the tree,
+    which is worth keeping, and decides the exit code."""
+
+    def __init__(self, library, paths: list[str]):
+        self.library, self.paths = library, paths
+        self.text, self.code = "", EXIT_OK
+
+    def add(self, tree: code_mod.Tree) -> None:
+        if not self.paths:
+            return
+        try:
+            self.text = self.library.add_paths(tree, self.paths)
+        except code_mod.SparseError as exc:
+            self.text, self.code = str(exc), EXIT_ERROR
+        except code_mod.CodeError as exc:
+            self.text, self.code = str(exc), EXIT_ACTION
+
+    def report(self) -> int:
+        if self.text:
+            print(self.text)
+        return self.code
 
 
 def _release_pin(source: code_mod.Tree, repo):
     """(SRCREV, recipe, None) from the recipe that pins the repository, or,
     for an entry with ``release_tag`` that no recipe pins, (None, recipe,
-    (tag, version)) from the version of the recipe named like it."""
+    (tag, version)) from the version of the recipe named like it. Prints a
+    note when the entry's ``release_recipe`` decided between commits."""
+    left_out: list[tuple[str, str]] = []
     try:
         pin, recipe = code_mod.find_pin_recipe(
-            source.path, repo.id, repo.url, repo.moved_from
+            source.path,
+            repo.id,
+            repo.url,
+            repo.moved_from,
+            prefer=repo.release_recipe,
+            left_out=left_out,
         )
+        if left_out:
+            others = "; ".join(f"{path} pins {rev[:12]}" for path, rev in left_out)
+            print(
+                f"note: {repo.release_recipe} decides the commit of {repo.id}; "
+                f"left out: {others}"
+            )
         return pin, recipe, None
     except code_mod.NoRecipe:
         if not repo.release_tag:
@@ -2326,7 +2450,7 @@ def _select_tree(args, catalog, library, config, repo):
         if found is None:
             raise code_mod.CodeError(
                 f"{repo.id} is not held at {args.ref}; run: bmcspec clone {repo.id} "
-                f"--ref {args.ref}"
+                f"--ref {fetch_mod.shell_quote(args.ref)}"
             )
         return found, notes
     release = args.release or config.release
@@ -2344,7 +2468,7 @@ def _select_tree(args, catalog, library, config, repo):
         if pinned is None:
             raise code_mod.CodeError(
                 f"{repo.id} is not held at release {release}; run: bmcspec clone "
-                f"{repo.id} --release {release}"
+                f"{repo.id} --release {fetch_mod.shell_quote(release)}"
             )
         return pinned, notes
     if repo.ref:
@@ -2454,6 +2578,39 @@ def cmd_grep(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _not_checked_out(args, tree: code_mod.Tree, repo) -> str | None:
+    """What to run for a file the commit has and the checkout leaves out;
+    None when that is not why it could not be read."""
+    directory = code_mod.left_out(tree, args.path)
+    if directory is None:
+        return None
+    text = (
+        f"{args.path} is not a file in {tree.label} as held: the commit has it, "
+        f"but it is not checked out"
+    )
+    if code_mod.has_patterns(tree.sparse):
+        return f"{text}: {code_mod.patterns_text(repo.id)}"
+    directory = fetch_mod.shell_quote(directory)
+    named = _clone_name(args, tree)
+    return f"{text}; run: bmcspec clone {repo.id}{named} --path {directory}"
+
+
+def _clone_name(args, tree: code_mod.Tree) -> str:
+    """The flag that makes ``clone`` reach the tree a command read. Without
+    a flag a command may have read a tree held only under a ref or a
+    release, which a plain ``clone`` would not find."""
+    if args.release:
+        return f" --release {fetch_mod.shell_quote(args.release)}"
+    if tree.superseded:
+        return f" --ref {tree.commit}"  # its name reaches a newer tree
+    if args.ref:
+        return f" --ref {fetch_mod.shell_quote(args.ref)}"
+    if tree.provenance.kind in ("ref", "release"):
+        name = fetch_mod.shell_quote(tree.provenance.name)
+        return f" --{tree.provenance.kind} {name}"
+    return ""
+
+
 def cmd_code(args: argparse.Namespace) -> int:
     tree, repo, notes, code = _reading_tree(args)
     if tree is None:
@@ -2461,7 +2618,7 @@ def cmd_code(args: argparse.Namespace) -> int:
     try:
         path, lines = code_mod.read_lines(tree, args.path)
     except code_mod.CodeError as exc:
-        print(str(exc))
+        print(_not_checked_out(args, tree, repo) or str(exc))
         return EXIT_ACTION
     if lines and lines[-1] == "":
         lines.pop()  # the file's final newline
@@ -2885,6 +3042,16 @@ def _pldm_tree(args: argparse.Namespace) -> tuple[code_mod.Tree, str]:
 COMMANDS["invocation"] = lambda args: invocation_mod.cmd_invocation(args, _pldm_tree)
 
 
+def _notes_when_reading(args: argparse.Namespace) -> None:
+    """After the output of a command that quotes a document: the document's
+    notes, when its catalog entry says the reader must see them."""
+    doc = getattr(args, "fresh_doc", None)
+    if args.command not in ("find", "section", "page", "table") or doc is None:
+        return
+    if doc.notes_when_reading:
+        print(f"note: {doc.id}: {doc.notes}")
+
+
 def _check_when_due(args: argparse.Namespace) -> None:
     """After a reading command's output: the Freshness Check of the document
     it answered from, when the last one is older than ``freshness_days``,
@@ -2938,6 +3105,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         code = notes_mod.run(COMMANDS[args.command], args)
         if code == EXIT_OK:
+            _notes_when_reading(args)
             _check_when_due(args)
         return code
     except CatalogError as exc:

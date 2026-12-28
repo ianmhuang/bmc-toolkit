@@ -282,7 +282,8 @@ def test_ac4_the_ids_stay_gap_free_and_end_at_g117():
     assert len(numbers) == len(set(numbers))
     # T81.2 (2026-11-17) added G118-G134 after them, T94 (2026-12-03)
     # G135-G136
-    assert sorted(numbers) == list(range(1, 137))
+    # T113 (2026-12-27) G137-G141, T118 (2026-12-28) G142
+    assert sorted(numbers) == list(range(1, 143))
 
 
 def test_ac4_the_group_follows_the_documents_before_it_in_the_catalog(shipped):
@@ -425,7 +426,9 @@ def test_ac5_readme_counts_the_catalog_and_stays_within_200_lines(shipped):
     families = {d.family for d in docs}
     # T81.2 (2026-11-17) seventeen RFCs in a new family
     # T94 (2026-12-03) two OBMF documents in a new family
-    assert (len(docs), len(open_docs), len(families)) == (147, 127, 38)
+    # T113 (2026-12-27) five DMTF white papers
+    # T118 (2026-12-28) the USB 2.0 specification in a new family
+    assert (len(docs), len(open_docs), len(families)) == (153, 133, 39)
     # the gated, member and NDA documents are untouched
     assert len(docs) - len(open_docs) == 20
     text = README.read_text(encoding="utf-8")

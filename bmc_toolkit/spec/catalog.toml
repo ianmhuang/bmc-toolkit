@@ -159,6 +159,10 @@ publisher = "PICMG"
 title = "Compute Express Link"
 publisher = "CXL Consortium"
 
+[families.usb]
+title = "Universal Serial Bus"
+publisher = "USB Implementers Forum"
+
 [families.intel-platform]
 title = "Intel platform interfaces under NDA (PECI, PFR, ASD, SPI)"
 publisher = "Intel"
@@ -182,13 +186,13 @@ publisher = "Nuvoton"
 # informational, DSP08xx SM CLP mappings, DSP1xxx CIM profiles, DSP4xxx
 # and DSP5xxx policies. The ids are CIM, WBEM, WS-Management, CMDBf,
 # OVF, CADF and CIMI documents, white papers and XML schemas, and
-# documents near the BMC families not taken yet (the PMCI white papers
-# DSP2015, DSP2016 and DSP2037, the SPDM post-quantum white paper
-# DSP2072, the PLDM modeling white papers DSP2054, DSP2061 and DSP2067,
-# and the Redfish white papers, guides and mockup bundle DSP2043,
-# DSP2044, DSP2045, DSP2047, DSP2048, DSP2050, DSP2051, DSP2052, DSP2055,
-# DSP2056, DSP2059, DSP2060, DSP2062, DSP2063, DSP2064, DSP2066, DSP2068,
-# DSP2073 and DSP2090): taking one removes it from this list.
+# documents near the BMC families not taken (the MCTP overview white paper
+# DSP2016, of 2007, which the MCTP base specification covers) or not yet
+# (the SPDM post-quantum white paper DSP2072 and the Redfish white papers,
+# guides and mockup bundle DSP2043, DSP2044, DSP2045, DSP2047, DSP2048,
+# DSP2050, DSP2051, DSP2052, DSP2055, DSP2056, DSP2059, DSP2060, DSP2062,
+# DSP2063, DSP2064, DSP2066, DSP2068, DSP2073 and DSP2090): taking one
+# removes it from this list.
 
 [listings.dmtf]
 not_taken = [
@@ -198,19 +202,18 @@ not_taken = [
     "DSP0212", "DSP0214", "DSP0215", "DSP0216", "DSP0217", "DSP0219", "DSP0221",
     "DSP0223", "DSP0224", "DSP0226", "DSP0227", "DSP0228", "DSP0230", "DSP0231",
     "DSP0232", "DSP0243", "DSP0252", "DSP0255", "DSP0262", "DSP0263", "DSP0264",
-    "DSP0265", "DSP2000", "DSP2001", "DSP2011", "DSP2013", "DSP2014", "DSP2015",
-    "DSP2016", "DSP2017", "DSP2021", "DSP2022", "DSP2023", "DSP2024", "DSP2025",
-    "DSP2027", "DSP2032", "DSP2033", "DSP2037", "DSP2038", "DSP2042", "DSP2043",
-    "DSP2044", "DSP2045", "DSP2047", "DSP2048", "DSP2050", "DSP2051", "DSP2052",
-    "DSP2054", "DSP2055", "DSP2056", "DSP2059", "DSP2060", "DSP2061", "DSP2062",
-    "DSP2063", "DSP2064", "DSP2066", "DSP2067", "DSP2068", "DSP2072", "DSP2073",
-    "DSP2090", "DSP8000", "DSP8001", "DSP8004", "DSP8005", "DSP8006", "DSP8007",
-    "DSP8008", "DSP8009", "DSP8012", "DSP8014", "DSP8015", "DSP8016", "DSP8019",
-    "DSP8020", "DSP8022", "DSP8023", "DSP8024", "DSP8025", "DSP8026", "DSP8027",
-    "DSP8028", "DSP8029", "DSP8030", "DSP8031", "DSP8032", "DSP8033", "DSP8034",
-    "DSP8035", "DSP8036", "DSP8037", "DSP8039", "DSP8040", "DSP8041", "DSP8042",
-    "DSP8043", "DSP8044", "DSP8045", "DSP8046", "DSP8047", "DSP8049", "DSP8050",
-    "DSP8051", "DSP8052", "DSP8053", "DSP8054",
+    "DSP0265", "DSP2000", "DSP2001", "DSP2011", "DSP2013", "DSP2014", "DSP2016",
+    "DSP2017", "DSP2021", "DSP2022", "DSP2023", "DSP2024", "DSP2025", "DSP2027",
+    "DSP2032", "DSP2033", "DSP2038", "DSP2042", "DSP2043", "DSP2044", "DSP2045",
+    "DSP2047", "DSP2048", "DSP2050", "DSP2051", "DSP2052", "DSP2055", "DSP2056",
+    "DSP2059", "DSP2060", "DSP2062", "DSP2063", "DSP2064", "DSP2066", "DSP2068",
+    "DSP2072", "DSP2073", "DSP2090", "DSP8000", "DSP8001", "DSP8004", "DSP8005",
+    "DSP8006", "DSP8007", "DSP8008", "DSP8009", "DSP8012", "DSP8014", "DSP8015",
+    "DSP8016", "DSP8019", "DSP8020", "DSP8022", "DSP8023", "DSP8024", "DSP8025",
+    "DSP8026", "DSP8027", "DSP8028", "DSP8029", "DSP8030", "DSP8031", "DSP8032",
+    "DSP8033", "DSP8034", "DSP8035", "DSP8036", "DSP8037", "DSP8039", "DSP8040",
+    "DSP8041", "DSP8042", "DSP8043", "DSP8044", "DSP8045", "DSP8046", "DSP8047",
+    "DSP8049", "DSP8050", "DSP8051", "DSP8052", "DSP8053", "DSP8054",
 ]
 # Repositories of github.com/DMTF reviewed and left out (2026-12-19): the
 # Redfish test and mockup tools, language bindings and document builders,
@@ -361,7 +364,9 @@ notes = "Cover says September 2005; day approximate."
 # ---------------------------------------------------------------- NVMe
 # nvmexpress.org lists specifications through JavaScript; the PDF URLs under
 # wp-content/uploads are stable per revision but the file-name pattern changed
-# several times, so each is recorded verbatim. All confirmed 2026-09-03.
+# several times, so each is recorded verbatim. All confirmed 2026-09-03,
+# except NVME-PCIE 1.0 to 1.1: confirmed 2026-12-22, each version read from
+# the cover of its PDF.
 
 [[documents]]
 id = "NVME-BASE"
@@ -548,6 +553,49 @@ listing = "nvme:nvme-over-pcie-transport-specification"
 title = "NVM Express over PCIe Transport Specification"
 access = "open"
 fetch = "direct"
+limits = "Figure 6 (pages 10 and 11 in every version) is cut by a page break and prints as two tables with the same caption: read both pages."
+
+[[documents.versions]]
+version = "1.0"
+url = "https://nvmexpress.org/wp-content/uploads/NVMe-over-PCIe-Transport-Specification-1_0-2021.06.02-Ratified-1.pdf"
+type = "pdf"
+published = "2021-06-02"
+
+[[documents.versions]]
+version = "1.0a"
+url = "https://nvmexpress.org/wp-content/uploads/NVMe-PCIe-Transport-Specification-1.0a-2021.07.26-Ratified.pdf"
+type = "pdf"
+published = "2021-07-26"
+
+[[documents.versions]]
+version = "1.0b"
+url = "https://nvmexpress.org/wp-content/uploads/NVM-Express-PCIe-Transport-Specification-1.0b-2021.12.18-Ratified-2.pdf"
+type = "pdf"
+published = "2021-12-18"
+
+[[documents.versions]]
+version = "1.0c"
+url = "https://nvmexpress.org/wp-content/uploads/NVM-Express-PCIe-Transport-Specification-1.0c-2022.10.03-Ratified.pdf"
+type = "pdf"
+published = "2022-10-03"
+
+[[documents.versions]]
+version = "1.0d"
+url = "https://nvmexpress.org/wp-content/uploads/NVM-Express-PCIe-Transport-Specification-1.0d-2023.12.27-Ratified.pdf"
+type = "pdf"
+published = "2023-12-27"
+
+[[documents.versions]]
+version = "1.0e"
+url = "https://nvmexpress.org/wp-content/uploads/NVM-Express-PCIe-Transport-Specification-1.0e-2024.07.01-Ratified.pdf"
+type = "pdf"
+published = "2024-07-01"
+
+[[documents.versions]]
+version = "1.1"
+url = "https://nvmexpress.org/wp-content/uploads/NVM-Express-PCI-Express-Transport-Specification-Revision-1.1-2024.08.05-Ratified.pdf"
+type = "pdf"
+published = "2024-08-05"
 
 [[documents.versions]]
 version = "1.2"
@@ -4706,6 +4754,8 @@ url = "https://www.dmtf.org/sites/default/files/standards/documents/DSP2058_1.3.
 type = "pdf"
 published = "2024-06-17"
 
+# NVME-NVM 1.0 to 1.2 confirmed 2026-12-22, each version read from the cover
+# of its PDF (the file name of 1.0 has none).
 [[documents]]
 id = "NVME-NVM"
 family = "nvme"
@@ -4713,7 +4763,55 @@ listing = "nvme:nvm-command-set-specification"
 title = "NVM Express NVM Command Set Specification"
 access = "open"
 fetch = "direct"
-limits = "Figures 157 and 159 (pages 133 and 134, bit layouts drawn as boxes) print their caption as `-`, since it lies 42 pt above the boxes; page shows it."
+limits = "In 1.3, Figures 157 and 159 (pages 133 and 134, bit layouts drawn as boxes) print their caption as `-`, since it lies 42 pt above the boxes; page shows it. The same two diagrams in older versions: Figures 116 and 118 in 1.0 to 1.0e, 149 and 151 in 1.1 and 1.2. In every version some tables cut by a page break print as two tables with the same caption (for example Figure 49 of 1.0b, pages 33 and 34): read both pages."
+
+[[documents.versions]]
+version = "1.0"
+url = "https://nvmexpress.org/wp-content/uploads/NVM-Express-NVM-Command-Set-Specification-2021.06.02-Ratified-1.pdf"
+type = "pdf"
+published = "2021-06-02"
+
+[[documents.versions]]
+version = "1.0a"
+url = "https://nvmexpress.org/wp-content/uploads/NVMe-NVM-Command-Set-Specification-1.0a-2021.07.26-Ratified.pdf"
+type = "pdf"
+published = "2021-07-26"
+
+[[documents.versions]]
+version = "1.0b"
+url = "https://nvmexpress.org/wp-content/uploads/NVM-Express-NVM-Command-Set-Specification-1.0b-2021.12.18-Ratified.pdf"
+type = "pdf"
+published = "2021-12-18"
+
+[[documents.versions]]
+version = "1.0c"
+url = "https://nvmexpress.org/wp-content/uploads/NVM-Express-NVM-Command-Set-Specification-1.0c-2022.10.03-Ratified-1.pdf"
+type = "pdf"
+published = "2022-10-03"
+
+[[documents.versions]]
+version = "1.0d"
+url = "https://nvmexpress.org/wp-content/uploads/NVM-Express-NVM-Command-Set-Specification-1.0d-2023.12.28-Ratified.pdf"
+type = "pdf"
+published = "2023-12-28"
+
+[[documents.versions]]
+version = "1.0e"
+url = "https://nvmexpress.org/wp-content/uploads/NVM-Express-NVM-Command-Set-Specification-1.0e-2024.07.29-Ratified.pdf"
+type = "pdf"
+published = "2024-07-29"
+
+[[documents.versions]]
+version = "1.1"
+url = "https://nvmexpress.org/wp-content/uploads/NVM-Express-NVM-Command-Set-Specification-Revision-1.1-2024.08.05-Ratified.pdf"
+type = "pdf"
+published = "2024-08-05"
+
+[[documents.versions]]
+version = "1.2"
+url = "https://nvmexpress.org/wp-content/uploads/NVM-Express-NVM-Command-Set-Specification-Revision-1.2-2025.08.01-Ratified.pdf"
+type = "pdf"
+published = "2025-08-01"
 
 [[documents.versions]]
 version = "1.3"
@@ -5234,6 +5332,146 @@ url = "https://www.opencompute.org/documents/obmf-icp-over-usb-1-0-pdf"
 type = "pdf"
 published = "2026-04-10"
 
+# DMTF white papers on PMCI and on modelling devices in PLDM; every URL
+# fetched and its cover read 2026-12-27.
+
+[[documents]]
+id = "DSP2015"
+family = "mctp"
+title = "Platform Management Communications Infrastructure (PMCI) Architecture White Paper"
+access = "open"
+fetch = "direct"
+notes = "A DMTF white paper: it explains and gives examples; the definitions are in the specifications it lists (DSP0236 for MCTP, DSP0240 for PLDM, DSP0222 for NC-SI)."
+notes_when_reading = true
+limits = "In 2.3.0 the stack diagrams (Figures 1 to 7, pages 16 and 19-22) are drawings: table finds nothing there; look at them with render."
+
+[[documents.versions]]
+version = "1.0.0"
+url = "https://www.dmtf.org/sites/default/files/standards/documents/DSP2015.pdf"
+type = "pdf"
+published = "2007-07-23"
+notes = "The cover prints 1.0.0a; DMTF's page lists it as 1.0.0."
+
+[[documents.versions]]
+version = "2.0.0"
+url = "https://www.dmtf.org/sites/default/files/standards/documents/DSP2015_2.0.0.pdf"
+type = "pdf"
+published = "2019-09-25"
+
+[[documents.versions]]
+version = "2.1.0"
+url = "https://www.dmtf.org/sites/default/files/standards/documents/DSP2015_2.1.0.pdf"
+type = "pdf"
+published = "2022-04-13"
+
+[[documents.versions]]
+version = "2.2.0"
+url = "https://www.dmtf.org/sites/default/files/standards/documents/DSP2015_2.2.0.pdf"
+type = "pdf"
+published = "2024-05-06"
+notes = "Date from DMTF's page; the cover reads 2024-06-04."
+
+[[documents.versions]]
+version = "2.3.0"
+url = "https://www.dmtf.org/sites/default/files/standards/documents/DSP2015_2.3.0.pdf"
+type = "pdf"
+published = "2025-06-06"
+
+[[documents]]
+id = "DSP2037"
+family = "mctp"
+title = "MCTP Packets and NC-SI over MCTP Overview"
+access = "open"
+fetch = "direct"
+notes = "A DMTF white paper: it explains and gives examples; the definitions are in DSP0236 and DSP0239 (MCTP), DSP0237 and DSP0238 (its SMBus/I2C and PCIe VDM bindings), DSP0222 (NC-SI) and DSP0261 (NC-SI over MCTP)."
+notes_when_reading = true
+limits = "The packet tables (Tables 13, 14, 16 and 19 to 32) print without the Byte n labels, which stand left of the boxes, and the Rq, D and R bits of Tables 19 to 26 print in one cell: look at them with render. In sections 1.3 and 1.4 (pages 10-11) the term and its definition print as one column."
+
+[[documents.versions]]
+version = "1.0.0"
+url = "https://www.dmtf.org/sites/default/files/standards/documents/DSP2037_1.0.0.pdf"
+type = "pdf"
+published = "2014-02-20"
+
+[[documents]]
+id = "DSP2054"
+family = "pldm"
+title = "PLDM NIC Modeling"
+access = "open"
+fetch = "direct"
+notes = "A DMTF white paper: it explains and gives examples; the definitions are in DSP0248 (PDRs, sensors) and DSP0249 (entity types and state sets), whatever the word Normative on its cover suggests. It prints entity type 214 for a QSFP module; in DSP0249 214 is OSFP and the QSFP kinds are 210 to 213 (from 1.1.0 on; 1.0.0 reserves these values)."
+notes_when_reading = true
+limits = "PDR diagrams drawn as several boxes (pages 19-21, 32, 36, 38, 41, 42, 44, 45, 47-50, 52 and 53) print as one table per box, without the box that holds the title and mostly without a caption. A table under another figure can print that figure's caption: on page 43 the Port #2 table is Figure 23 but prints Figure 22, and the first boxes of Figures 4, 21, 25 and 31 (pages 21, 42, 44 and 47) print the caption above them. Read these pages with page or render. The turned column heads of Table 4 (page 25) print scrambled; its rows are right."
+
+[[documents.versions]]
+version = "1.0.0"
+url = "https://www.dmtf.org/sites/default/files/standards/documents/DSP2054_1.0.0.pdf"
+type = "pdf"
+published = "2019-12-18"
+
+[[documents]]
+id = "DSP2061"
+family = "pldm"
+title = "PLDM Accelerator Modeling"
+access = "open"
+fetch = "direct"
+notes = "A DMTF white paper: it explains and gives examples; the definitions are in DSP0248 (PDRs, sensors) and DSP0249 (entity types and state sets)."
+notes_when_reading = true
+limits = "In 1.0.1, PDR diagrams drawn as several boxes (pages 27, 31, 32, 34, 36 and 37) print as one table per box, mostly without a caption; the first boxes of Figures 18 and 28 (pages 32 and 37) print the caption of the figure above them. Figure 5 (page 19) prints its two PDRs side by side with their rows mixed. Read these pages with page or render. The turned column heads of Table 3 (page 21) print scrambled; its rows are right."
+
+[[documents.versions]]
+version = "1.0.0"
+url = "https://www.dmtf.org/sites/default/files/standards/documents/DSP2061_1.0.0.pdf"
+type = "pdf"
+published = "2023-06-13"
+
+[[documents.versions]]
+version = "1.0.1"
+url = "https://www.dmtf.org/sites/default/files/standards/documents/DSP2061_1.0.1.pdf"
+type = "pdf"
+published = "2024-10-01"
+notes = "Date from DMTF's page; the cover reads 2024-09-19."
+
+[[documents]]
+id = "DSP2067"
+family = "pldm"
+title = "PLDM CXL Memory Modeling"
+access = "open"
+fetch = "direct"
+notes = "A DMTF white paper: it explains and gives examples; the definitions are in DSP0248 (PDRs, sensors) and DSP0249 (entity types and state sets). It prints entity type 144 for the DIMM on page 24 and in Tables 18 and 19 (pages 44-45); in DSP0249 144 is a network controller and a memory module is 66, as in the paper's own Table 2."
+notes_when_reading = true
+limits = "Figure 7 (page 24, the enumeration scheme) is not read as a table: page prints it. Figure 6 (page 22) prints as two tables, the first with the sentence above it as its caption. Table 18 (page 44) prints its caption as -."
+
+[[documents.versions]]
+version = "1.0.0"
+url = "https://www.dmtf.org/sites/default/files/standards/documents/DSP2067_1.0.0.pdf"
+type = "pdf"
+published = "2024-06-24"
+notes = "Date from DMTF's page; the cover reads 2024-06-04."
+
+# --------------------------------------------------------------------- USB
+# The one open document the tool does not download: usb.org offers it, with
+# no registration, only inside a ZIP (usb_20_20250603.zip on 2026-12-28). The
+# URL is the publisher's page, not the ZIP, whose name carries its date. The
+# version's notes are what `fetch` prints under the URL. Cover and date read,
+# and table run over all 650 pages, 2026-12-28.
+
+[[documents]]
+id = "USB-2.0"
+family = "usb"
+title = "Universal Serial Bus Specification"
+access = "open"
+fetch = "manual"
+notes = "What the USB bindings build on (DSP0283 for MCTP, DSP0296 for NC-SI, OBMF-ICP-USB): transfer types and packet sizes (chapter 5), packets and PIDs (chapter 8), standard requests and descriptors (chapter 9), hubs (chapter 11)."
+limits = "The text of April 2000: the errata and ECNs in the publisher's ZIP (Interface Association Descriptor, Link Power Management, VBUS maximum, suspend current and others) are separate PDFs and are not merged into it. Every numbered table is read; the request layouts of chapters 9 and 11 carry no number, so table prints - as their caption. In Table 8-1 (page 224) the descriptions of one PID type print as one run, not line by line with the PIDs: read them with page. Mechanical drawings (chapter 6) and timing diagrams (chapter 7, Appendix A) print as small false tables: look at them with render."
+
+[[documents.versions]]
+version = "2.0"
+url = "https://www.usb.org/document-library/usb-20-specification"
+type = "pdf"
+published = "2000-04-27"
+notes = "The page offers one ZIP; the specification is usb_20.pdf inside it: take that file out and register it with add."
+
 # ------------------------------------------------------------------ repos
 #
 # Code repositories the Skill can bring into the Library as Code Trees:
@@ -5243,7 +5481,8 @@ published = "2026-04-10"
 # `repos --topic`; "sparse" limits the checkout to the listed directories,
 # or, with glob patterns, to the matching files (openbmc/openbmc is held
 # only for the recipe files of every layer, which pin every component in a
-# release); "release_tag" and "moved_from" are described in catalog.py.
+# release); "release_tag", "moved_from" and "release_recipe" are described in
+# catalog.py.
 
 [[repos]]
 id = "openbmc"
@@ -5256,6 +5495,7 @@ sparse = ["/**/*.bb", "/**/*.inc"]
 [[repos]]
 id = "linux"
 url = "https://github.com/openbmc/linux.git"
+release_recipe = "linux-aspeed"
 topics = ["kernel", "docs", "hwmon", "i2c", "gpio", "peci", "ipmi", "ncsi", "mctp", "spi-nor", "sysfs"]
 sparse = [
     "Documentation",
@@ -5271,7 +5511,30 @@ sparse = [
 ]
 # The OpenBMC kernel: the in-tree documentation (hwmon sysfs, GPIO, I2C,
 # IPMI, MCTP) and the BMC-facing drivers; held sparse, the full tree is
-# several GB
+# several GB. meta-aspeed and meta-nuvoton pin one commit; linux-fsp2 of
+# meta-ibm stays at an old 4.17
+
+[[repos]]
+id = "linux-stable"
+url = "https://github.com/gregkh/linux.git"
+topics = ["kernel", "stable", "docs", "hwmon", "i2c", "gpio", "peci", "ipmi", "ncsi", "mctp", "spi-nor", "sysfs"]
+tags_unwatched = "a stable kernel is tagged about every week; ask for one with --ref v7.3.4"
+sparse = [
+    "Documentation",
+    "drivers/hwmon",
+    "drivers/i2c",
+    "drivers/gpio",
+    "drivers/peci",
+    "drivers/char/ipmi",
+    "net/ncsi",
+    "net/mctp",
+    "drivers/net/mctp",
+    "drivers/mtd/spi-nor",
+]
+# The upstream kernel with every stable tag (v7.3.4), which openbmc/linux does
+# not carry; no Release pins it. The stable maintainer's mirror on GitHub, not
+# git.kernel.org: that server ignores the blobless filter, so a shallow clone
+# of one tag brings 304 MB instead of 17 (measured 2026-12-28, same commit)
 
 [[repos]]
 id = "bmcweb"
@@ -5990,9 +6253,8 @@ sparse = [
     "drivers/soc/nuvoton",
 ]
 # Nuvoton's SDK kernel: NPCM drivers and dts; the full tree is about 6 GB.
-# Held at NPCM-6.18-OpenBMC rather than the default NPCM-6.12-OpenBMC, which
-# git on Windows cannot check out (a nouveau file named aux.c, a reserved
-# device name; checked 2026-09-22); both branches are maintained.
+# Held at NPCM-6.18-OpenBMC, the newer of two maintained branches, rather than
+# the default NPCM-6.12-OpenBMC.
 
 [[repos]]
 id = "nuvoton-u-boot"

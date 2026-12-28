@@ -497,7 +497,10 @@ def test_shipped_catalog_dmtf_and_nvme_urls_carry_their_version_strings():
                 dmtf += 1
             elif doc.listing_source == "nvme":
                 got = listing_mod.nvme_version_of_url(v.url)
-                assert got == v.version, (doc.id, v.version, v.url)
+                # T112: the publisher's file name of this one has no version;
+                # 1.0 was read from the PDF's cover
+                bare = (doc.id, v.version) == ("NVME-NVM", "1.0")
+                assert got == ("" if bare else v.version), (doc.id, v.version, v.url)
                 nvme += 1
     assert dmtf > 100 and nvme >= 3
 

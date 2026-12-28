@@ -56,7 +56,8 @@ HEADING = "## Catalog additions of 2026-11-09"
 PREVIOUS_HEADING = "## Catalog additions of 2026-11-08"
 # what the change leaves in not_taken: the document DSP0244 maps to (XML)
 # and one each of the PMCI, PLDM modeling and SPDM white papers
-LEFT = ("DSP8007", "DSP2015", "DSP2054", "DSP2072")
+# T113 (2026-12-27) took DSP2015 and DSP2054
+LEFT = ("DSP8007", "DSP2016", "DSP2043", "DSP2072")
 VERBS = ("find", "page", "table", "section", "extract", "fetch", "registry")
 
 
@@ -210,7 +211,8 @@ def test_ac3_the_three_are_listed_and_left_not_taken(shipped):
         assert listed.get(dsp) == dsp, dsp
         assert dsp not in shipped.dmtf_not_taken, dsp
         assert not shipped.dmtf_not_taken_covers(dsp), dsp
-    assert len(shipped.dmtf_not_taken) == 130
+    # T113 (2026-12-27) took five more
+    assert len(shipped.dmtf_not_taken) == 125
     for dsp in LEFT:
         assert shipped.dmtf_not_taken_covers(dsp), dsp
         assert dsp not in listed, dsp
@@ -287,7 +289,8 @@ def test_ac6_the_group_follows_the_previous_batch_and_ids_stay_gap_free():
     numbers = [int(cells[0][1:]) for cells in _rows(text)]
     # T78 (2026-11-17) added G114-G117, T81.2 (2026-11-17) G118-G134,
     # T94 (2026-12-03) G135-G136
-    assert sorted(numbers) == list(range(1, 137))
+    # T113 (2026-12-27) G137-G141, T118 (2026-12-28) G142
+    assert sorted(numbers) == list(range(1, 143))
     assert len(numbers) == len(set(numbers))
     assert numbers[numbers.index(110) + 1 :][:3] == [111, 112, 113]
 
@@ -380,7 +383,9 @@ def test_ac7_readme_states_the_catalogs_own_counts(shipped):
     # T78 (2026-11-17) added four open documents in a new family
     # T81.2 (2026-11-17) seventeen RFCs in a new family
     # T94 (2026-12-03) two OBMF documents in a new family
-    assert (len(docs), len(families), len(open_docs)) == (147, 38, 127)
+    # T113 (2026-12-27) five DMTF white papers
+    # T118 (2026-12-28) the USB 2.0 specification in a new family
+    assert (len(docs), len(families), len(open_docs)) == (153, 39, 133)
 
 
 # ------------------------------------------------------------------ AC-8
@@ -392,14 +397,17 @@ def test_ac8_counts_grew_by_exactly_the_three_open_entries(shipped):
     # T78 (2026-11-17) added four open documents in a new family
     # T81.2 (2026-11-17) seventeen RFCs in a new family
     # T94 (2026-12-03) two OBMF documents in a new family
-    assert len(docs) == 147
-    assert len(open_docs) == 127
+    # T113 (2026-12-27) five DMTF white papers
+    # T118 (2026-12-28) the USB 2.0 specification in a new family
+    assert len(docs) == 153
+    assert len(open_docs) == 133
     # the gated, member and NDA documents are untouched
     assert len(docs) - len(open_docs) == 20
-    assert len({d.family for d in docs}) == 38
+    assert len({d.family for d in docs}) == 39
     assert set(shipped.families) >= {BATCH[d][0] for d in BATCH}
     # the Golden rows grew by one per new document
     numbers = [int(c[0][1:]) for c in _rows(GOLDEN.read_text(encoding="utf-8"))]
     # T78 (2026-11-17) added G114-G117, T81.2 (2026-11-17) G118-G134,
     # T94 (2026-12-03) G135-G136
-    assert max(numbers) == 136
+    # T113 (2026-12-27) G137-G141, T118 (2026-12-28) G142
+    assert max(numbers) == 142
