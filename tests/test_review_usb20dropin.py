@@ -117,6 +117,32 @@ def test_ac2_without_a_copy_it_names_the_page_the_file_and_the_add_command(
     assert net.urls == []
 
 
+@pytest.mark.parametrize(
+    "argv",
+    [a for a in WITHOUT_A_COPY if a[0] != "fetch"],
+    ids=lambda a: a[0],
+)
+def test_ac2_an_offline_library_is_told_the_same_not_to_run_fetch(
+    net, capsys, tmp_path, argv
+):
+    # round 2: `[library] offline = true` used to answer with the `fetch`
+    # command, which downloads nothing of this document
+    root = tmp_path / "library"
+    root.mkdir()
+    (root / "config.toml").write_text(
+        "[library]\noffline = true\n", encoding="utf-8", newline=""
+    )
+    code, out = _run(capsys, *argv)
+    assert code == 2, out
+    assert PAGE in out.split(), out
+    assert "usb_20.pdf" in out and "ZIP" in out, out
+    add = [ln for ln in out.splitlines() if "bmcspec add " in ln]
+    assert len(add) == 1, out
+    assert "--document USB-2.0" in add[0] and "--version 2.0" in add[0]
+    assert "bmcspec fetch" not in out, out
+    assert net.urls == []
+
+
 def test_ac2_a_registered_copy_is_held_not_refused(net, capsys, tmp_path):
     pdf = tmp_path / "usb_20.pdf"
     pdf.write_bytes(PDF_BYTES)
