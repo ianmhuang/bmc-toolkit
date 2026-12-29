@@ -1,0 +1,18 @@
+# The Host Adapter for Codex (the OpenAI Codex CLI). See hosts/README.md.
+name = "codex"
+manifest = ".codex-plugin/plugin.json"
+
+# Every file of this adapter. Codex fixes the place of the first two.
+files = [
+    ".agents/plugins/marketplace.json",
+    ".codex-plugin/plugin.json",
+    "hosts/codex/README.md",
+    "hosts/codex/allow_rule.py",
+    "hosts/codex/context.md",
+    "hosts/codex/hooks.json",
+    "hosts/codex/host.toml",
+    "hosts/codex/launcher.py",
+    "hosts/codex/paths.py",
+    "hosts/codex/session_start.py",
+    "tests/test_host_codex.py",
+]

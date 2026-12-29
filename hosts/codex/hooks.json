@@ -1,0 +1,14 @@
+{
+    "hooks": {
+        "SessionStart": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "python \"${PLUGIN_ROOT}/hosts/codex/session_start.py\" python || python3 \"${PLUGIN_ROOT}/hosts/codex/session_start.py\" python3"
+                    }
+                ]
+            }
+        ]
+    }
+}
