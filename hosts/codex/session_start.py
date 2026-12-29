@@ -40,15 +40,18 @@ def install(data):
     when it was still running after WAIT_SECONDS. It never raises here."""
     try:
         data.mkdir(parents=True, exist_ok=True)
-        for old in data.glob("install-*.log"):
-            with contextlib.suppress(OSError):  # Windows: still being written
-                old.unlink()
+        clear_old_logs(data)
         # A file, because Codex waits until nobody holds the hook's own output.
         log = data / f"install-{os.getpid()}-{secrets.token_hex(4)}.log"
+        try:
+            output = log.open("wb")
+        except OSError as error:
+            print(f"bmc-toolkit: no log of the install ({error})", file=sys.stderr)
+            return run_installer(data, subprocess.DEVNULL)
         ended = True
         try:
             # opened twice: the installer may go on writing at its own place
-            with log.open("wb") as output, log.open("rb") as printed:
+            with output, log.open("rb") as printed:
                 ended = run_installer(data, output)
                 sys.stderr.flush()
                 sys.stderr.buffer.write(printed.read())
@@ -60,6 +63,15 @@ def install(data):
     except Exception:
         traceback.print_exc()
         return True
+
+
+def clear_old_logs(data):
+    """A log of the last day stays: its install may still run, or have failed
+    after the hook ended, and then the log alone says why."""
+    for log in data.glob("install-*.log"):
+        with contextlib.suppress(OSError):
+            if log.stat().st_mtime < time.time() - 24 * 3600:
+                log.unlink()
 
 
 def run_installer(data, output):

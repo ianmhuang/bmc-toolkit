@@ -227,21 +227,36 @@ def test_the_hook_ends_in_time_and_a_slow_install_goes_on(codex_home, tmp_path):
     assert "data=" in log.read_text("utf-8", errors="replace")
 
 
-def test_the_next_session_clears_the_log_of_a_slow_install(codex_home):
+def test_a_log_is_cleared_a_day_later_and_not_before(codex_home):
+    """The user asks again some minutes later, maybe in a new session: the log
+    of an install that still runs or just failed has to be there."""
     root = install(codex_home, "1.0.0")
-    old = codex_home / DATA / "install-1-abc.log"
-    old.parent.mkdir(parents=True)
-    old.write_text("old", "utf-8")
+    data = codex_home / DATA
+    data.mkdir(parents=True)
+    for name, hours in (("install-1-old.log", 25), ("install-2-new.log", 1)):
+        (data / name).write_text("printed", "utf-8")
+        os.utime(data / name, (time.time() - hours * 3600,) * 2)
     assert start(root, codex_home).returncode == 0
-    assert [p.name for p in old.parent.iterdir()] == ["bmcspec.py"]
+    left = sorted(p.name for p in data.iterdir())
+    assert left == ["bmcspec.py", "install-2-new.log"]
+
+
+def test_an_install_does_not_need_its_log(codex_home, tmp_path, monkeypatch):
+    hook = load("session_start")
+    monkeypatch.setattr(hook.paths, "PLUGIN_ROOT", install(codex_home, "1.0.0"))
+    # a name in a folder that does not exist: the log cannot be created
+    monkeypatch.setattr(hook.secrets, "token_hex", lambda _: "no/folder")
+    monkeypatch.setenv("BMC_TOOLKIT_DATA", str(tmp_path / "packages"))
+    monkeypatch.setenv("SLOW", str(tmp_path))  # there already: no waiting
+    assert hook.install(tmp_path / "data") is True
+    assert (tmp_path / "packages" / "installed").is_file()
 
 
 def test_the_hook_waits_less_than_codex_allows():
     (group,) = json.loads((CODEX / "hooks.json").read_text("utf-8"))["hooks"][
         "SessionStart"
     ]
-    allowed = group["hooks"][0].get("timeout", 600)  # Codex's default
-    assert load("session_start").WAIT_SECONDS <= allowed / 2
+    assert load("session_start").WAIT_SECONDS <= group["hooks"][0]["timeout"] / 2
 
 
 def test_an_install_that_cannot_start_still_prints_the_text(codex_home, tmp_path):
@@ -612,3 +627,5 @@ def test_the_adapters_readme_says_what_the_rule_lets_through():
     assert "every subcommand" in rule and "`refresh --write`" in rule
     hook = text.split("## Trust the hook")[1].split("## Let the helper run")[0]
     assert "120 seconds" in hook and "`install-*.log`" in hook
+    disk = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "the launcher and the install's log into the data directory" in disk

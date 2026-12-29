@@ -34,7 +34,8 @@ start a new session. At every session start it
   elsewhere). It waits at most 120 seconds for that, usually about 20. A
   slower install goes on in the background: the first questions may fail for a
   missing package, so ask again some minutes later. What the install printed
-  is then in `install-*.log` in the data folder;
+  is then in `install-*.log` in the data folder; a session started a day later
+  or more deletes that file;
 - writes the launcher `bmcspec.py` into the same data folder;
 - tells the model when to use the skill and how to run the helper here
   (`context.md` beside this file).
