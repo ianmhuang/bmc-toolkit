@@ -19,8 +19,8 @@ codex plugin add bmc-toolkit@bmc-toolkit
 Requirements: Python 3.11 or newer on `PATH` as `python` or `python3`, with
 `pip`, and `git`. `codex plugin list` shows the installed version.
 
-Two steps remain, once per machine: trust the plugin's hook, and let the
-helper run.
+Two steps remain: trust the plugin's hook, again after every update, and let
+the helper run, once per machine.
 
 ## Trust the hook
 
@@ -80,10 +80,16 @@ codex plugin marketplace upgrade bmc-toolkit
 codex plugin add bmc-toolkit@bmc-toolkit
 ```
 
-After an update Codex wants the hook trusted again when one of its files
-changed: open `/hooks`, then start a new session. Until then the launcher
-says that the plugin was updated. The rule stays valid, because it names the
-data folder and not the installed version.
+Codex also does this by itself: a new session fetches a marketplace that was
+added from GitHub and installs the version it finds there.
+
+After an update, by hand or not, the hook does not run until you trust it
+again, even when only the version number changed. The Codex terminal says so
+when it starts; `codex exec` does not. Open `/hooks`, trust it, then start a
+new session. Until then answers have no `cite:` line: the helper stops and
+asks the model to tell you, but the model may search the web and not mention
+it. The rule stays valid, because it names the data folder and not the
+installed version.
 
 ```
 codex plugin remove bmc-toolkit@bmc-toolkit

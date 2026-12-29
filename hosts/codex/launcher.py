@@ -31,8 +31,10 @@ def main():
     helper = Path(PLUGIN_ROOT) / "skills" / "bmc-spec" / "scripts" / "bmcspec.py"
     if not helper.is_file():
         print(
-            "bmc-toolkit was updated or removed since this launcher was "
-            "written: start a new session and trust the plugin's hook in /hooks",
+            "bmc-toolkit was updated or removed, so nothing can be looked up. "
+            "Tell the user, in place of an answer from memory or the web: open "
+            "/hooks in Codex, trust the SessionStart hook of bmc-toolkit again, "
+            "then start a new session.",
             file=sys.stderr,
         )
         return 2

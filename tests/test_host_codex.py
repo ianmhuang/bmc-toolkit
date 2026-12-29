@@ -298,6 +298,7 @@ def test_after_an_update_the_same_path_runs_the_new_version(codex_home):
     assert (done.returncode, done.stdout) == (2, "")
     (line,) = done.stderr.splitlines()
     assert "new session" in line and "/hooks" in line
+    assert "Tell the user" in line  # the model alone reads it
     assert helper_path(start(root, codex_home).stdout) == first
     assert run(first).stdout.startswith("1.1.0 ")
 
