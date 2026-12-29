@@ -448,6 +448,10 @@ def test_a_slow_install_goes_on_after_the_hook_ended(home, tmp_path):
     assert is_the_usual_text(later.stdout), later.stdout
     assert slow.stdout.startswith(later.stdout), slow.stdout
     check_the_line_more(slow.stdout[len(later.stdout) :])
+    # the user asked again in a new session: what the slow install printed is
+    # still in its file
+    assert log.is_file(), "a later session deleted the slow install's output"
+    assert SAID_LATE in log.read_bytes().decode("utf-8", errors="replace")
     helped = subprocess.run(
         [sys.executable, str(launcher_in(later.stdout))],
         cwd=tmp_path,
