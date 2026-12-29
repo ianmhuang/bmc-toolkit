@@ -1,9 +1,8 @@
 # bmc-toolkit
 
-Plugin for BMC firmware developers that runs in Claude Code and in the
-Antigravity CLI (agy); other AI tools are added as Host Adapters
-([hosts/README.md](hosts/README.md)). Its first skill, `bmc-spec`,
-works from BMC specifications (IPMI, DMTF MCTP / PLDM / SPDM / NC-SI /
+Plugin for BMC firmware developers that runs in Claude Code, the Antigravity CLI
+(agy) and the Codex CLI; other AI tools are added as Host Adapters
+([hosts/README.md](hosts/README.md)). Its first skill, `bmc-spec`, works from BMC specifications (IPMI, DMTF MCTP / PLDM / SPDM / NC-SI /
 SMBIOS, Redfish, OData, NVMe, OCP DC-SCM, DC-MHS and OBMF, I2C, SMBus, PMBus,
 eSPI, LPC, SFF, CMIS, TCG, UEFI, ACPI, Arm server standards, NIST firmware
 resiliency, IETF RFCs and more) and from OpenBMC, Aspeed and Nuvoton
@@ -32,7 +31,7 @@ What the plugin is made of and where the data flows; a double arrow reads and wr
 
 ```mermaid
 flowchart LR
-    S["«component»<br/><b>Host session</b><br/>Claude Code or agy<br/>bmc-spec Skill · Stop hook (Claude Code)"]:::read
+    S["«component»<br/><b>Host session</b><br/>Claude Code, agy or Codex<br/>bmc-spec Skill · Stop hook (Claude Code)"]:::read
     T["«component»<br/><b>bmcspec.py</b><br/>catalog · fetch · extract · search · tables"]:::read
     N["«add-on, default off»<br/><b>Notes</b><br/>remembers cited answers"]:::mem
     W["«external»<br/><b>Publishers · Internet Archive · git hosts</b>"]:::disk
@@ -57,6 +56,7 @@ flowchart LR
 |---|---|---|---|
 | Claude Code | Claude | the steps below | - |
 | Antigravity CLI (agy) | Gemini (Gemini Helium and Gemini 4 Hydrogen, Carbon and Neon measured) | `agy plugin install` from a clone; needs `python` on `PATH` (`python3` alone is refused) and a permission rule for the helper: [hosts/agy/README.md](hosts/agy/README.md) | Notes (agy has no Stop hook) |
+| Codex CLI | GPT (GPT-6.2 Sol measured) | `codex plugin marketplace add` and `codex plugin add`; the plugin's hook has to be trusted in `/hooks`, and the helper needs a rule: [hosts/codex/README.md](hosts/codex/README.md) | Notes |
 
 ```
 /plugin marketplace add ianmhuang/bmc-toolkit
@@ -120,7 +120,7 @@ latest, or the one `--version` names. The publisher is contacted only when the L
 lacks the version, and once per document per 30 days to ask whether it lists a newer one
 (reported, never downloaded). The skill copies its Citation from the `cite:` line of every
 printed page (a Markdown or plain-text document is cited by its file's line numbers).
-What each command does: [docs/COMMANDS.md](docs/COMMANDS.md). The diagram shows Claude Code; agy runs the same commands and has no Stop hook.
+What each command does: [docs/COMMANDS.md](docs/COMMANDS.md). The diagram shows Claude Code; agy and Codex run the same commands, without the Stop hook.
 
 A named Command gets an Invocation: IPMI as `ipmitool raw`; MCTP control, PLDM
 (`pldmtool raw` too, plus the subcommand its source defines) and SPDM requests without
@@ -172,7 +172,7 @@ Exit codes, `--wait` (several conversations can share one Library), flags, outpu
   `git ls-remote --tags` on openbmc when `config.toml` pins a `release`, and for `refresh` on the external repositories;
   `gh search code` for `repos --search`; `clone` writes only under the Library's
   `code/` directory. The `SessionStart` hook runs `pip install` of `requirements.txt`
-  (PyPI, into the plugin's data directory; in agy `~/.bmc-toolkit/agy/`). Nothing else is executed, nothing is
+  (PyPI, into the plugin's data directory; in agy `~/.bmc-toolkit/agy/`; in Codex the hook also writes the launcher into the data directory). Nothing else is executed, nothing is
   re-uploaded or redistributed. Full list: [docs/COMMANDS.md](docs/COMMANDS.md).
 
 ## Further reading
