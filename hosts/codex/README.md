@@ -65,8 +65,8 @@ The rule allows the launcher in the data folder, run with `python` or
 `python3`, and no other file. A command that adds `;`, `&&`, `|`, a line
 break, a redirection, `$(...)` or a variable is not covered: Codex asks, or
 refuses in `codex exec`. The same happens to a few arguments without quotes,
-such as `454-531` or `5.2` in PowerShell; the hook tells the model to quote
-them.
+such as `454-531` or `5.2` in PowerShell; the hook tells the model to write a
+line range as `--lines=454-531` and to put the others in single quotes.
 
 `allow_rule.py` prints no rule, says why and exits with 1 when a shell would
 read the launcher's path as another file: when Codex's home folder is on a

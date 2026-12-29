@@ -147,7 +147,7 @@ Things a linter cannot check; formatting is not listed.
   measurement. What could not be measured (a used-up quota) is recorded as not
   measured, and the maintainer decides; it is never filled in from Claude's.
 - Codex is measured before a release, not before each merge: on every model
-  that `hosts/codex/README.md` lists, when `SKILL.md`, a guide or
+  that the README's Install table names for it, when `SKILL.md`, a guide or
   `hosts/codex/context.md` changed since that model's last measurement. The
   prompts, the repetitions and the bars are those above, but the prompts do
   not name the skill, and a run that does not use it counts as wrong.

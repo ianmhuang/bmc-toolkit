@@ -85,8 +85,9 @@ def start(root, codex_home, name="python", **env):
 
 def load(name):
     """A module of the adapter, under a name no other adapter's test uses."""
+    path = sys.path[:]
+    before = {n: sys.modules.pop(n, None) for n in ("paths", "launcher")}
     sys.path.insert(0, str(CODEX))
-    before = sys.modules.pop("paths", None)
     try:
         spec = importlib.util.spec_from_file_location(
             f"codex_{name}", CODEX / f"{name}.py"
@@ -94,10 +95,12 @@ def load(name):
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
     finally:
-        sys.path.remove(str(CODEX))
-        sys.modules.pop("paths", None)
-        if before is not None:
-            sys.modules["paths"] = before
+        # session_start.py adds its folder once more
+        sys.path[:] = path
+        for n, module_before in before.items():
+            sys.modules.pop(n, None)
+            if module_before is not None:
+                sys.modules[n] = module_before
     return module
 
 
