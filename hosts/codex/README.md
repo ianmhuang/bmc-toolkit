@@ -31,7 +31,10 @@ start a new session. At every session start it
 - installs the packages of `requirements.txt` from PyPI into the plugin's data
   folder, `~/.codex/plugins/data/bmc-toolkit-bmc-toolkit/<platform>-py<version>`,
   again only when that file changes (set `BMC_TOOLKIT_DATA` to put them
-  elsewhere);
+  elsewhere). It waits at most 120 seconds for that, usually about 20. A
+  slower install goes on in the background: the first questions may fail for a
+  missing package, so ask again some minutes later. What the install printed
+  is then in `install-*.log` in the data folder;
 - writes the launcher `bmcspec.py` into the same data folder;
 - tells the model when to use the skill and how to run the helper here
   (`context.md` beside this file).
@@ -62,7 +65,11 @@ python "$script" | Out-File -Encoding ascii "$HOME\.codex\rules\bmc-toolkit.rule
 Then restart Codex. With `CODEX_HOME` set, use that folder for `~/.codex`.
 
 The rule allows the launcher in the data folder, run with `python` or
-`python3`, and no other file. A command that adds `;`, `&&`, `|`, a line
+`python3`, and no other file. It lets every subcommand of the helper run
+outside the sandbox without a question, not only the lookups: `fetch`, `add`,
+`clone` and `prune` change the Library, and `refresh --write`, a maintainer's
+command, changes a file outside it, the catalog of the installed plugin or
+the one named with `--catalog`. A command that adds `;`, `&&`, `|`, a line
 break, a redirection, `$(...)` or a variable is not covered: Codex asks, or
 refuses in `codex exec`. The same happens to a few arguments without quotes,
 such as `454-531` or `5.2` in PowerShell; the hook tells the model to write a
