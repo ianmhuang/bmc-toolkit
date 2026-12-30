@@ -34,10 +34,12 @@ adapter's name as a word of the file name (`tests/test_host_<name>.py`,
 `tests/test_<name>_<topic>.py`); `tests/test_hosts.py` checks that
 `host.toml` lists them.
 
-Documentation is the one shared place that names an adapter. The top
-README's Install table has a row for its Host that links its README;
-`tests/test_hosts.py` checks that row and no other mention. To find the
-rest, run `git grep -n -i -w <name>` and skip the files `host.toml` lists
-and everything under `tests/`. A new adapter belongs in the places the search
-finds for an existing one; removing an adapter takes its lines out of them
-and changes no code.
+Documentation is the one shared place that names an adapter. The top README's
+Install table has a row for its Host that links its README, and a subsection
+below the table gives the install steps as a numbered list.
+`tests/test_hosts.py` checks the row and `tests/test_readme_split.py` the
+steps, whose commands have to be those of the Host's README; no other mention
+is checked. To find the rest, run `git grep -n -i -w <name>` and skip the files
+`host.toml` lists and everything under `tests/`. A new adapter belongs in the
+places the search finds for an existing one; removing an adapter takes its
+lines out of them and changes no code.

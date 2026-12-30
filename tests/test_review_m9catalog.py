@@ -164,7 +164,9 @@ def test_ac5_skill_and_readme_describe_both_drawings():
     assert "`ruled`" in paragraph and "`cells`" in paragraph
     assert "--all-rows" in paragraph
     # round 1, F4: the dependency reason for pdfplumber names both drawings
-    reason = readme[readme.index("- `pdfplumber` (MIT)") :]
+    # since T124 the reasons for the packages are in docs/INSTALL.md
+    install = (ROOT / "docs" / "INSTALL.md").read_text("utf-8")
+    reason = install[install.index("- `pdfplumber` (MIT)") :]
     reason = reason[: reason.index("\n\n")]
     assert "cell boxes" in reason
     assert "of ruled tables" not in reason

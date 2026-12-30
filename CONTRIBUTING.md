@@ -37,10 +37,11 @@ On Windows the interpreter is `.venv\Scripts\python`. Tests that read PDFs
 skip when `pypdfium2` or `pdfplumber` is missing, so a `python` outside
 `.venv` can pass while skipping them.
 
-GitHub Actions runs the same three on Linux, Windows and macOS, the tests in
-parallel workers. When a test fails only there, set the environment variable
-`PYTEST_ADDOPTS` to the value in `.github/workflows/test.yml` and run pytest
-again; the number of workers follows your CPUs.
+GitHub Actions runs the same three on Linux, Windows and macOS for every pull
+request and every push to `main` or `develop`, the tests in parallel workers.
+When a test fails only there, set the environment variable `PYTEST_ADDOPTS` to
+the value in `.github/workflows/test.yml` and run pytest again; the number of
+workers follows your CPUs.
 
 Branch from `develop` and open the pull request into `develop`; `main` only
 holds released versions. The pull request carries one label, `major`,

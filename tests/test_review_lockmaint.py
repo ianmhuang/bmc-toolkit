@@ -577,8 +577,11 @@ def test_library_md_names_the_lock_and_the_temp_pattern():
 def test_readme_pointer_legend_and_catalog_link():
     text = read("README.md")
     assert "Exit codes: 0 done, 1 error, 2 you need to act" not in text
-    assert "Exit codes" in text and "docs/COMMANDS.md" in text
-    assert "Solid arrows are commands and Library access" in text
+    # since T124 the pointer is in Further reading and the diagram in its own file
+    pointer = [ln for ln in text.splitlines() if "exit codes" in ln.lower()]
+    assert pointer and "docs/COMMANDS.md" in pointer[0]
+    how = read("docs/HOW-IT-WORKS.md")
+    assert "Solid arrows are commands and Library access" in how
     assert "[docs/CATALOG.md](docs/CATALOG.md)" in text
 
 
