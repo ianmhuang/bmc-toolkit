@@ -267,6 +267,8 @@ def test_template_repositories_start_no_background_maintenance(tmp_path, monkeyp
     assert [argv for argv in children if {"maintenance", "gc"} & set(argv)] == []
     for repo in (work, bare):
         assert git("config", "--local", "maintenance.auto", cwd=repo) == "false"
+    # only a git before 2.45 would run a gc without this one
+    assert git("config", "--local", "receive.autogc", cwd=bare) == "false"
 
 
 def _two_repos(root):
