@@ -162,8 +162,9 @@ def _build_repo(tmp_path, name, files, branch):
     git("init", "-q", "-b", branch, cwd=work)
     git("config", "user.email", "t@example.test", cwd=work)
     git("config", "user.name", "t", cwd=work)
-    # git's background maintenance would still change a repository while it
-    # is copied; the setting is in both configs, so every copy has it too
+    # a commit or a push leaves git's maintenance running in the background,
+    # which can change a repository while it is copied; the setting is in
+    # both configs, so every copy has it too
     git("config", "maintenance.auto", "false", cwd=work)
     commit(work, files, "first")
     bare = tmp_path / f"{name}.git"
@@ -253,12 +254,13 @@ def test_template_repositories_start_no_background_maintenance(tmp_path, monkeyp
         push(work)
         return work, bare
 
-    work, bare = make_scenario(tmp_path, "no-background-maintenance", build)
+    # a key of its own, so that the build is always traced too
+    work, bare = make_scenario(tmp_path, f"no-maintenance-{tmp_path}", build)
     commit(work, {"q.txt": "q 3\n"}, "third")
     push(work)
 
     children = _git_children(trace)
-    # the trace does reach the bare repository's side of a push
+    # both pushes were traced, the bare repository's side included
     assert sum("receive-pack" in " ".join(argv) for argv in children) >= 2
     assert [argv for argv in children if {"maintenance", "gc"} & set(argv)] == []
     for repo in (work, bare):
