@@ -163,7 +163,7 @@ def test_a_wheel_that_cannot_be_removed_is_not_published(
     """On Windows a scanner may still hold the file pip has just read."""
     module, data = hook
     serve(monkeypatch, module, tmp_path, INSTALLS)
-    real = Path.unlink
+    real, waits = Path.unlink, []
 
     def held(path, *args, **kwargs):
         if path.suffix == ".whl":
@@ -171,10 +171,36 @@ def test_a_wheel_that_cannot_be_removed_is_not_published(
         real(path, *args, **kwargs)
 
     monkeypatch.setattr(Path, "unlink", held)
+    monkeypatch.setattr(module.time, "sleep", waits.append)
     assert module.main() == 0
     said = capsys.readouterr().out
     assert "could not remove" in said and "next session tries again" in said
     assert not (data / "site-packages").exists()
+    assert 1 <= sum(waits) <= 3
+    # what may stay behind is named
+    assert re.search(re.escape(str(data / "site-packages.tmp-")) + r"\d+-\w+", said)
+
+
+def test_a_wheel_held_for_a_moment_costs_no_install(
+    hook, monkeypatch, tmp_path, capsys
+):
+    module, data = hook
+    serve(monkeypatch, module, tmp_path, INSTALLS)
+    real, tries = Path.unlink, []
+
+    def held_twice(path, *args, **kwargs):
+        if path.suffix == ".whl":
+            tries.append(path)
+            if len(tries) < 3:
+                raise PermissionError(13, "in use", str(path))
+        real(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "unlink", held_twice)
+    monkeypatch.setattr(module.time, "sleep", lambda seconds: None)
+    assert module.main() == 0
+    assert "dependencies installed into" in capsys.readouterr().out
+    assert len(tries) == 3 and not list(data.rglob("*.whl"))
+    assert (data / "site-packages" / "pkg.py").is_file()
 
 
 def test_the_hook_sees_that_a_real_python_has_no_pip(tmp_path):

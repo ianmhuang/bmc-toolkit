@@ -2,6 +2,7 @@
 
 import importlib.util
 import io
+import os
 import sys
 import zipfile
 from pathlib import Path
@@ -19,9 +20,9 @@ from bmc_toolkit.spec.library import Library  # noqa: E402
 
 @pytest.fixture(scope="session", autouse=True)
 def a_pip_to_find(tmp_path_factory):
-    """Tests of ``hooks/install_deps.py`` that replace only ``subprocess.run``
-    would fetch a real pip when this Python has none (a ``uv venv``, Debian's
-    own): let such a Python find an empty one."""
+    """Tests that run ``hooks/install_deps.py``, here or in a subprocess, would
+    fetch a real pip when this Python has none (a ``uv venv``, Debian's own):
+    let such a Python find an empty one, which cannot start."""
     if importlib.util.find_spec("pip") is not None:
         yield
         return
@@ -30,7 +31,9 @@ def a_pip_to_find(tmp_path_factory):
     (folder / "pip" / "__init__.py").write_text("", encoding="utf-8")
     sys.path.append(str(folder))
     importlib.invalidate_caches()
-    yield
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("PYTHONPATH", str(folder), prepend=os.pathsep)
+        yield
     sys.path.remove(str(folder))
 
 

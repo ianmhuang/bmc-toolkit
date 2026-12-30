@@ -29,6 +29,7 @@ import secrets
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 PLUGIN_ROOT = Path(__file__).resolve().parents[1]
@@ -81,6 +82,17 @@ def fetch_pip(folder: Path) -> Path:
     return wheel
 
 
+def remove_wheel(wheel: Path) -> None:
+    """Remove the fetched pip. On Windows a scanner may hold a file that was
+    just read for a moment: try for two seconds, then raise the OSError."""
+    for wait in (0.1, 0.2, 0.4, 0.6, 0.7):
+        try:
+            return wheel.unlink()
+        except OSError:
+            time.sleep(wait)
+    wheel.unlink()
+
+
 def install(target: Path, digest: str) -> tuple[bool, str]:
     """Install into a temp directory beside ``target`` and rename it into
     place; (ok, message)."""
@@ -127,11 +139,12 @@ def install(target: Path, digest: str) -> tuple[bool, str]:
             )
         if wheel is not None:
             try:
-                wheel.unlink()
-            except OSError as exc:  # a scanner on Windows may still hold it
+                remove_wheel(wheel)
+            except OSError as exc:
                 return False, (
                     "bmc-toolkit: dependencies not installed: could not remove the "
-                    f"fetched pip ({exc}); the next session tries again"
+                    f"fetched pip ({exc}); the next session tries again. If "
+                    f"{tmp} is still there, delete it"
                 )
         (tmp / MARKER_NAME).write_text(digest + "\n", encoding="utf-8", newline="")
         return publish(tmp, target, digest)
