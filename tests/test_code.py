@@ -168,7 +168,9 @@ def _build_repo(tmp_path, name, files, branch):
     git("config", "maintenance.auto", "false", cwd=work)
     commit(work, files, "first")
     bare = tmp_path / f"{name}.git"
-    git("clone", "-q", "--bare", "-c", "maintenance.auto=false", str(work), str(bare))
+    # before git 2.45 a push ran `gc --auto` there, which only receive.autogc stops
+    quiet = ("-c", "maintenance.auto=false", "-c", "receive.autogc=false")
+    git("clone", "-q", "--bare", *quiet, str(work), str(bare))
     git("config", "uploadpack.allowAnySHA1InWant", "true", cwd=bare)
     git("config", "uploadpack.allowFilter", "true", cwd=bare)
     git("remote", "add", "origin", str(bare), cwd=work)
