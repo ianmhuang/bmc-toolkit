@@ -162,9 +162,12 @@ def _build_repo(tmp_path, name, files, branch):
     git("init", "-q", "-b", branch, cwd=work)
     git("config", "user.email", "t@example.test", cwd=work)
     git("config", "user.name", "t", cwd=work)
+    # git's background maintenance would still change a repository while it
+    # is copied; the setting is in both configs, so every copy has it too
+    git("config", "maintenance.auto", "false", cwd=work)
     commit(work, files, "first")
     bare = tmp_path / f"{name}.git"
-    git("clone", "-q", "--bare", str(work), str(bare))
+    git("clone", "-q", "--bare", "-c", "maintenance.auto=false", str(work), str(bare))
     git("config", "uploadpack.allowAnySHA1InWant", "true", cwd=bare)
     git("config", "uploadpack.allowFilter", "true", cwd=bare)
     git("remote", "add", "origin", str(bare), cwd=work)
@@ -225,6 +228,41 @@ def test_make_repo_copies_do_not_share_state(tmp_path):
     origin = git("remote", "get-url", "origin", cwd=work2)
     assert Path(origin).resolve() == bare2.resolve()
     assert url2 == bare2.as_uri()
+
+
+def _git_children(trace) -> list[list[str]]:
+    """The argv of every process a traced git command started."""
+    events = [
+        json.loads(line)
+        for file in trace.iterdir()
+        for line in file.read_text(encoding="utf-8").splitlines()
+    ]
+    return [e["argv"] for e in events if e["event"] == "child_start"]
+
+
+def test_template_repositories_start_no_background_maintenance(tmp_path, monkeypatch):
+    # after a commit or a push git leaves `maintenance run --detach` behind;
+    # its objects/maintenance.lock can vanish while a template is copied
+    trace = tmp_path / "trace"
+    trace.mkdir()
+    monkeypatch.setenv("GIT_TRACE2_EVENT", str(trace))
+
+    def build(root):
+        work, bare, _ = make_repo(root, "quiet", {"q.txt": "q\n"})
+        commit(work, {"q.txt": "q 2\n"}, "second")
+        push(work)
+        return work, bare
+
+    work, bare = make_scenario(tmp_path, "no-background-maintenance", build)
+    commit(work, {"q.txt": "q 3\n"}, "third")
+    push(work)
+
+    children = _git_children(trace)
+    # the trace does reach the bare repository's side of a push
+    assert sum("receive-pack" in " ".join(argv) for argv in children) >= 2
+    assert [argv for argv in children if {"maintenance", "gc"} & set(argv)] == []
+    for repo in (work, bare):
+        assert git("config", "--local", "maintenance.auto", cwd=repo) == "false"
 
 
 def _two_repos(root):
