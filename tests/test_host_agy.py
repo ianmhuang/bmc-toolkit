@@ -289,9 +289,10 @@ def test_the_readmes_ask_for_either_python_and_no_extra_package():
     top = top.split("\n### Antigravity CLI (agy)\n", 1)[1].split("\n#", 1)[0]
     own = (AGY / "README.md").read_text(encoding="utf-8")
     assert "`python` or `python3`" in " ".join(own.split())
+    assert "refused" not in top
     for text in (top, own):
         flat = " ".join(text.split())
-        assert "python-is-python3" not in flat and "refused" not in flat[:200]
+        assert "python-is-python3" not in flat
         assert "starts with `python3? `" in flat and "print it again" in flat
     rule = _allow_rule().pattern(POSIX, False)
     assert rule.startswith("python3? ")  # what the two files tell to look for

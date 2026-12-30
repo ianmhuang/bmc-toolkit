@@ -64,9 +64,10 @@ and in bash on Linux. cmd.exe, which does not treat single quotes as quotes,
 was not tried.
 
 A rule printed by an older version of the plugin allows `python` only. It keeps
-working where that command exists. With `python3` alone agy refuses the calls,
-and `agy -p` ends with no answer: if the pattern in your settings is not one
-that starts with `python3? `, print it again and replace it.
+working where that command exists. With `python3` alone agy asks before each
+helper call, and `agy -p` refuses it and ends with no answer: if the pattern in
+your settings is not one that starts with `python3? `, print it again and
+replace it.
 
 Some install paths get no rule, because a shell would read the quoted path
 as another file. On Windows that is a path starting with two separators: a
@@ -142,3 +143,7 @@ because of an argument without quotes.
 On Linux (Ubuntu 26.04 under WSL, agy 1.6.0) the same rule refused and
 allowed the same commands, and three prompts on Hydrogen were answered with
 an empty Library. macOS is not tested.
+
+With `python3` and no `python` on `PATH` (2026-12-30, T125, the same system,
+print mode), three prompts on Hydrogen were answered with their `cite:` lines.
+The model tries `python` first and then `python3`.
