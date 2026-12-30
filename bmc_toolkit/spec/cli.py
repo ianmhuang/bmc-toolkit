@@ -74,6 +74,12 @@ EXIT_OK = 0
 EXIT_ERROR = 1
 EXIT_ACTION = 2
 EXIT_BUSY = 3  # another Session holds the lock; retry with --wait
+
+# after the name of a missing package; a user of the plugin may have no pip
+NO_PACKAGE = (
+    "start a new session, where the plugin installs its packages, or "
+    "run: pip install -r requirements.txt"
+)
 ROW_CAP = 300  # a table longer than this is printed one page at a time
 
 MAX_HITS = 50  # find: hits printed per call unless --max says otherwise
@@ -1191,7 +1197,7 @@ def _extract_one(holding, force: bool) -> str:
     try:
         result = extract_mod.extract_pdf(original)
     except ImportError as exc:
-        print(f"failed {label}: {exc}; run: pip install -r requirements.txt")
+        print(f"failed {label}: {exc}; {NO_PACKAGE}")
         return "unmet"
     except Exception as exc:  # noqa: BLE001 - a broken PDF must not stop --all
         print(f"failed {label}: {type(exc).__name__}: {exc}")
@@ -1866,7 +1872,7 @@ def cmd_render(args: argparse.Namespace) -> int:
         try:
             render_mod.render_page(original, n, out, scale=args.scale)
         except ImportError as exc:
-            print(f"cannot render: {exc}; run: pip install -r requirements.txt")
+            print(f"cannot render: {exc}; {NO_PACKAGE}")
             return EXIT_ACTION
         except (OSError, ValueError) as exc:
             print(f"cannot render page {n} of {version.label}: {exc}")
@@ -2932,7 +2938,7 @@ def cmd_table(args: argparse.Namespace) -> int:
             with tables_mod.Reader(original) as reader:
                 tables, found, done = reader.read_page(n, section_of=lookup)
         except ImportError as exc:
-            print(f"cannot read tables: {exc}; run: pip install -r requirements.txt")
+            print(f"cannot read tables: {exc}; {NO_PACKAGE}")
             return EXIT_ACTION
         except tables_mod.TableError as exc:
             print(f"cannot read tables of {version.label}: {exc}")

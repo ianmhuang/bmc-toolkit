@@ -9,6 +9,10 @@ says so; install with ``pip install -r requirements.txt`` by hand.
 ``$BMC_TOOLKIT_DATA``, which a Host Adapter sets (``hosts/README.md``), is
 used instead of ``$CLAUDE_PLUGIN_DATA`` when it is set.
 
+Debian and Ubuntu ship Python without ``pip``. There the hook fetches the one
+pip wheel named below, compares its SHA-256, runs pip from it and removes it:
+the user installs nothing by hand, and no pip is left on the machine.
+
 Two Sessions starting at once must not corrupt one another's install: pip
 writes into ``site-packages.tmp-<pid>-<token>``, the marker is written
 there, and the directory is renamed into place in one step. When another
@@ -19,17 +23,31 @@ reports the missing package when a command actually needs it.
 """
 
 import hashlib
+import http.client
+import importlib.util
 import os
 import secrets
 import shutil
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
 
 PLUGIN_ROOT = Path(__file__).resolve().parents[1]
 REQUIREMENTS = PLUGIN_ROOT / "requirements.txt"
 MARKER_NAME = ".requirements.sha256"
 TARGET_NAME = "site-packages"
+
+# The pip for a Python that has none (MIT, https://github.com/pypa/pip). Both
+# values are those https://pypi.org/pypi/pip/<version>/json gives for the
+# wheel; raise them together. It has to support every Python the plugin does.
+PIP_URL = (
+    "https://files.pythonhosted.org/packages/81/58/"
+    "267b69da183283de67d6f1567dca30b7725f556a5a96451a096e426097e4/"
+    "pip-26.3.1-py3-none-any.whl"
+)
+PIP_SHA256 = "5a08f47025d7d2502ca1434017098ba9ad26ab253cbfde8065aa4accc0d22afb"
+PIP_MAX_BYTES = 16 * 1024 * 1024  # the wheel has 2 MB
 
 
 def marker_matches(target: Path, digest: str) -> bool:
@@ -40,25 +58,61 @@ def marker_matches(target: Path, digest: str) -> bool:
         return False
 
 
+def has_pip() -> bool:
+    return importlib.util.find_spec("pip") is not None
+
+
+def fetch_pip(folder: Path) -> Path:
+    """Download the pip wheel into ``folder``. ValueError when it is not the
+    file whose SHA-256 is written above: it is then not even stored."""
+    with urllib.request.urlopen(PIP_URL, timeout=30) as reply:
+        data = reply.read(PIP_MAX_BYTES)
+    if hashlib.sha256(data).hexdigest() != PIP_SHA256:
+        raise ValueError("its SHA-256 is not the expected one, so it was not run")
+    wheel = folder / PIP_URL.rsplit("/", 1)[1]
+    wheel.write_bytes(data)
+    return wheel
+
+
 def install(target: Path, digest: str) -> tuple[bool, str]:
     """Install into a temp directory beside ``target`` and rename it into
     place; (ok, message)."""
     tmp = target.with_name(f"{target.name}.tmp-{os.getpid()}-{secrets.token_hex(4)}")
     tmp.mkdir(parents=True)
-    cmd = [
-        sys.executable,
-        "-m",
-        "pip",
-        "install",
-        "--quiet",
-        "--upgrade",
-        "--target",
-        str(tmp),
-        "-r",
-        str(REQUIREMENTS),
-    ]
+    wheel = None
     try:
+        if has_pip():
+            pip = ["-m", "pip"]
+        else:
+            try:
+                wheel = fetch_pip(tmp)
+            except (OSError, ValueError, http.client.HTTPException) as exc:
+                reason = " ".join(str(exc).split()) or type(exc).__name__
+                return False, (
+                    "bmc-toolkit: dependencies not installed: this Python has no "
+                    f"`pip`, and fetching {PIP_URL} failed ({reason}); the next "
+                    "session tries again"
+                )
+            pip = [str(wheel / "pip")]
+        cmd = [
+            sys.executable,
+            *pip,
+            "install",
+            "--quiet",
+            "--upgrade",
+            "--target",
+            str(tmp),
+            "-r",
+            str(REQUIREMENTS),
+        ]
         result = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
+        if wheel is not None:
+            wheel.unlink()
+        if result.returncode != 0 and wheel is not None:
+            return False, (
+                "bmc-toolkit: dependency install failed; the next session tries "
+                "again\n" + result.stderr.strip()[-2000:]
+            )
         if result.returncode != 0:
             return False, (
                 "bmc-toolkit: dependency install failed; run by hand:\n  "

@@ -17,8 +17,8 @@ agy copies the plugin to `~/.gemini/config/plugins/bmc-toolkit`. To update,
 packages stay. `agy plugin list` shows the installed version, which a pull
 alone does not change.
 
-Requirements: Python 3.11 or newer on `PATH` as `python` or `python3`, with
-`pip` (the package `python3-pip` on Debian and Ubuntu), and `git`.
+Requirements: Python 3.11 or newer on `PATH` as `python` or `python3`, and
+`git`.
 
 The `SessionStart` hook installs the packages of `requirements.txt` from
 PyPI into `~/.bmc-toolkit/agy/<platform>-py<version>` (one folder per
