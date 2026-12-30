@@ -935,5 +935,10 @@ temporary files (see above).
 The `git` calls include two of `--path`: `clone --path` fetches the files of
 the directories it adds from the tree's origin, and `code` runs `git
 ls-tree` on the held commit, without the network, for a file it does not
-find in a Library tree. `repos --kernels` fetches the `openbmc` recipes as
-`clone --release` does.
+find in a Library tree. `check` asks for the `openbmc` tags only when
+`config.toml` pins a `release`. `repos --kernels` fetches the `openbmc`
+recipes as `clone --release` does.
+
+Claude Code's Stop hook runs `notes record` at the end of every turn. It exits
+unless `config.toml` says `[library] notes = true`; then it keeps the answer
+in `notes.jsonl` at the Library root (see [Notes](#notes)).

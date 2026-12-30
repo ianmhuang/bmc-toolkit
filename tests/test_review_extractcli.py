@@ -408,9 +408,10 @@ def test_docs_carry_the_m1_wording_fixes():
     for row in fetch_rows:
         assert "silent" not in row.lower(), row
 
-    readme = (ROOT / "README.md").read_text("utf-8")
-    start = readme.index("`curl_cffi`")
-    rest = readme[start:]
+    # since T124 the reasons for the packages are in docs/INSTALL.md
+    install = (ROOT / "docs" / "INSTALL.md").read_text("utf-8")
+    start = install.index("`curl_cffi`")
+    rest = install[start:]
     end = rest.find("\n- `")
     bullet = rest[: end if end >= 0 else None]
     assert "Internet Archive" in bullet

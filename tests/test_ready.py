@@ -595,13 +595,13 @@ def test_skill_locates_first_and_relays_newer_notes():
 
 def test_docs_describe_ready_and_offline():
     commands = (ROOT / "docs" / "COMMANDS.md").read_text("utf-8")
-    readme = (ROOT / "README.md").read_text("utf-8")
-    for text in (commands, readme):
+    how = (ROOT / "docs" / "HOW-IT-WORKS.md").read_text("utf-8")  # since T124
+    for text in (commands, how):
         assert "Ready" in text
     assert "offline = " in commands
     assert "--no-extract" in commands
     assert "note: newer" in commands
-    assert "Claude->>CLI: fetch" not in readme  # the diagram starts by locating
+    assert "Claude->>CLI: fetch" not in how  # the diagram starts by locating
 
 
 # ------------------------------------------------- review round 1 findings

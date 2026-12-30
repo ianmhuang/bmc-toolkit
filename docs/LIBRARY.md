@@ -2,7 +2,8 @@
 
 What `bmcspec.py` writes under the Library (`~/.bmc-specs/` unless
 `BMC_SPEC_LIBRARY` says otherwise), so you can open the files yourself.
-The commands that produce them are in [COMMANDS.md](COMMANDS.md).
+The commands that produce them are in [COMMANDS.md](COMMANDS.md). Every
+project on the machine shares the Library.
 
 Each document version sits at
 `specs/<family>/<document>/<version>/original.<pdf|zip>` next to a

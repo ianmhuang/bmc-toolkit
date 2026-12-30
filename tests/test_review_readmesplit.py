@@ -41,15 +41,13 @@ def _section(text: str, heading: str) -> str:
 # ------------------------------------------------------------------ AC-5
 
 
-def test_readme_has_the_eight_sections_in_order():
+def test_readme_has_the_five_sections_in_order():
+    # T124 moved four of the eight into docs/ and CONTRIBUTING.md
     assert _headings(_read(README)) == [
+        "How it works",
         "Install",
-        "How a question is answered",
-        "Library location",
-        "Command line",
         "What the tool does on the network and on disk",
         "Further reading",
-        "Development",
         "License",
     ]
 
@@ -59,8 +57,8 @@ def test_readme_is_at_most_200_lines():
 
 
 def test_readme_examples_define_one_alias_and_use_it():
-    text = _read(README)
-    block = _section(text, "Command line")
+    text = _read(DOCS / "COMMANDS.md")  # since T124
+    block = _section(text, "Examples")
     alias_lines = [
         ln for ln in block.splitlines() if ln.startswith("alias bmcspec=")
     ]
@@ -80,7 +78,7 @@ def test_readme_examples_define_one_alias_and_use_it():
 
 
 def test_readme_examples_show_fetch_of_a_named_version():
-    block = _section(_read(README), "Command line")
+    block = _section(_read(DOCS / "COMMANDS.md"), "Examples")
     lines = [ln.strip() for ln in block.splitlines()]
     assert any(ln.startswith("bmcspec fetch DSP0236 --version 1.2.0") for ln in lines), lines
 
@@ -95,8 +93,15 @@ def test_readme_links_the_four_docs_files_and_they_exist():
 def test_readme_further_reading_names_each_docs_file_once_as_a_bullet():
     section = _section(_read(README), "Further reading")
     bullets = [ln for ln in section.splitlines() if ln.startswith("- [docs/")]
-    names = [re.match(r"- \[docs/([A-Z]+\.md)\]", ln).group(1) for ln in bullets]
-    assert sorted(names) == ["CATALOG.md", "COMMANDS.md", "LIBRARY.md", "SUPPORT.md"]
+    names = [re.match(r"- \[docs/([A-Z-]+\.md)\]", ln).group(1) for ln in bullets]
+    assert sorted(names) == [
+        "CATALOG.md",
+        "COMMANDS.md",
+        "HOW-IT-WORKS.md",
+        "INSTALL.md",
+        "LIBRARY.md",
+        "SUPPORT.md",
+    ]
 
 
 # ------------------------------------------------------------------ AC-6
@@ -314,7 +319,13 @@ def test_readme_summary_still_names_the_subprocesses_and_the_code_directory():
 
 
 def test_docs_files_are_lf_only():
-    for name in ("LIBRARY.md", "COMMANDS.md", "CATALOG.md"):
+    for name in (
+        "LIBRARY.md",
+        "COMMANDS.md",
+        "CATALOG.md",
+        "HOW-IT-WORKS.md",
+        "INSTALL.md",
+    ):
         assert b"\r" not in (DOCS / name).read_bytes(), name
     assert b"\r" not in README.read_bytes()
 
@@ -352,7 +363,8 @@ def test_relocated_assertions_no_longer_look_for_moved_headings_in_the_readme():
 
 def _diagram() -> tuple[str, str]:
     """(mermaid block body, text after the block within the section)."""
-    section = _section(_read(README), "How a question is answered")
+    how = _read(DOCS / "HOW-IT-WORKS.md")  # since T124
+    section = _section(how, "How a question is answered")
     m = re.search(r"```mermaid\n(.*?)\n```", section, re.S)
     assert m, "no ```mermaid block under How a question is answered"
     return m.group(1), section[m.end() :]

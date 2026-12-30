@@ -627,5 +627,6 @@ def test_the_adapters_readme_says_what_the_rule_lets_through():
     assert "every subcommand" in rule and "`refresh --write`" in rule
     hook = text.split("## Trust the hook")[1].split("## Let the helper run")[0]
     assert "120 seconds" in hook and "`install-*.log`" in hook
-    disk = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "the launcher and the install's log into the data directory" in disk
+    disk = (ROOT / "docs" / "COMMANDS.md").read_text(encoding="utf-8")
+    log = "`install-<pid>-<token>.log` into the data directory"
+    assert "writes the launcher `bmcspec.py`" in disk and log in disk

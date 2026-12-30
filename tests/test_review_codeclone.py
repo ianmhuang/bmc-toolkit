@@ -428,12 +428,12 @@ def test_readme_lists_git_and_gh_as_subprocesses():
 def test_readme_documents_commands_layout_and_config():
     # since 1.0.0 the Library layout is in docs/LIBRARY.md and config.toml in
     # docs/COMMANDS.md; since T89 COMMANDS.md also holds every command's
-    # example and the README a few of them
+    # example; since T124 the README links the layout and does not repeat it
     readme = (ROOT / "README.md").read_text("utf-8")
     commands = (ROOT / "docs" / "COMMANDS.md").read_text("utf-8")
     for cmd in ("bmcspec repos", "bmcspec clone", "bmcspec grep", "bmcspec code"):
         assert cmd in commands, cmd
-    assert "code/<repo>/<commit>/" in readme
+    assert "](docs/LIBRARY.md)" in readme
     layout = (ROOT / "docs" / "LIBRARY.md").read_text("utf-8")
     assert "code/<repo>/<commit>/" in layout
     assert ".bmc-tree.json" in layout

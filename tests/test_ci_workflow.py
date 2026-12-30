@@ -11,7 +11,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "test.yml"
-README = ROOT / "README.md"
 
 INSTALL = "python -m pip install -r requirements.txt -r requirements-dev.txt"
 STEPS = [INSTALL, "ruff check .", "ruff format --check .", "python -m pytest -q"]
@@ -143,8 +142,9 @@ def test_ac6_token_is_read_only():
 
 
 def test_ac7_readme_development_mentions_actions():
-    text = README.read_text(encoding="utf-8")
-    dev = text[text.index("## Development") : text.index("## License")]
+    # since T124 the README's Development section is this one
+    text = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+    dev = text[text.index("## Changing the code") :]
     for step in STEPS[1:]:
         assert step in dev, step
     assert "GitHub Actions" in dev
