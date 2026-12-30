@@ -45,8 +45,9 @@ flowchart LR
 ```
 
 The first question about a document downloads it into the Library, the latest
-published version unless you name another; later ones read it from there. The model copies each Citation from the `cite:` line the
-tool prints. Step by step: [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md).
+published version unless you name another; later ones read it from there. The
+model copies each Citation from the `cite:` line the tool prints. Step by
+step: [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md).
 
 Check the bytes of a command line against the cited layout before you send
 it: the model picks the fields, and none was run against hardware or QEMU.
@@ -54,7 +55,8 @@ it: the model picks the fields, and none was run against hardware or QEMU.
 ## Install
 
 You need Python 3.11 or newer on `PATH` as `python` or `python3`, with `pip`,
-and `git`. The first session installs three Python packages, which takes about 20 seconds.
+and `git`. The first session installs three Python packages, which takes about
+20 seconds.
 
 | Host | Models | Missing compared with Claude Code | Details |
 |---|---|---|---|
@@ -107,7 +109,8 @@ The full list: [docs/COMMANDS.md](docs/COMMANDS.md).
 
 - [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md): how a question is answered, step by step.
 - [docs/INSTALL.md](docs/INSTALL.md): the packages, updating, a development checkout.
-- [docs/COMMANDS.md](docs/COMMANDS.md): every command with an example, exit codes, `config.toml`, Notes.
+- [docs/COMMANDS.md](docs/COMMANDS.md): exit codes, every command with
+  an example, `config.toml`, Notes.
 - [docs/LIBRARY.md](docs/LIBRARY.md): the files under the Library.
 - [docs/CATALOG.md](docs/CATALOG.md): how the Source Catalog is kept and extended.
 - [docs/SUPPORT.md](docs/SUPPORT.md): the Support Level table per family.
