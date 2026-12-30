@@ -3,8 +3,9 @@
 The helper needs the network and the Library, which agy's terminal sandbox
 blocks, and in print mode agy refuses any command no rule allows. The rule
 this prints allows one call of this plugin's launcher, by its absolute path,
-and nothing else: no second command after `;`, `&&`, `|` or a line break, no
-redirection, no `$(...)` or backtick, no other script of the same name.
+with `python` or `python3`, and nothing else: no second command after `;`,
+`&&`, `|` or a line break, no redirection, no `$(...)` or backtick, no other
+script of the same name.
 
     python <plugin>/hosts/agy/allow_rule.py
 
@@ -100,7 +101,8 @@ def pattern(launcher, windows):
     """The regex for `launcher`, an absolute path. Quoted, a Windows path is
     matched with either separator, a POSIX one with `/` only. Without quotes
     only with `/`, and only when the path holds no space or other character
-    a shell would split or read. Raises ValueError for a path `check`
+    a shell would split or read. The program is `python` or `python3`: Debian
+    and Ubuntu come with `python3` only. Raises ValueError for a path `check`
     refuses."""
     check(launcher, windows)
     parts = [p for p in re.split(r"[\\/]", str(launcher)) if p]
@@ -112,7 +114,7 @@ def pattern(launcher, windows):
     forms = f'"{path}"'
     if re.fullmatch(UNQUOTED, "/".join(parts)):
         forms = f'(?:"{path}"|{slashed})'
-    return rf"python {forms}(?: +(?:{BARE}|{DOUBLE}|{SINGLE})+)* *"
+    return rf"python3? {forms}(?: +(?:{BARE}|{DOUBLE}|{SINGLE})+)* *"
 
 
 def main(argv=None):
