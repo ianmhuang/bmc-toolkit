@@ -54,9 +54,8 @@ it: the model picks the fields, and none was run against hardware or QEMU.
 
 ## Install
 
-You need Python 3.11 or newer on `PATH` as `python` or `python3`, with `pip`,
-and `git`. The first session installs the Python packages of
-`requirements.txt`.
+You need Python 3.11 or newer on `PATH` as `python` or `python3`, and
+`git`. The first session installs the Python packages of `requirements.txt`.
 
 | Host | Models | Missing compared with Claude Code | Details |
 |---|---|---|---|
@@ -100,7 +99,8 @@ pattern in your rule is not one that starts with `python3? `, print it again.
   writes elsewhere: into the catalog.
 - Runs `git` as a subprocess (`clone` writes under the Library's `code/`),
   `gh search code` for `repos --search`, and at session start `pip install`
-  of `requirements.txt` from PyPI.
+  of `requirements.txt` from PyPI. On a Python without `pip` it first downloads
+  one fixed version of pip from there, checks its SHA-256 and removes it after.
 - Keeps no answers unless you turn Notes on, and uploads or redistributes
   nothing.
 

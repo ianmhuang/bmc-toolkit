@@ -179,6 +179,7 @@ def test_table_without_pdfplumber_says_how_to_install(
     assert code == 2
     assert out.strip() == (
         "cannot read tables: pdfplumber is not installed; "
+        "start a new session, where the plugin installs its packages, or "
         "run: pip install -r requirements.txt"
     )
 

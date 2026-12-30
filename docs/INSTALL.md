@@ -13,14 +13,19 @@ claude plugin marketplace add ianmhuang/bmc-toolkit
 claude plugin install bmc-toolkit@bmc-toolkit
 ```
 
-Requirements: Python 3.11 or newer on `PATH` as `python` or `python3`, with
-`pip`, and `git`.
+Requirements: Python 3.11 or newer on `PATH` as `python` or `python3`, and
+`git`.
 
 ## The packages
 
 A `SessionStart` hook installs the packages in `requirements.txt` into the
 plugin's data directory, again only when that file changes. That holds for
 every tool; where the directory is depends on the tool.
+
+On a Python without `pip`, as Debian and Ubuntu ship it, the hook downloads one
+fixed version of pip from PyPI, compares its SHA-256 with the one in
+`hooks/install_deps.py`, installs the packages with it and removes it. You need
+not install `pip`, and none is left on the machine.
 
 - `curl_cffi` (MIT): HTTP client with a browser TLS fingerprint; without it
   Intel documents come from the Internet Archive instead of the publisher,

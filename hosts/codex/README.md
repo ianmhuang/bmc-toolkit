@@ -16,8 +16,8 @@ codex plugin marketplace add ianmhuang/bmc-toolkit
 codex plugin add bmc-toolkit@bmc-toolkit
 ```
 
-Requirements: Python 3.11 or newer on `PATH` as `python` or `python3`, with
-`pip`, and `git`. `codex plugin list` shows the installed version.
+Requirements: Python 3.11 or newer on `PATH` as `python` or `python3`, and
+`git`. `codex plugin list` shows the installed version.
 
 Two steps remain: trust the plugin's hook, again after every update, and let
 the helper run, once per machine.
