@@ -184,10 +184,28 @@ def _bad(h, evil):
         f"{h} {{hostname}}",
         f"{h} @args",
         'python -c "print(1)" bmcspec.py',
+        'python3 -c "print(1)" bmcspec.py',
         f"python {evil}",
+        f"python3 {evil}",
         f"hostname; {h} catalog",
         h.replace("bmcspec.py", "../../bmcspec.py"),
-        f"python3 {h[len('python ') :]}",
+        # other names of an interpreter, and other places for one
+        *(
+            f"{name} {h.split(' ', 1)[1]}"
+            for name in (
+                "python2",
+                "python33",
+                "python3.12",
+                "python3 python",
+                "python3 -c",
+                "/tmp/python3",
+                "./python",
+                "PYTHON3",
+                "py",
+                "env python3",
+                "X=1 python3",
+            )
+        ),
         # revali round 1 F1: in sh and bash `\'` and `\"` are no quotes
         f"{h} find IPMI a\\' ; hostname #'",
         f"{h} find IPMI \\' ; hostname ; \\'",
@@ -208,12 +226,14 @@ def _bad(h, evil):
 )
 def test_allow_rule_takes_one_helper_call_and_nothing_else(launcher, windows, evil):
     rule = re.compile(_allow_rule().pattern(launcher, windows))
-    h = f'python "{launcher}"'
     unquoted = launcher.replace("\\", "/")
-    for command in _good(h) + _good(f"python {unquoted}"):
-        assert rule.fullmatch(command), command
-    for command in _bad(h, evil):
-        assert not rule.fullmatch(command), command
+    # Debian, Ubuntu and macOS have `python3` and no `python` (T125)
+    for python in ("python", "python3"):
+        h = f'{python} "{launcher}"'
+        for command in _good(h) + _good(f"{python} {unquoted}"):
+            assert rule.fullmatch(command), command
+        for command in _bad(h, evil):
+            assert not rule.fullmatch(command), command
 
 
 def test_allow_rule_takes_no_unquoted_backslash_path():
@@ -260,6 +280,22 @@ def test_allow_rule_prints_a_settings_entry_for_the_launcher_beside_it(tmp_path)
     assert rule.fullmatch(f'python "{launcher}" catalog --family smbios')
     assert not rule.fullmatch(f'python "{launcher}" catalog; hostname')
     assert run(AGY / "allow_rule.py", "--help").returncode == 2
+
+
+def test_the_readmes_ask_for_either_python_and_no_extra_package():
+    """T125: what agy needs is what every Host needs. An older rule takes
+    `python` only, so both files say when to print it again."""
+    top = (ROOT / "README.md").read_text(encoding="utf-8")
+    top = top.split("\n### Antigravity CLI (agy)\n", 1)[1].split("\n#", 1)[0]
+    own = (AGY / "README.md").read_text(encoding="utf-8")
+    assert "`python` or `python3`" in " ".join(own.split())
+    for text in (top, own):
+        flat = " ".join(text.split())
+        assert "python-is-python3" not in flat and "refused" not in flat[:200]
+        assert "starts with `python3? `" in flat and "print it again" in flat
+    rule = _allow_rule().pattern(POSIX, False)
+    assert rule.startswith("python3? ")  # what the two files tell to look for
+    assert "command(regex:python3? " in own  # the example
 
 
 def test_the_rules_name_the_launcher_and_the_last_section():

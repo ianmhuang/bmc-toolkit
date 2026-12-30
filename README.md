@@ -73,12 +73,13 @@ and `git`. The first session installs the Python packages of
 
 ### Antigravity CLI (agy)
 
-Python has to be on `PATH` as `python`; `python3` alone is refused.
-
 1. `git clone https://github.com/ianmhuang/bmc-toolkit`
 2. `agy plugin install bmc-toolkit`
 3. Add the permission rule that lets the helper run:
    [hosts/agy/README.md](hosts/agy/README.md#let-the-helper-run).
+
+An older rule allows `python` only. If your machine has only `python3` and the
+pattern in your rule is not one that starts with `python3? `, print it again.
 
 ### Codex CLI
 

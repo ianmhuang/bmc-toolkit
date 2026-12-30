@@ -236,13 +236,14 @@ def old_path_forms(launcher, windows):
 def test_a_path_without_a_space_gives_the_same_rule_as_before(module, windows):
     launcher = TEMPLATE[windows].format("you")
     assert module.pattern(launcher, windows).startswith(
-        f"python {old_path_forms(launcher, windows)}(?: +"
+        f"python3? {old_path_forms(launcher, windows)}(?: +"
     )
 
 
 def test_the_rule_printed_here_is_unchanged(module):
     """The checkout this runs from has no space in its path on CI or on the
-    maintainer's machine; the printed rule keeps develop's path part."""
+    maintainer's machine; the printed rule keeps develop's path part. The
+    program before it is `python3?` since T125."""
     launcher = str((AGY / "bmcspec.py").resolve())
     if " " in launcher or launcher.startswith("\\\\"):
         pytest.skip("this checkout's path is not the plain case")
@@ -258,5 +259,5 @@ def test_the_rule_printed_here_is_unchanged(module):
     assert done.returncode == 0, done.stderr
     entry = json.loads(done.stdout)
     assert entry.startswith(
-        f"command(regex:python {old_path_forms(launcher, windows)}(?: +"
+        f"command(regex:python3? {old_path_forms(launcher, windows)}(?: +"
     )
