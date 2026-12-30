@@ -23,14 +23,12 @@ reports the missing package when a command actually needs it.
 """
 
 import hashlib
-import http.client
 import importlib.util
 import os
 import secrets
 import shutil
 import subprocess
 import sys
-import urllib.request
 from pathlib import Path
 
 PLUGIN_ROOT = Path(__file__).resolve().parents[1]
@@ -40,7 +38,8 @@ TARGET_NAME = "site-packages"
 
 # The pip for a Python that has none (MIT, https://github.com/pypa/pip). Both
 # values are those https://pypi.org/pypi/pip/<version>/json gives for the
-# wheel; raise them together. It has to support every Python the plugin does.
+# wheel; raise them together, when PyPI lists a vulnerability for this version
+# or a new Python needs a newer pip.
 PIP_URL = (
     "https://files.pythonhosted.org/packages/81/58/"
     "267b69da183283de67d6f1567dca30b7725f556a5a96451a096e426097e4/"
@@ -64,9 +63,17 @@ def has_pip() -> bool:
 
 def fetch_pip(folder: Path) -> Path:
     """Download the pip wheel into ``folder``. ValueError when it is not the
-    file whose SHA-256 is written above: it is then not even stored."""
-    with urllib.request.urlopen(PIP_URL, timeout=30) as reply:
-        data = reply.read(PIP_MAX_BYTES)
+    file whose SHA-256 is written above: it is then not even stored. OSError
+    when it cannot be downloaded."""
+    # imported here: every session starts this hook, few need these
+    import http.client
+    import urllib.request
+
+    try:
+        with urllib.request.urlopen(PIP_URL, timeout=30) as reply:
+            data = reply.read(PIP_MAX_BYTES)
+    except http.client.HTTPException as exc:
+        raise OSError(f"{type(exc).__name__}: {exc}") from exc
     if hashlib.sha256(data).hexdigest() != PIP_SHA256:
         raise ValueError("its SHA-256 is not the expected one, so it was not run")
     wheel = folder / PIP_URL.rsplit("/", 1)[1]
@@ -86,7 +93,7 @@ def install(target: Path, digest: str) -> tuple[bool, str]:
         else:
             try:
                 wheel = fetch_pip(tmp)
-            except (OSError, ValueError, http.client.HTTPException) as exc:
+            except (OSError, ValueError) as exc:
                 reason = " ".join(str(exc).split()) or type(exc).__name__
                 return False, (
                     "bmc-toolkit: dependencies not installed: this Python has no "
@@ -106,8 +113,6 @@ def install(target: Path, digest: str) -> tuple[bool, str]:
             str(REQUIREMENTS),
         ]
         result = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
-        if wheel is not None:
-            wheel.unlink()
         if result.returncode != 0 and wheel is not None:
             return False, (
                 "bmc-toolkit: dependency install failed; the next session tries "
@@ -120,6 +125,14 @@ def install(target: Path, digest: str) -> tuple[bool, str]:
                 + "\n"
                 + result.stderr.strip()[-2000:]
             )
+        if wheel is not None:
+            try:
+                wheel.unlink()
+            except OSError as exc:  # a scanner on Windows may still hold it
+                return False, (
+                    "bmc-toolkit: dependencies not installed: could not remove the "
+                    f"fetched pip ({exc}); the next session tries again"
+                )
         (tmp / MARKER_NAME).write_text(digest + "\n", encoding="utf-8", newline="")
         return publish(tmp, target, digest)
     finally:

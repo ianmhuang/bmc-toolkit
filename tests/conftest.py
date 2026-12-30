@@ -1,5 +1,6 @@
 """Shared fixtures: a tiny catalog, an isolated Library, a scripted HTTP client."""
 
+import importlib.util
 import io
 import sys
 import zipfile
@@ -14,6 +15,24 @@ from bmc_toolkit.spec import code, watch  # noqa: E402
 from bmc_toolkit.spec import fetch as fetch_mod  # noqa: E402
 from bmc_toolkit.spec.catalog import load_catalog  # noqa: E402
 from bmc_toolkit.spec.library import Library  # noqa: E402
+
+
+@pytest.fixture(scope="session", autouse=True)
+def a_pip_to_find(tmp_path_factory):
+    """Tests of ``hooks/install_deps.py`` that replace only ``subprocess.run``
+    would fetch a real pip when this Python has none (a ``uv venv``, Debian's
+    own): let such a Python find an empty one."""
+    if importlib.util.find_spec("pip") is not None:
+        yield
+        return
+    folder = tmp_path_factory.mktemp("pip")
+    (folder / "pip").mkdir()
+    (folder / "pip" / "__init__.py").write_text("", encoding="utf-8")
+    sys.path.append(str(folder))
+    importlib.invalidate_caches()
+    yield
+    sys.path.remove(str(folder))
+
 
 MINI_CATALOG = """
 schema_version = 1

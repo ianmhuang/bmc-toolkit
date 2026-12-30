@@ -7,11 +7,13 @@ so nothing is downloaded, and run it in a real subprocess.
 """
 
 import hashlib
+import http.client
 import importlib.util
 import os
 import re
 import subprocess
 import sys
+import urllib.request
 import zipfile
 from pathlib import Path
 
@@ -127,9 +129,9 @@ def test_an_answer_cut_short(hook, monkeypatch, tmp_path, capsys):
     module, data = hook
 
     def cut(*args, **kwargs):
-        raise module.http.client.IncompleteRead(b"PK")
+        raise http.client.IncompleteRead(b"PK")
 
-    monkeypatch.setattr(module.urllib.request, "urlopen", cut)
+    monkeypatch.setattr(urllib.request, "urlopen", cut)
     assert module.main() == 0
     assert_retry_is_announced(capsys.readouterr().out)
     assert list(data.iterdir()) == []
@@ -155,6 +157,26 @@ def test_a_failed_install_names_no_command_with_the_removed_wheel(
     assert list(data.iterdir()) == []
 
 
+def test_a_wheel_that_cannot_be_removed_is_not_published(
+    hook, monkeypatch, tmp_path, capsys
+):
+    """On Windows a scanner may still hold the file pip has just read."""
+    module, data = hook
+    serve(monkeypatch, module, tmp_path, INSTALLS)
+    real = Path.unlink
+
+    def held(path, *args, **kwargs):
+        if path.suffix == ".whl":
+            raise PermissionError(13, "in use", str(path))
+        real(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "unlink", held)
+    assert module.main() == 0
+    said = capsys.readouterr().out
+    assert "could not remove" in said and "next session tries again" in said
+    assert not (data / "site-packages").exists()
+
+
 def test_the_hook_sees_that_a_real_python_has_no_pip(tmp_path):
     """A virtual environment without pip, and a proxy nobody listens on."""
     venv = tmp_path / "venv"
@@ -162,10 +184,10 @@ def test_the_hook_sees_that_a_real_python_has_no_pip(tmp_path):
         [sys.executable, "-m", "venv", "--without-pip", str(venv)], check=True
     )
     python = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-    env = {k: v for k, v in os.environ.items() if k.lower() != "no_proxy"}
+    ours = ("http_proxy", "https_proxy", "all_proxy", "no_proxy", "pythonpath")
+    env = {k: v for k, v in os.environ.items() if k.lower() not in ours}
     env |= {"BMC_TOOLKIT_DATA": str(tmp_path / "data")}
     env |= {"https_proxy": "http://127.0.0.1:9", "PYTHONUTF8": "1"}
-    env.pop("PYTHONPATH", None)
     done = subprocess.run(
         [str(python), str(HOOK)],
         env=env,
@@ -190,7 +212,7 @@ def test_the_wheel_is_one_fixed_version_from_pypi(hook):
     assert re.fullmatch(r"[0-9a-f]{64}", module.PIP_SHA256)
 
 
-def test_the_documents_ask_for_no_pip_and_name_the_download():
+def test_the_documents_ask_for_no_pip_and_name_the_download(hook):
     def flat(name):
         return " ".join((ROOT / name).read_text(encoding="utf-8").split())
 
@@ -201,4 +223,9 @@ def test_the_documents_ask_for_no_pip_and_name_the_download():
         assert "python3-pip" not in flat(name), name
     for name in ("README.md", "docs/COMMANDS.md", "docs/INSTALL.md"):
         assert "without `pip`" in flat(name), name
-    assert "files.pythonhosted.org" in flat("docs/COMMANDS.md")
+    # the whole URL, with a word in place of what a newer pip changes
+    module, _ = hook
+    form = re.sub(
+        r"/packages/.*/pip-[\d.]+-", "/packages/<hash>/pip-<version>-", module.PIP_URL
+    )
+    assert "<version>" in form and f"`{form}`" in flat("docs/COMMANDS.md")
