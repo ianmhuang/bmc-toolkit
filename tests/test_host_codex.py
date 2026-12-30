@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -17,14 +18,25 @@ TAG = f"{sys.platform}-py{sys.version_info.major}.{sys.version_info.minor}"
 DATA = Path("plugins") / "data" / "bmc-toolkit-bmc-toolkit"
 
 FAKE_INSTALLER = """
-import os, sys
+import os, sys, time
 def main():
-    print("data=" + os.environ["BMC_TOOLKIT_DATA"])
+    data = os.environ["BMC_TOOLKIT_DATA"]
+    print("data=" + data)
+    print("launcher=" + str(os.path.isfile(os.environ.get("LAUNCHER", ""))))
+    print("folder=" + os.getcwd())
     if os.environ.get("BOOM") == "exit":
         sys.exit(3)
     if os.environ.get("BOOM"):
         raise RuntimeError("no network")
+    if os.environ.get("SLOW"):  # until that file is there
+        end = time.monotonic() + 60
+        while not os.path.exists(os.environ["SLOW"]) and time.monotonic() < end:
+            time.sleep(0.05)
+        os.makedirs(data)
+        open(os.path.join(data, "installed"), "w").close()
     return 0
+if __name__ == "__main__":
+    sys.exit(main())
 """
 FAKE_HELPER = """
 import os, sys
@@ -36,7 +48,9 @@ sys.exit(5)
 
 @pytest.fixture(autouse=True)
 def clean_environment(monkeypatch):
-    for name in ("PLUGIN_DATA", "BMC_TOOLKIT_DATA", "CLAUDE_PLUGIN_DATA", "BOOM"):
+    for name in ("PLUGIN_DATA", "BMC_TOOLKIT_DATA", "CLAUDE_PLUGIN_DATA"):
+        monkeypatch.delenv(name, raising=False)
+    for name in ("BOOM", "SLOW", "LAUNCHER"):  # what the fake installer reads
         monkeypatch.delenv(name, raising=False)
 
 
@@ -77,10 +91,17 @@ def run(script, *args, env=None, cwd=None):
     )
 
 
-def start(root, codex_home, name="python", **env):
+def start(root, codex_home, name="python", cwd=None, **env):
     """The hook, with the variable Codex gives it."""
     data = {"PLUGIN_DATA": str(codex_home / DATA), **env}
-    return run(root / "hosts" / "codex" / "session_start.py", name, env=data)
+    return run(root / "hosts" / "codex" / "session_start.py", name, env=data, cwd=cwd)
+
+
+def wait_for(condition):
+    end = time.monotonic() + 30
+    while not condition():
+        assert time.monotonic() < end, "waited 30 seconds"
+        time.sleep(0.05)
 
 
 def load(name):
@@ -169,6 +190,112 @@ def test_a_launcher_that_cannot_be_written_is_said_in_the_text(codex_home):
     done = start(root, codex_home)
     assert done.returncode == 0
     assert "could not write" in done.stdout.lower()
+
+
+def test_the_launcher_is_there_before_the_install_starts(codex_home):
+    launcher = str(codex_home / DATA / "bmcspec.py")
+    done = start(install(codex_home, "1.0.0"), codex_home, LAUNCHER=launcher)
+    assert "launcher=True" in done.stderr
+
+
+def test_the_hook_ends_in_time_and_a_slow_install_goes_on(codex_home, tmp_path):
+    """Codex stops a hook that runs too long and drops all it printed."""
+    root = install(codex_home, "1.0.0")
+    usual = start(root, codex_home).stdout
+    script = root / "hosts" / "codex" / "session_start.py"
+    text = script.read_text("utf-8")
+    assert text.count("WAIT_SECONDS = 120\n") == 1
+    script.write_text(
+        text.replace("WAIT_SECONDS = 120\n", "WAIT_SECONDS = 1\n"), "utf-8"
+    )
+    release = tmp_path / "release"
+    installed = codex_home / DATA / TAG / "installed"
+    try:
+        # reads to the end of both pipes: hangs if the install holds one
+        done = start(root, codex_home, SLOW=str(release))
+        assert not installed.exists()
+    finally:
+        release.touch()
+    assert done.returncode == 0
+    assert done.stdout.startswith(usual)
+    (line,) = re.split(r"\n(?=- )", "\n" + done.stdout[len(usual) :])[1:]
+    line = " ".join(line.split())
+    for part in ("still being installed", "in some minutes", "Do not run `pip`"):
+        assert part in line, part
+    wait_for(installed.exists)
+    (log,) = (codex_home / DATA).glob("install-*.log")
+    assert "data=" in log.read_text("utf-8", errors="replace")
+
+
+def test_a_log_is_cleared_a_day_later_and_not_before(codex_home):
+    """The user asks again some minutes later, maybe in a new session: the log
+    of an install that still runs or just failed has to be there."""
+    root = install(codex_home, "1.0.0")
+    data = codex_home / DATA
+    data.mkdir(parents=True)
+    for name, hours in (("install-1-old.log", 25), ("install-2-new.log", 1)):
+        (data / name).write_text("printed", "utf-8")
+        os.utime(data / name, (time.time() - hours * 3600,) * 2)
+    assert start(root, codex_home).returncode == 0
+    left = sorted(p.name for p in data.iterdir())
+    assert left == ["bmcspec.py", "install-2-new.log"]
+
+
+def test_an_install_does_not_need_its_log(codex_home, tmp_path, monkeypatch):
+    hook = load("session_start")
+    monkeypatch.setattr(hook.paths, "PLUGIN_ROOT", install(codex_home, "1.0.0"))
+    # a name in a folder that does not exist: the log cannot be created
+    monkeypatch.setattr(hook.secrets, "token_hex", lambda _: "no/folder")
+    monkeypatch.setenv("BMC_TOOLKIT_DATA", str(tmp_path / "packages"))
+    monkeypatch.setenv("SLOW", str(tmp_path))  # there already: no waiting
+    assert hook.install(tmp_path / "data") is True
+    assert (tmp_path / "packages" / "installed").is_file()
+
+
+def test_the_hook_waits_less_than_codex_allows():
+    (group,) = json.loads((CODEX / "hooks.json").read_text("utf-8"))["hooks"][
+        "SessionStart"
+    ]
+    assert load("session_start").WAIT_SECONDS <= group["hooks"][0]["timeout"] / 2
+
+
+def test_an_install_that_cannot_start_still_prints_the_text(codex_home, tmp_path):
+    root = install(codex_home, "1.0.0")
+    in_the_way = tmp_path / "a file"
+    in_the_way.write_text("", "utf-8")
+    done = start(root, codex_home, PLUGIN_DATA=str(in_the_way / "data"))
+    assert done.returncode == 0
+    assert "bmc-spec" in done.stdout and "could not write" in done.stdout
+    assert "still being installed" not in done.stdout
+
+
+def test_an_interpreter_that_cannot_start_is_no_error(tmp_path, monkeypatch, capfd):
+    hook = load("session_start")
+
+    def refuse(*args, **kwargs):
+        raise OSError("no such program")
+
+    monkeypatch.setenv("BMC_TOOLKIT_DATA", str(tmp_path / "packages"))
+    monkeypatch.setattr(hook.subprocess, "Popen", refuse)
+    assert hook.install(tmp_path) is True  # nothing goes on in the background
+    out, err = capfd.readouterr()
+    assert out == "" and "no such program" in err
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_the_install_does_not_run_in_the_users_folder(codex_home, tmp_path):
+    """Python would import a `pip.py` lying there, and Windows would not let
+    the user delete the folder while a slow install runs."""
+    done = start(install(codex_home, "1.0.0"), codex_home, cwd=tmp_path)
+    (folder,) = re.findall(r"^folder=(.+)$", done.stderr, re.M)
+    assert Path(folder).resolve() == (codex_home / DATA).resolve()
+
+
+def test_a_relative_data_folder_counts_from_the_users_folder(codex_home, tmp_path):
+    root = install(codex_home, "1.0.0")
+    done = start(root, codex_home, cwd=tmp_path, BMC_TOOLKIT_DATA="mine")
+    (folder,) = re.findall(r"^data=(.+)$", done.stderr, re.M)
+    assert Path(folder).resolve() == (tmp_path / "mine").resolve()
 
 
 def test_outside_an_installed_copy_the_hook_says_nothing(tmp_path):
@@ -492,3 +619,13 @@ def test_the_adapters_readme_covers_what_a_user_needs():
     ]
     assert "codex plugin marketplace add ianmhuang/bmc-toolkit" in text
     assert "codex plugin add bmc-toolkit@bmc-toolkit" in text
+
+
+def test_the_adapters_readme_says_what_the_rule_lets_through():
+    text = " ".join((CODEX / "README.md").read_text(encoding="utf-8").split())
+    rule = text.split("## Let the helper run")[1].split("## Update and remove")[0]
+    assert "every subcommand" in rule and "`refresh --write`" in rule
+    hook = text.split("## Trust the hook")[1].split("## Let the helper run")[0]
+    assert "120 seconds" in hook and "`install-*.log`" in hook
+    disk = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "the launcher and the install's log into the data directory" in disk

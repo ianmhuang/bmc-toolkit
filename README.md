@@ -172,7 +172,7 @@ Exit codes, `--wait` (several conversations can share one Library), flags, outpu
   `git ls-remote --tags` on openbmc when `config.toml` pins a `release`, and for `refresh` on the external repositories;
   `gh search code` for `repos --search`; `clone` writes only under the Library's
   `code/` directory. The `SessionStart` hook runs `pip install` of `requirements.txt`
-  (PyPI, into the plugin's data directory; in agy `~/.bmc-toolkit/agy/`; in Codex the hook also writes the launcher into the data directory). Nothing else is executed, nothing is
+  (PyPI, into the plugin's data directory; in agy `~/.bmc-toolkit/agy/`; in Codex the hook also writes the launcher and the install's log into the data directory). Nothing else is executed, nothing is
   re-uploaded or redistributed. Full list: [docs/COMMANDS.md](docs/COMMANDS.md).
 
 ## Further reading
