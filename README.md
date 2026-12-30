@@ -44,10 +44,10 @@ flowchart LR
     classDef disk fill:#ECEFF2,stroke:#8A96A0,color:#1C242B
 ```
 
-The first question about a document downloads it into the Library, the latest
-published version unless you name another; later ones read it from there. The
-model copies each Citation from the `cite:` line the tool prints. Step by
-step: [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md).
+A double arrow reads and writes. The first question about a document downloads
+it into the Library, the latest published version unless you name another;
+later ones read it from there. The model copies each Citation from the `cite:`
+line the tool prints. Step by step: [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md).
 
 Check the bytes of a command line against the cited layout before you send
 it: the model picks the fields, and none was run against hardware or QEMU.
@@ -55,8 +55,8 @@ it: the model picks the fields, and none was run against hardware or QEMU.
 ## Install
 
 You need Python 3.11 or newer on `PATH` as `python` or `python3`, with `pip`,
-and `git`. The first session installs three Python packages, which takes about
-20 seconds.
+and `git`. The first session installs the Python packages of
+`requirements.txt`.
 
 | Host | Models | Missing compared with Claude Code | Details |
 |---|---|---|---|

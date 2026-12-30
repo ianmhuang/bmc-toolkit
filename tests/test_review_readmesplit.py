@@ -56,7 +56,7 @@ def test_readme_is_at_most_200_lines():
     assert len(_read(README).splitlines()) <= 200
 
 
-def test_readme_examples_define_one_alias_and_use_it():
+def test_command_examples_define_one_alias_and_use_it():
     text = _read(DOCS / "COMMANDS.md")  # since T124
     block = _section(text, "Examples")
     alias_lines = [
@@ -77,7 +77,7 @@ def test_readme_examples_define_one_alias_and_use_it():
     assert "python skills/bmc-spec/scripts/bmcspec.py catalog" not in text
 
 
-def test_readme_examples_show_fetch_of_a_named_version():
+def test_command_examples_show_fetch_of_a_named_version():
     block = _section(_read(DOCS / "COMMANDS.md"), "Examples")
     lines = [ln.strip() for ln in block.splitlines()]
     assert any(ln.startswith("bmcspec fetch DSP0236 --version 1.2.0") for ln in lines), lines

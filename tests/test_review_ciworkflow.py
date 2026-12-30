@@ -272,7 +272,7 @@ def _development_section():
     return text[start : end if end != -1 else len(text)]
 
 
-def test_ac7_readme_development_says_the_commands_run_on_actions_for_three_os():
+def test_ac7_contributing_says_the_commands_run_on_actions_for_three_os():
     dev = _development_section()
     paragraphs = [p.replace("\n", " ") for p in dev.split("\n\n")]
     mention = [p for p in paragraphs if "GitHub Actions" in p]
@@ -282,7 +282,7 @@ def test_ac7_readme_development_says_the_commands_run_on_actions_for_three_os():
         assert os_name in sentence, (os_name, sentence)
 
 
-def test_ac7_readme_development_has_no_badge():
+def test_ac7_contributing_has_no_badge():
     dev = _development_section()
     assert "![" not in dev
     assert "shields.io" not in dev and "badge" not in dev.lower()
@@ -301,7 +301,7 @@ def _development_code_block_lines():
     return [ln.replace("python -m ruff ", "ruff ", 1) for ln in lines]
 
 
-def test_ac7_readme_development_block_lists_ruff_check_and_format_before_pytest():
+def test_ac7_contributing_block_lists_ruff_check_and_format_before_pytest():
     # Round 1 F1: the block must show every command CI runs, in CI's order,
     # so a contributor who follows it cannot pass locally and fail the lint
     # step on the pull request.
@@ -314,7 +314,7 @@ def test_ac7_readme_development_block_lists_ruff_check_and_format_before_pytest(
         assert lines.index(cmd) < pytest_line, (cmd, lines)
 
 
-def test_ac7_readme_development_block_matches_the_workflow_run_steps():
+def test_ac7_contributing_block_matches_the_workflow_run_steps():
     lines = _development_code_block_lines()
     for name, job in _jobs().items():
         runs = [r.strip() for r in _run_steps(job)]
