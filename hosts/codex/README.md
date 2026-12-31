@@ -99,9 +99,11 @@ Codex also does this by itself: a new session fetches a marketplace that was
 added from GitHub and installs the version it finds there.
 
 After an update, by hand or not, the hook does not run until you trust it
-again, even when only the version number changed. The Codex terminal says so
-when it starts; `codex exec` does not. Open `/hooks`, trust it, then start a
-new session. Until then answers have no `cite:` line: the helper stops and
+again, even when only the version number changed. After an update by hand the
+next `codex` says "Hooks need review" when it starts. When Codex updated the
+plugin by itself, that session only says "Hook failed" and "plugin contents
+changed; hook approval required", and the next one asks. `codex exec` says
+nothing. Until then answers have no `cite:` line: the helper stops and
 asks the model to tell you, but the model may search the web and not mention
 it. The rule stays valid, because it names the data folder and not the
 installed version.
