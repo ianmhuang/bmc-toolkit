@@ -83,8 +83,8 @@ pattern in your rule is not one that starts with `python3? `, print it again.
 ### Codex CLI
 
 1. `codex plugin marketplace add ianmhuang/bmc-toolkit`
-2. `codex plugin marketplace upgrade bmc-toolkit` (without it you have to trust
-   the hook twice)
+2. `codex plugin marketplace upgrade bmc-toolkit`
+   (without it you have to trust the hook twice)
 3. `codex plugin add bmc-toolkit@bmc-toolkit`
 4. Start `codex`. It says "Hooks need review": trust the plugin's
    `SessionStart` hook. Do this again after every update.
