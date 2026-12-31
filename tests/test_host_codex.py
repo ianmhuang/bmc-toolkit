@@ -621,6 +621,21 @@ def test_the_adapters_readme_covers_what_a_user_needs():
     assert "codex plugin add bmc-toolkit@bmc-toolkit" in text
 
 
+@pytest.mark.parametrize("name", ["README.md", "hosts/codex/README.md"])
+def test_the_install_steps_upgrade_the_marketplace_before_the_plugin(name):
+    # Without that step Codex clones the plugin again in the first session and
+    # drops the trust the user just gave the hook.
+    text = (ROOT / name).read_text(encoding="utf-8")
+    steps = [
+        "codex plugin marketplace add ianmhuang/bmc-toolkit",
+        "codex plugin marketplace upgrade bmc-toolkit",
+        "codex plugin add bmc-toolkit@bmc-toolkit",
+    ]
+    places = [text.find(step) for step in steps]
+    assert -1 not in places and places == sorted(places)
+    assert "Hooks need review" in text
+
+
 def test_the_adapters_readme_says_what_the_rule_lets_through():
     text = " ".join((CODEX / "README.md").read_text(encoding="utf-8").split())
     rule = text.split("## Let the helper run")[1].split("## Update and remove")[0]
