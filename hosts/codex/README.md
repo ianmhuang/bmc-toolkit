@@ -13,8 +13,14 @@ Codex in the cloud and macOS are not tested.
 
 ```
 codex plugin marketplace add ianmhuang/bmc-toolkit
+codex plugin marketplace upgrade bmc-toolkit
 codex plugin add bmc-toolkit@bmc-toolkit
 ```
+
+The second line saves you from trusting the hook twice. Without it, Codex
+clones the plugin again in the first session, and the trust you give there is
+lost: it covers a hash of the installed folder, and the `.git` folder in it
+differs between two clones (openai/codex issue 56793, seen with 0.179.0).
 
 Requirements: Python 3.11 or newer on `PATH` as `python` or `python3`, and
 `git`. `codex plugin list` shows the installed version.
@@ -24,9 +30,10 @@ the helper run, once per machine.
 
 ## Trust the hook
 
-Codex runs a plugin's hook only after you trusted it. Start `codex`, type
-`/hooks`, look at the `SessionStart` hook of bmc-toolkit and trust it, then
-start a new session. At every session start it
+Codex runs a plugin's hook only after you trusted it. Start `codex`: it says
+"Hooks need review". Look at the `SessionStart` hook of bmc-toolkit and trust
+it. If you skipped that screen, type `/hooks`, trust the hook there and start a
+new session. At every session start the hook
 
 - installs the packages of `requirements.txt` from PyPI into the plugin's data
   folder, `~/.codex/plugins/data/bmc-toolkit-bmc-toolkit/<platform>-py<version>`,
