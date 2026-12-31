@@ -529,8 +529,8 @@ def test_commands_doc_describes_nc_si():
 def test_readme_names_ncsi_cmd_and_keeps_nvme_mi_out():
     text = README.read_text("utf-8")
     assert len(text.splitlines()) <= 200
-    start = text.index("## How a question is answered")
-    section = " ".join(text[start : text.index("\n## ", start + 1)].split())
+    how = (ROOT / "docs" / "HOW-IT-WORKS.md").read_text("utf-8")  # since T124
+    section = " ".join(how.split("## The command lines it writes")[1].split())
     assert "NC-SI" in section and "`ncsi-cmd`" in section
     assert "NVMe-MI" in section
     assert "(NC-SI, NVMe-MI)" not in section

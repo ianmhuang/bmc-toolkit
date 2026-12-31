@@ -740,6 +740,7 @@ def hook(monkeypatch, tmp_path):
     spec.loader.exec_module(module)
     data = tmp_path / "data"
     monkeypatch.setenv("CLAUDE_PLUGIN_DATA", str(data))
+    monkeypatch.setattr(module, "has_pip", lambda: True)  # else it fetches one
     return module, data
 
 

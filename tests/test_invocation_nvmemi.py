@@ -641,7 +641,7 @@ def test_commands_doc_describes_nvme_mi():
 def test_readme_names_nvme_cli_and_keeps_within_its_cap():
     text = README.read_text("utf-8")
     assert len(text.splitlines()) <= 200
-    start = text.index("## How a question is answered")
-    section = " ".join(text[start : text.index("\n## ", start + 1)].split())
+    how = (ROOT / "docs" / "HOW-IT-WORKS.md").read_text("utf-8")  # since T124
+    section = " ".join(how.split("## The command lines it writes")[1].split())
     assert "NVMe-MI" in section and "`nvme admin-passthru`" in section
     assert "other Families (NVMe-MI) get none" not in section

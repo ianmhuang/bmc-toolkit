@@ -11,7 +11,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "test.yml"
-README = ROOT / "README.md"
 PYPROJECT = ROOT / "pyproject.toml"
 
 _KEY = re.compile(r"([\w.-]+):(?: (.*))?$")
@@ -266,13 +265,14 @@ def test_ac6_workflow_token_is_read_only_and_no_job_widens_it():
 
 
 def _development_section():
-    text = README.read_text(encoding="utf-8")
-    start = text.index("\n## Development")
+    # since T124 the README's Development section is this one
+    text = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+    start = text.index("\n## Changing the code")
     end = text.find("\n## ", start + 1)
     return text[start : end if end != -1 else len(text)]
 
 
-def test_ac7_readme_development_says_the_commands_run_on_actions_for_three_os():
+def test_ac7_contributing_says_the_commands_run_on_actions_for_three_os():
     dev = _development_section()
     paragraphs = [p.replace("\n", " ") for p in dev.split("\n\n")]
     mention = [p for p in paragraphs if "GitHub Actions" in p]
@@ -282,7 +282,7 @@ def test_ac7_readme_development_says_the_commands_run_on_actions_for_three_os():
         assert os_name in sentence, (os_name, sentence)
 
 
-def test_ac7_readme_development_has_no_badge():
+def test_ac7_contributing_has_no_badge():
     dev = _development_section()
     assert "![" not in dev
     assert "shields.io" not in dev and "badge" not in dev.lower()
@@ -292,11 +292,16 @@ def test_ac7_readme_development_has_no_badge():
 def _development_code_block_lines():
     dev = _development_section()
     blocks = re.findall(r"```[^\n]*\n(.*?)```", dev, re.S)
+    blocks = [b for b in blocks if "pytest" in b]  # the other sets up .venv
     assert len(blocks) == 1, blocks
-    return [ln.strip() for ln in blocks[0].splitlines() if ln.strip()]
+    lines = [ln.strip() for ln in blocks[0].splitlines() if ln.strip()]
+    # CONTRIBUTING.md runs each command with the interpreter of .venv
+    assert all(ln.startswith(".venv/bin/python -m ") for ln in lines), lines
+    lines = [ln.removeprefix(".venv/bin/") for ln in lines]
+    return [ln.replace("python -m ruff ", "ruff ", 1) for ln in lines]
 
 
-def test_ac7_readme_development_block_lists_ruff_check_and_format_before_pytest():
+def test_ac7_contributing_block_lists_ruff_check_and_format_before_pytest():
     # Round 1 F1: the block must show every command CI runs, in CI's order,
     # so a contributor who follows it cannot pass locally and fail the lint
     # step on the pull request.
@@ -309,7 +314,7 @@ def test_ac7_readme_development_block_lists_ruff_check_and_format_before_pytest(
         assert lines.index(cmd) < pytest_line, (cmd, lines)
 
 
-def test_ac7_readme_development_block_matches_the_workflow_run_steps():
+def test_ac7_contributing_block_matches_the_workflow_run_steps():
     lines = _development_code_block_lines()
     for name, job in _jobs().items():
         runs = [r.strip() for r in _run_steps(job)]

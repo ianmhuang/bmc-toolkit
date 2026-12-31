@@ -6,7 +6,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "bmc-spec" / "SKILL.md"
 COMMAND_GUIDE = ROOT / "skills" / "bmc-spec" / "guides" / "command.md"
-README = ROOT / "README.md"
 
 START = "<!-- command-workflow:start -->"
 END = "<!-- command-workflow:end -->"
@@ -270,9 +269,8 @@ def test_frontmatter_values_are_valid_yaml_scalars():
 
 
 def test_readme_says_what_can_be_asked_and_that_nothing_ran_on_hardware():
-    text = README.read_text("utf-8")
-    start = text.index("## How a question is answered")
-    section = " ".join(text[start : text.index("\n## ", start + 1)].split())
+    how = (ROOT / "docs" / "HOW-IT-WORKS.md").read_text("utf-8")  # since T124
+    section = " ".join(how.split("## The command lines it writes")[1].split())
     for tool in ("`ipmitool raw`", "`mctp-client`", "`pldmtool raw`"):
         assert tool in section, tool
     for family in ("IPMI", "MCTP control", "PLDM", "SPDM"):

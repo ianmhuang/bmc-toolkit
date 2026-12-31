@@ -137,12 +137,14 @@ def test_the_printed_rule_refuses_a_second_command(tmp_path):
     assert not rule.fullmatch(f"hostname; {call} catalog")
 
 
-def test_the_printed_rule_refuses_python3_and_a_launcher_elsewhere(tmp_path):
+def test_the_printed_rule_takes_python3_and_refuses_a_launcher_elsewhere(tmp_path):
     rule = printed_rule(AGY / "allow_rule.py", tmp_path)
     here = AGY / "bmcspec.py"
     elsewhere = tmp_path / "hosts" / "agy" / "bmcspec.py"
     assert rule.fullmatch(f'python "{here}" catalog')
-    assert not rule.fullmatch(f'python3 "{here}" catalog')
+    # refused until T125
+    assert rule.fullmatch(f'python3 "{here}" catalog')
+    assert not rule.fullmatch(f'python3 "{elsewhere}" catalog')
     assert not rule.fullmatch(f'python "{elsewhere}" catalog')
     assert not rule.fullmatch(f"python {elsewhere} catalog")
     assert not rule.fullmatch('python "bmcspec.py" catalog')
@@ -212,11 +214,15 @@ def test_the_windows_rule_takes_a_backslash_path_only_in_quotes():
     assert not rule.fullmatch(f"python {WINDOWS.replace(chr(92), '')} catalog")
 
 
-def test_each_rule_refuses_python3_and_a_launcher_elsewhere(system):
+def test_each_rule_takes_python3_and_refuses_a_launcher_elsewhere(system):
     name, launcher, rule = system
     elsewhere = ELSEWHERE[name]
-    assert not rule.fullmatch(f'python3 "{launcher}" catalog'), name
-    assert not rule.fullmatch(f"python3 {launcher} catalog"), name
+    # refused until T125
+    assert rule.fullmatch(f'python3 "{launcher}" catalog'), name
+    slashed = launcher.replace("\\", "/")
+    assert rule.fullmatch(f"python3 {slashed} catalog"), name
+    assert not rule.fullmatch(f'python3 "{elsewhere}" catalog'), name
+    assert not rule.fullmatch(f"python3 {elsewhere} catalog"), name
     assert not rule.fullmatch(f'python "{elsewhere}" catalog'), name
     assert not rule.fullmatch(f"python {elsewhere} catalog"), name
     assert not rule.fullmatch(f"hostname; python {launcher} catalog"), name

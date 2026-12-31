@@ -595,13 +595,13 @@ def test_skill_locates_first_and_relays_newer_notes():
 
 def test_docs_describe_ready_and_offline():
     commands = (ROOT / "docs" / "COMMANDS.md").read_text("utf-8")
-    readme = (ROOT / "README.md").read_text("utf-8")
-    for text in (commands, readme):
+    how = (ROOT / "docs" / "HOW-IT-WORKS.md").read_text("utf-8")  # since T124
+    for text in (commands, how):
         assert "Ready" in text
     assert "offline = " in commands
     assert "--no-extract" in commands
     assert "note: newer" in commands
-    assert "Claude->>CLI: fetch" not in readme  # the diagram starts by locating
+    assert "Claude->>CLI: fetch" not in how  # the diagram starts by locating
 
 
 # ------------------------------------------------- review round 1 findings
@@ -635,6 +635,7 @@ def test_fetch_prints_the_extract_command_after_a_failed_extraction(
     assert lines[0] == "fetched DSP0236 1.3.3 via direct"
     assert lines[1] == (
         "failed DSP0236 1.3.3: No module named 'pypdfium2'; "
+        "start a new session, where the plugin installs its packages, or "
         "run: pip install -r requirements.txt"
     )
     assert lines[2] == "run: bmcspec extract DSP0236"

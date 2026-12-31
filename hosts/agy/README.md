@@ -17,10 +17,8 @@ agy copies the plugin to `~/.gemini/config/plugins/bmc-toolkit`. To update,
 packages stay. `agy plugin list` shows the installed version, which a pull
 alone does not change.
 
-Requirements: Python 3.11 or newer on `PATH` as `python`, and `git`. On
-Debian and Ubuntu that means the packages `python-is-python3` and
-`python3-pip`. Without a `python` command the model tries `python3`, the
-permission rule below refuses it, and the session ends with no answer.
+Requirements: Python 3.11 or newer on `PATH` as `python` or `python3`, and
+`git`.
 
 The `SessionStart` hook installs the packages of `requirements.txt` from
 PyPI into `~/.bmc-toolkit/agy/<platform>-py<version>` (one folder per
@@ -41,28 +39,35 @@ machine:
 python ~/.gemini/config/plugins/bmc-toolkit/hosts/agy/allow_rule.py
 ```
 
-(on Windows, `python "$HOME\.gemini\config\plugins\bmc-toolkit\hosts\agy\allow_rule.py"`
+(with `python3` where there is no `python`; on Windows,
+`python "$HOME\.gemini\config\plugins\bmc-toolkit\hosts\agy\allow_rule.py"`
 in PowerShell). Add its output to the list:
 
 ```json
 {
   "permissions": {
-    "allow": ["command(regex:python (?:\"/home/you/...bmcspec\\.py\"|...)...)"]
+    "allow": ["command(regex:python3? (?:\"/home/you/...bmcspec\\.py\"|...)...)"]
   }
 }
 ```
 
-The rule allows one call of the installed launcher by its absolute path and
-nothing else: a command that adds `;`, `&&`, `|`, a line break, a
-redirection, `$(...)`, a backtick, or a backslash before a quote outside
-quotes is refused, and so is a `bmcspec.py` anywhere else. A launcher path
-with a space or a backslash is allowed only in quotes, and so is an argument
-with a character such as `,` or `@`, which PowerShell reads in its own way.
-`rules/AGENTS.md` tells the model to write its calls that way. Run
+The rule allows one call of the installed launcher by its absolute path, with
+`python` or `python3`, and nothing else: a command that adds `;`, `&&`, `|`,
+a line break, a redirection, `$(...)`, a backtick, or a backslash before a
+quote outside quotes is refused, and so is a `bmcspec.py` anywhere else. A
+launcher path with a space or a backslash is allowed only in quotes, and so is
+an argument with a character such as `,` or `@`, which PowerShell reads in its
+own way. `rules/AGENTS.md` tells the model to write its calls that way. Run
 `allow_rule.py` again if your home folder moves. What counts as one command
 depends on the shell agy runs it in; the rule was checked with agy on Windows
 and in bash on Linux. cmd.exe, which does not treat single quotes as quotes,
 was not tried.
+
+A rule printed by an older version of the plugin allows `python` only. It keeps
+working where that command exists. With `python3` alone agy asks before each
+helper call, and `agy -p` refuses it and ends with no answer: if the pattern in
+your settings is not one that starts with `python3? `, print it again and
+replace it.
 
 Some install paths get no rule, because a shell would read the quoted path
 as another file. On Windows that is a path starting with two separators: a
@@ -138,3 +143,7 @@ because of an argument without quotes.
 On Linux (Ubuntu 26.04 under WSL, agy 1.6.0) the same rule refused and
 allowed the same commands, and three prompts on Hydrogen were answered with
 an empty Library. macOS is not tested.
+
+With `python3` and no `python` on `PATH` (2026-12-30, T125, the same system,
+print mode), three prompts on Hydrogen were answered with their `cite:` lines.
+The model tries `python` first and then `python3`.

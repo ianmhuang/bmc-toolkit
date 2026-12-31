@@ -125,7 +125,7 @@ SPACED = ("Ann B", "Ann  B", "a b c", "Program Files (x86)", "o'b #1 & co")
 
 # The rule as develop (bb04179) builds it, copied so that AC-3 can compare
 # bytes. Only the path part is in question; the argument part is the same
-# text on both branches.
+# text on both branches. Since T125 the program is `python3?`, not `python`.
 PLAIN = r"[!*+\-./0-9:=?A-Z\[\]\^_a-z~]"
 BARE = rf"(?:\\*{PLAIN})"
 DOUBLE = r'"(?:[\x20!#%-\[\]-_a-~]|\\[\x20!#%-_a-~])*"'
@@ -143,7 +143,7 @@ def develop_rule(launcher, windows):
     forms = f'"{path}"'
     if re.fullmatch(UNQUOTED, "/".join(parts)):
         forms = f'(?:"{path}"|{slashed})'
-    return rf"python {forms}(?: +(?:{BARE}|{DOUBLE}|{SINGLE})+)* *"
+    return rf"python3? {forms}(?: +(?:{BARE}|{DOUBLE}|{SINGLE})+)* *"
 
 
 @pytest.fixture(scope="module")
