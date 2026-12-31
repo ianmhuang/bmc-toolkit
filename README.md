@@ -83,10 +83,12 @@ pattern in your rule is not one that starts with `python3? `, print it again.
 ### Codex CLI
 
 1. `codex plugin marketplace add ianmhuang/bmc-toolkit`
-2. `codex plugin add bmc-toolkit@bmc-toolkit`
-3. Start `codex`, trust the plugin's `SessionStart` hook in `/hooks`, and start
-   a new session. Do this again after every update.
-4. Add the rule that lets the helper run:
+2. `codex plugin marketplace upgrade bmc-toolkit`
+   (without it you have to trust the hook twice)
+3. `codex plugin add bmc-toolkit@bmc-toolkit`
+4. Start `codex`. It says "Hooks need review": trust the plugin's
+   `SessionStart` hook. Do this again after every update.
+5. Add the rule that lets the helper run:
    [hosts/codex/README.md](hosts/codex/README.md#let-the-helper-run).
 
 ## What the tool does on the network and on disk
