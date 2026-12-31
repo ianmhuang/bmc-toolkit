@@ -21,7 +21,7 @@ NVMe, OCP DC-SCM, DC-MHS and OBMF, I2C, SMBus, PMBus, eSPI, LPC, SFF, CMIS,
 TCG, UEFI, ACPI, Arm server standards, NIST firmware resiliency, IETF RFCs
 and more.
 
-**Status: 1.13.0.** The Source Catalog lists 153 documents in
+**Status: 1.14.0.** The Source Catalog lists 153 documents in
 39 families. The 133 open ones are downloaded by the tool (`USB-2.0` by you: it
 comes in a ZIP) and every one of them has been checked against the acceptance
 questions in `docs/golden-questions.md`; the 20 gated, member and NDA documents
