@@ -5,9 +5,11 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
+from tests import conftest
 from tests.conftest import every_test_file, files_of_part, read_part
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,6 +55,25 @@ def test_every_test_file_is_in_exactly_one_part(parts):
 def test_the_files_come_from_the_folder():
     on_disk = sorted(path.name for path in (ROOT / "tests").glob("test_*.py"))
     assert every_test_file() == on_disk
+
+
+def test_every_file_pytest_collects_is_in_one_part(tmp_path, monkeypatch):
+    # a subfolder and the name `*_test.py` count too (PR #202 F2)
+    monkeypatch.setattr(conftest, "TESTS", tmp_path)
+    names = ["a_test.py", "sub/test_b.py", "sub/test_c.py", "test_b.py"]
+    (tmp_path / "sub").mkdir()
+    for name in [*names, "sub/helper.py"]:
+        (tmp_path / name).write_text("", encoding="utf-8")
+    assert every_test_file() == names
+    config = SimpleNamespace(hook=SimpleNamespace(pytest_deselected=lambda items: None))
+    ran = []
+    for part in ("1/2", "2/2"):
+        items = [SimpleNamespace(path=tmp_path / name) for name in names]
+        monkeypatch.setenv("TEST_PART", part)
+        conftest.pytest_collection_modifyitems(config, items)
+        assert items
+        ran += [item.path.relative_to(tmp_path).as_posix() for item in items]
+    assert sorted(ran) == names
 
 
 def test_a_new_file_gets_a_part():
@@ -113,5 +134,14 @@ def test_pytest_stops_at_a_wrong_part():
     assert "TEST_PART" in done.stderr and "3/2" in done.stderr
 
 
-def test_a_pytest_started_by_a_test_does_not_inherit_the_part():
+@pytest.fixture(scope="module")
+def ci_part():
+    """The variable as CI sets it, before the fixtures of a single test run
+    (see ``ci_options`` in tests/test_ci_workflow.py for the scope)."""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("TEST_PART", "1/2")
+        yield
+
+
+def test_a_pytest_started_by_a_test_does_not_inherit_the_part(ci_part):
     assert "TEST_PART" not in os.environ

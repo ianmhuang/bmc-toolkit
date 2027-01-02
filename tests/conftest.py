@@ -18,9 +18,13 @@ from bmc_toolkit.spec import fetch as fetch_mod  # noqa: E402
 from bmc_toolkit.spec.catalog import load_catalog  # noqa: E402
 from bmc_toolkit.spec.library import Library  # noqa: E402
 
+TESTS = Path(__file__).resolve().parent
+
 
 def every_test_file():
-    return sorted(path.name for path in Path(__file__).parent.glob("test_*.py"))
+    """Every file pytest collects tests from, as a path below ``tests/``."""
+    found = {*TESTS.rglob("test_*.py"), *TESTS.rglob("*_test.py")}
+    return sorted(path.relative_to(TESTS).as_posix() for path in found)
 
 
 def files_of_part(files, part, parts):
@@ -54,9 +58,10 @@ def pytest_collection_modifyitems(config, items):
     if chosen is None:
         return
     files = every_test_file()
-    others = set(files) - set(files_of_part(files, *chosen))
-    config.hook.pytest_deselected(items=[i for i in items if i.path.name in others])
-    items[:] = [i for i in items if i.path.name not in others]
+    others = {TESTS / f for f in set(files) - set(files_of_part(files, *chosen))}
+    dropped = {path for path in {i.path for i in items} if path.resolve() in others}
+    config.hook.pytest_deselected(items=[i for i in items if i.path in dropped])
+    items[:] = [i for i in items if i.path not in dropped]
 
 
 @pytest.fixture(scope="session", autouse=True)
