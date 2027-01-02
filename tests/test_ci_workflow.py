@@ -47,6 +47,7 @@ def test_ac2_test_job_matrix_is_ubuntu_windows_and_macos():
         ("ubuntu-latest", "3.11"),
         ("ubuntu-latest", "3.13"),
         ("windows-latest", "3.13"),
+        ("windows-latest", "3.13"),
         ("macos-latest", "3.13"),
     ]
     assert "runs-on: ${{ matrix.os }}" in job
@@ -66,7 +67,9 @@ def test_ac3_macos_is_a_matrix_entry_not_a_push_only_job():
     jobs = text[text.index("\njobs:") :]
     assert re.findall(r"^  (\S+):$", jobs, re.M) == ["test"]
     assert "test-macos" not in text
-    assert "if:" not in _job("test")
+    # no condition on the job; the one on a step is the Windows folder (T135)
+    conditions = re.findall(r"^ .*\bif: .*$", _job("test"), re.M)
+    assert conditions == ["      - if: runner.os == 'Windows'"]
 
 
 def test_ac4_the_job_runs_the_same_steps_in_order():
@@ -85,8 +88,29 @@ def test_the_test_step_alone_runs_parallel_workers():
     assert step.splitlines()[1:] == [
         "        env:",
         '          PYTEST_ADDOPTS: "-n auto --dist loadfile --max-worker-restart 0"',
+        "          TEST_PART: ${{ matrix.part }}",
     ]
     assert _text().count("PYTEST_ADDOPTS") == 1
+
+
+def test_the_two_windows_jobs_run_the_two_parts_and_no_other_job_has_one():
+    # T135: the parts come from tests/conftest.py (tests/test_ci_parts.py).
+    job = _job("test")
+    entry = r"- os: windows-latest\n +python: \"3.13\"\n +part: (\S+)\n"
+    windows = re.findall(entry, job)
+    assert windows == ["1/2", "2/2"]
+    assert len(re.findall(r"^ +part:", job, re.M)) == 2
+
+
+def test_windows_alone_moves_temp_before_anything_is_installed():
+    # T135: RUNNER_TEMP is on the other drive, where many small files are
+    # written faster; the other systems keep their own folder.
+    job = _job("test")
+    start = job.index("      - if: runner.os == 'Windows'")
+    step = job[start : job.index(f"- run: {INSTALL}")]
+    assert "printf 'TEMP=%s\\nTMP=%s\\n'" in step
+    assert '"$RUNNER_TEMP" "$RUNNER_TEMP" >> "$GITHUB_ENV"' in step
+    assert job.count("RUNNER_TEMP") == step.count("RUNNER_TEMP")
 
 
 def test_xdist_is_a_development_requirement_only():
