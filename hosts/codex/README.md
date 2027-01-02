@@ -96,10 +96,11 @@ codex plugin add bmc-toolkit@bmc-toolkit
 ```
 
 Codex also does this by itself: a new session fetches a marketplace that was
-added from GitHub and installs the version it finds there.
+added from GitHub and installs what it finds there. Any new commit on `main`
+is an update, also one that leaves the version number unchanged.
 
 After an update, by hand or not, the hook does not run until you trust it
-again, even when only the version number changed. After an update by hand the
+again, whatever the commit changed. After an update by hand the
 next `codex` says "Hooks need review" when it starts. When Codex updated the
 plugin by itself, that session only says "Hook failed" and "plugin contents
 changed; hook approval required", and the next one asks. `codex exec` says
