@@ -46,6 +46,8 @@ Things a linter cannot check; formatting is not listed.
 - CI runs the test files in parallel workers and in no fixed order, so a test
   passes alone and beside any other file: it writes only under `tmp_path` and
   changes the environment only through `monkeypatch`.
+- On Windows CI runs the files in two jobs, every second file in each
+  (`TEST_PART` in `tests/conftest.py`); a new file needs no entry anywhere.
 - A test waits for a condition, with a deadline. A fixed sleep may stand for
   the work of another process, never for "it is done by now".
 - A test that fails now and then is repaired, not rerun until it passes.

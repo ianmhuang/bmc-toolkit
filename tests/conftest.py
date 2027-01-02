@@ -3,6 +3,7 @@
 import importlib.util
 import io
 import os
+import re
 import sys
 import zipfile
 from pathlib import Path
@@ -16,6 +17,51 @@ from bmc_toolkit.spec import code, watch  # noqa: E402
 from bmc_toolkit.spec import fetch as fetch_mod  # noqa: E402
 from bmc_toolkit.spec.catalog import load_catalog  # noqa: E402
 from bmc_toolkit.spec.library import Library  # noqa: E402
+
+TESTS = Path(__file__).resolve().parent
+
+
+def every_test_file():
+    """Every file pytest collects tests from, as a path below ``tests/``."""
+    found = {*TESTS.rglob("test_*.py"), *TESTS.rglob("*_test.py")}
+    return sorted(path.relative_to(TESTS).as_posix() for path in found)
+
+
+def files_of_part(files, part, parts):
+    """Part ``part`` (from 1) of ``parts``: every ``parts``-th file, so a new
+    file gets a part without a list to keep."""
+    return files[part - 1 :: parts]
+
+
+def read_part(value):
+    """``TEST_PART``, such as ``1/2``, as numbers; None when it is unset or
+    empty. Anything else stops pytest: a typo must not run fewer tests."""
+    if not value:
+        return None
+    match = re.fullmatch(r"([0-9]+)/([0-9]+)", value)
+    part, parts = map(int, match.groups()) if match else (0, 0)
+    if not 1 <= part <= parts <= len(every_test_file()):
+        raise pytest.UsageError(
+            f"TEST_PART={value!r} is not a part of the test files: write 1/2 or 2/2"
+        )
+    return part, parts
+
+
+def pytest_configure(config):
+    read_part(os.environ.get("TEST_PART"))
+
+
+def pytest_collection_modifyitems(config, items):
+    """Keep the files of this part. CI sets ``TEST_PART`` for its two Windows
+    jobs; every pytest-xdist worker makes the same choice."""
+    chosen = read_part(os.environ.get("TEST_PART"))
+    if chosen is None:
+        return
+    files = every_test_file()
+    others = {TESTS / f for f in set(files) - set(files_of_part(files, *chosen))}
+    dropped = {path for path in {i.path for i in items} if path.resolve() in others}
+    config.hook.pytest_deselected(items=[i for i in items if i.path in dropped])
+    items[:] = [i for i in items if i.path not in dropped]
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -247,9 +293,11 @@ def _no_host_data_folder(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _no_inherited_pytest_options(monkeypatch):
-    """CI asks for parallel workers through ``PYTEST_ADDOPTS``. A pytest that
-    a test starts on a copy of the repository must not start its own."""
+    """CI asks for parallel workers through ``PYTEST_ADDOPTS`` and for a part
+    of the files through ``TEST_PART``. A pytest that a test starts on a copy
+    of the repository must not start its own workers, and runs all it names."""
     monkeypatch.delenv("PYTEST_ADDOPTS", raising=False)
+    monkeypatch.delenv("TEST_PART", raising=False)
 
 
 # The session directory tests/test_code.make_repo keeps its templates in;

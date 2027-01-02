@@ -31,8 +31,15 @@ jobs:
             python: "3.11"
           - os: ubuntu-latest
             python: "3.13"
+          # Windows is the slowest: two jobs, each with one part of the files.
+          # `main` and `develop` require each job by its name, such as
+          # "test (windows-latest, 3.13, 1/2)".
           - os: windows-latest
             python: "3.13"
+            part: 1/2
+          - os: windows-latest
+            python: "3.13"
+            part: 2/2
           - os: macos-latest
             python: "3.13"
     runs-on: ${{ matrix.os }}
@@ -43,11 +50,18 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           cache: pip
+      # Windows writes many small files faster on the runner's other drive: the
+      # tests took 24 to 37% less time on six processor models.
+      - if: runner.os == 'Windows'
+        shell: bash
+        run: printf 'TEMP=%s\nTMP=%s\n' "$RUNNER_TEMP" "$RUNNER_TEMP" >> "$GITHUB_ENV"
       - run: python -m pip install -r requirements.txt -r requirements-dev.txt
       - run: ruff check .
       - run: ruff format --check .
       # pytest-xdist: one worker per CPU, the tests of one file in one worker.
-      # A worker that dies is reported once and not restarted.
+      # A worker that dies is reported once and not restarted. TEST_PART is
+      # empty, which means every file, except in the two Windows jobs.
       - run: python -m pytest -q
         env:
           PYTEST_ADDOPTS: "-n auto --dist loadfile --max-worker-restart 0"
+          TEST_PART: ${{ matrix.part }}

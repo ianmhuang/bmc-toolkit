@@ -41,7 +41,8 @@ GitHub Actions runs the same three on Linux, Windows and macOS for every pull
 request and every push to `main` or `develop`, the tests in parallel workers.
 When a test fails only there, set the environment variable `PYTEST_ADDOPTS` to
 the value in `.github/workflows/test.yml` and run pytest again; the number of
-workers follows your CPUs.
+workers follows your CPUs. For one of the two Windows jobs also set `TEST_PART`
+to its part, `1/2` or `2/2`.
 
 Branch from `develop` and open the pull request into `develop`; `main` only
 holds released versions. The pull request carries one label, `major`,
