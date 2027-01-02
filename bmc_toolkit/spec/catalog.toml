@@ -6115,7 +6115,7 @@ id = "libnvme"
 url = "https://github.com/linux-nvme/libnvme.git"
 topics = ["nvme", "nvme-mi"]
 tag_form = "v{version}"
-tag_seen = "v1.17"
+tag_seen = "v1.17.1"
 # The NVMe and NVMe-MI library under nvme-cli
 
 [[repos]]
