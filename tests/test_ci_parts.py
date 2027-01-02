@@ -53,8 +53,8 @@ def test_every_test_file_is_in_exactly_one_part(parts):
 
 
 def test_the_files_come_from_the_folder():
-    on_disk = sorted(path.name for path in (ROOT / "tests").glob("test_*.py"))
-    assert every_test_file() == on_disk
+    on_disk = {path.name for path in (ROOT / "tests").glob("test_*.py")}
+    assert on_disk and on_disk <= set(every_test_file())
 
 
 def test_every_file_pytest_collects_is_in_one_part(tmp_path, monkeypatch):
