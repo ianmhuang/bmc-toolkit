@@ -105,7 +105,9 @@ def project(tmp_path):
 
 def add_tests(project, names, text=TWO_TESTS):
     for name in names:
-        (project / "tests" / name).write_text(text, encoding="utf-8", newline="")
+        path = project / "tests" / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(text, encoding="utf-8", newline="")
 
 
 def run_pytest(project, part=None, options=None):
@@ -164,6 +166,17 @@ def test_ac2_every_file_of_this_repository_is_in_exactly_one_part(project):
 
 @pytest.mark.parametrize("new", ["test_aaa_new.py", "test_ccc_new.py", "test_zzz_new.py"])
 def test_ac2_a_new_file_is_in_exactly_one_part_without_an_entry(project, new):
+    add_tests(project, [*SMALL_SUITE, new])
+    first, second = assert_split(project, [*SMALL_SUITE, new])
+    assert (new in first) != (new in second)
+
+
+@pytest.mark.parametrize(
+    "new", ["alpha_test.py", "zzz_test.py", "sub/test_below.py", "sub/test_alpha.py"]
+)
+def test_ac2_a_file_pytest_finds_by_another_name_or_folder_is_in_one_part(project, new):
+    # Round 1 F2: pytest collects `*_test.py` and subfolders too. The last case
+    # shares its file name with a test file one folder up.
     add_tests(project, [*SMALL_SUITE, new])
     first, second = assert_split(project, [*SMALL_SUITE, new])
     assert (new in first) != (new in second)
