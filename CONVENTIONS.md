@@ -108,13 +108,16 @@ Things a linter cannot check; formatting is not listed.
   squashed, so git never counts that branch as merged. Bumps started with the first tag,
   `v1.0.0` (2026-09-08); `v1.1.0` was the last bump made inside a feature
   pull request.
-- A `docs` change may reach `main` before the next release, but only when a
-  reader of the GitHub front page needs it before then, such as a corrected
-  install step. Other `docs` changes wait for the release. When every pull
-  request `develop` holds beyond the last tag is labelled `docs`, the
-  maintainer opens a `develop` to `main` pull request titled `Docs sync`,
-  labelled `skip-changelog`, and merges it with a merge commit; no bump, no
-  tag. Users install `main`, so what it does to them depends on the Host:
+- A `docs` change waits for the next release, unless a reader of the GitHub
+  front page needs it before then, such as a corrected install step. A Docs
+  sync then brings it to `main`:
+    - It is possible when every pull request `develop` holds beyond the last
+      tag is labelled `docs`.
+    - The maintainer opens a `develop` to `main` pull request titled
+      `Docs sync`, labelled `skip-changelog`, and merges it with a merge
+      commit; no bump, no tag.
+
+  Users install `main`, so what it does to them depends on the Host:
     - Claude Code offers no update while the `plugin.json` version is
       unchanged.
     - agy changes only when the user installs again.
